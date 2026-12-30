@@ -93,9 +93,10 @@ Pack with the script for your system:
 folders, and new files you have not added yet. It stops before that if the three versions differ. Then it
 runs `dotnet pack -c Release` on each library.
 
-This writes `./artifacts/<PackageId>.X.Y.Z.nupkg` plus a matching `.snupkg` for each. `./artifacts/`
-is git-ignored. Confirm the version in each filename matches the tag, and inspect the contents: each
-package bundles `README.md`, `LICENSE.md` and the icon `enigma-icons-128.png`, `Enigma.Icons.Phosphor`
+This writes one `./artifacts/<PackageId>.X.Y.Z.nupkg` for each, and nothing else: a `.snupkg` beside them
+means that a symbol property is back in a csproj (SPEC §10.4). `./artifacts/` is git-ignored. Confirm the
+version in each filename matches the tag, and inspect the contents: each package bundles `README.md`,
+`LICENSE.md` and the icon `enigma-icons-128.png`, `Enigma.Icons.Phosphor`
 **also** bundles `THIRD-PARTY-NOTICES.md` (a licence obligation — the other two must not), and the dependency groups
 read as expected: `Enigma.Icons` with no dependencies, `Enigma.Icons.Phosphor` on `Enigma.Icons`
 X.Y.Z, `Enigma.Icons.Avalonia` on `Enigma.Icons.Phosphor` X.Y.Z plus `Avalonia`.
@@ -120,8 +121,8 @@ dotnet nuget push ./artifacts/Enigma.Icons.Avalonia.X.Y.Z.nupkg \
   --source https://api.nuget.org/v3/index.json
 ```
 
-`dotnet pack` also emits a `.snupkg` symbols package alongside each `.nupkg`; pushing the `.nupkg`
-uploads the matching symbols automatically. The API key is a secret — never commit or echo it.
+The three `.nupkg` files are all there is to push: no package has a `.snupkg` symbols package. The API key
+is a secret — never commit or echo it.
 
 ## 6. Post-publish verification
 

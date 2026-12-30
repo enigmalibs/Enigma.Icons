@@ -1263,7 +1263,7 @@ in `Directory.Build.props`. The SDK templates write `enable` into a new csproj, 
 | Property | Value | Why |
 |---|---|---|
 | `GenerateDocumentationFile` | `true` | The mechanism behind §2 rule 8: with `TreatWarningsAsErrors`, CS1591 becomes a build **error**, so every public member — including all 1,512 generated enum members (§8.4) — must carry an XML doc comment. Deliberately **not** in `Directory.Build.props`, because test and sample projects must not inherit it. |
-| `IncludeSymbols` + `SymbolPackageFormat` | `true` + `snupkg` | Debuggable published packages. |
+| `IncludeSymbols` / `SymbolPackageFormat` | **absent** | A release ships the `.nupkg` alone, never a `.snupkg` symbols package (`FEATURE-39A2`); without them `dotnet pack` creates none. 1.0.0 to 1.1.1 set `true` / `snupkg`. |
 | `PackageReadmeFile` / `PackageLicenseFile` | `README.md` / `LICENSE.md` | With the matching packed `<None>` items (§13, §14). |
 | `GeneratePackageOnBuild` | **absent or `false`** | A publishable library is packed explicitly by the release step, never on every local build (`dotnet-release`). |
 
