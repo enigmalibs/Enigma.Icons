@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Runtime.CompilerServices;
 using System.Runtime.ExceptionServices;
 using Avalonia;
@@ -71,10 +72,10 @@ public sealed class IconGeometryCacheTests
     {
         IconGlyph glyph = new IconGlyph(IconViewBox.Default, [new IconLayer("not a path")]);
 
-        Assert.ThrowsAny<Exception>(() => IconGeometryCache.GetLayers(glyph));
+        Assert.Throws<InvalidDataException>(() => IconGeometryCache.GetLayers(glyph));
 
         // A failed parse must not leave a poisoned entry behind — the next call re-attempts it.
-        Assert.ThrowsAny<Exception>(() => IconGeometryCache.GetLayers(glyph));
+        Assert.Throws<InvalidDataException>(() => IconGeometryCache.GetLayers(glyph));
     }
 
     [AvaloniaFact]
