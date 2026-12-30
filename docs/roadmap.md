@@ -40,7 +40,7 @@ Row order is the intended build order — `/build` surfaces the topmost `TODO` f
 | CODE-REVIEW-09C1 | [Medium] Split the studio ViewModel                                             | DONE   | docs/plan/CODE-REVIEW-09C1.md |
 | CODE-REVIEW-959A | [Medium] Probe folders off the UI thread                                        | DONE   | docs/plan/CODE-REVIEW-959A.md |
 | CODE-REVIEW-EADD | [Medium] Fix studio layout at 900 px                                            | DONE   | docs/plan/CODE-REVIEW-EADD.md |
-| CODE-REVIEW-246E | [Medium] Fix size-limit overflow                                                | TODO   | docs/plan/CODE-REVIEW-246E.md |
+| CODE-REVIEW-246E | [Medium] Fix size-limit overflow                                                | DONE   | docs/plan/CODE-REVIEW-246E.md |
 | CODE-REVIEW-52A3 | [Medium] Test the asset generator                                               | TODO   | docs/plan/CODE-REVIEW-52A3.md |
 | CODE-REVIEW-005B | [Low] Use C# 14 extension blocks                                                | TODO   | docs/plan/CODE-REVIEW-005B.md |
 | CODE-REVIEW-4D67 | [Low] Normalize Phosphor icon names                                             | TODO   | docs/plan/CODE-REVIEW-4D67.md |

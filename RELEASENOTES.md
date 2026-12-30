@@ -15,6 +15,8 @@ Release notes for the three packages of the `Enigma.Icons` umbrella, newest firs
   width, so an outline under `transform="scale(10)"` came out ten times too thin. Exact for uniform scales
   and rotations; for non-uniform scales and skews it is an average, because one number cannot describe
   the result.
+- **`SvgIconParser.MaxDocumentBytes = int.MaxValue` works for streams.** Every stream was reported as an
+  empty document, which also broke icon sets over files and embedded resources.
 - **`SvgIconSet.FromDirectory` no longer treats every subfolder as a variant.** A folder without icons,
   such as `.git`, was listed and could even become the default variant.
 - **`SvgIconSet.FromDirectory` rejects a flat folder read with the default arguments.** It returned an

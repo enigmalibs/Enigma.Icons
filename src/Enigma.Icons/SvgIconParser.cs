@@ -126,14 +126,15 @@ public static class SvgIconParser
     private static MemoryStream ReadBounded(Stream stream, int limit)
     {
         // Never trust stream.Length: the stream may be non-seekable. Read at most limit + 1 bytes;
-        // if the extra byte materializes the document is over the limit.
+        // if the extra byte materializes the document is over the limit. Counted in long, because
+        // limit + 1 overflows an int when the caller lifts the limit with int.MaxValue.
         var buffer = new MemoryStream();
         byte[] chunk = new byte[8192];
-        int total = 0;
+        long total = 0;
 
         while (true)
         {
-            int wanted = Math.Min(chunk.Length, (limit + 1) - total);
+            int wanted = (int)Math.Min(chunk.Length, limit + 1L - total);
             if (wanted <= 0)
             {
                 break;
@@ -175,7 +176,7 @@ public static class SvgIconParser
         return buffer;
     }
 
-    private static SvgParseException TooLarge(int size, int limit)
+    private static SvgParseException TooLarge(long size, int limit)
         => new SvgParseException(
             string.Format(
                 CultureInfo.InvariantCulture,
