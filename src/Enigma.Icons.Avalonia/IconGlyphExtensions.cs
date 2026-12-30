@@ -1,4 +1,5 @@
 using System;
+using Avalonia;
 using Avalonia.Media;
 
 namespace Enigma.Icons.Avalonia;
@@ -118,12 +119,27 @@ public static class IconGlyphExtensions
     }
 
     /// <summary>The glyph as a <see cref="DrawingImage"/>, suitable for <c>Image.Source</c>.</summary>
+    /// <remarks>
+    /// The image is the size of the glyph's <see cref="IconGlyph.ViewBox"/>, not of its ink: without a
+    /// <see cref="DrawingImage.Viewbox"/> a <see cref="DrawingImage"/> takes the bounds of what it
+    /// draws, and each icon would then be stretched by a different amount to fill the same slot.
+    /// </remarks>
     /// <param name="glyph">The glyph to convert.</param>
     /// <param name="brush">The brush every layer paints with, unless the layer names its own stroke paint.</param>
     /// <returns>A <see cref="DrawingImage"/> wrapping <see cref="ToDrawing"/>'s result.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="glyph"/> or <paramref name="brush"/> is null.</exception>
     public static DrawingImage ToDrawingImage(this IconGlyph glyph, IBrush brush)
-        => new DrawingImage { Drawing = glyph.ToDrawing(brush) };
+    {
+        // ToDrawing guards both arguments, so the glyph is known to be non-null on the next line.
+        Drawing drawing = glyph.ToDrawing(brush);
+        IconViewBox viewBox = glyph.ViewBox;
+
+        return new DrawingImage
+        {
+            Drawing = drawing,
+            Viewbox = new Rect(viewBox.X, viewBox.Y, viewBox.Width, viewBox.Height),
+        };
+    }
 
     /// <summary>
     /// The single per-layer paint decision, shared by <see cref="ToDrawing"/> and

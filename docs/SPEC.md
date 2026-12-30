@@ -1041,7 +1041,9 @@ public static class IconGlyphExtensions
   IsStroked == false` are skipped. A stroked layer gets a `Pen` built from
   `Stroke`/`StrokeWidth`/`StrokeLineCap`/`StrokeLineJoin`, taking the supplied brush when `Stroke`
   is `currentColor` (any casing) or names no usable colour.
-- `ToDrawingImage`: `new DrawingImage(glyph.ToDrawing(brush))`.
+- `ToDrawingImage`: `new DrawingImage { Drawing = glyph.ToDrawing(brush), Viewbox = <glyph.ViewBox> }`.
+  The view box is **required**: without it a `DrawingImage` measures the bounds of its ink, so a row
+  of icons in equal slots has no common scale (`CODE-REVIEW-44E1`).
 - All three throw `ArgumentNullException` on a null glyph/brush. A `Geometry.Parse` failure is
   allowed to propagate — malformed path data in a committed asset is a bug, not a runtime condition.
 
@@ -1369,7 +1371,8 @@ project file.
 - `ToDrawing`: layer count and nesting; a layer with opacity 0.2 is wrapped in a `DrawingGroup` of
   `Opacity == 0.2`; non-filled non-stroked layers are skipped; a stroked layer produces a `Pen` with
   the expected width/cap/join; null-argument guards.
-- `ToDrawingImage`: returns a `DrawingImage` whose `Drawing` matches `ToDrawing`.
+- `ToDrawingImage`: returns a `DrawingImage` whose `Drawing` matches `ToDrawing` and whose size is the
+  glyph's view box, also when that does not start at the origin.
 - Markup extensions: `ProvideValue` returns `Geometry` / `DrawingImage`; positional constructor
   works; `Weight` defaults to `Regular`; `Brush` defaults to black.
 - `Icon` control: default `Size` is 16; `MeasureOverride` honours `Size` and an explicit

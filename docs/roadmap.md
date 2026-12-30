@@ -33,7 +33,7 @@ Row order is the intended build order — `/build` surfaces the topmost `TODO` f
 | - PHASE06        | Documentation (SPEC §18, READMEs, CLAUDE.md)                                    | DONE   | (in FEATURE-4E1F.md)          |
 | FEATURE-0DD4     | Reset button in the app icon studio                                             | DONE   | docs/plan/FEATURE-0DD4.md     |
 | CODE-REVIEW-34E3 | [High] Render currentColor strokes                                              | DONE   | docs/plan/CODE-REVIEW-34E3.md |
-| CODE-REVIEW-44E1 | [High] Keep view box in drawing images                                          | TODO   | docs/plan/CODE-REVIEW-44E1.md |
+| CODE-REVIEW-44E1 | [High] Keep view box in drawing images                                          | DONE   | docs/plan/CODE-REVIEW-44E1.md |
 | CODE-REVIEW-522A | [Medium] Apply the parsed fill rule                                             | TODO   | docs/plan/CODE-REVIEW-522A.md |
 | CODE-REVIEW-14ED | [Medium] Scale strokes with transforms                                          | TODO   | docs/plan/CODE-REVIEW-14ED.md |
 | CODE-REVIEW-6E4D | [Medium] Reject folders without icons                                           | TODO   | docs/plan/CODE-REVIEW-6E4D.md |

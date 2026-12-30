@@ -130,6 +130,11 @@ Both take the icon as a positional argument and default `Weight` to `Regular`; `
 a `Brush`, defaulting to black. It is called `IconImage` rather than `IconSource` because it returns
 a `DrawingImage` and Avalonia already has an `IconSource` concept of its own.
 
+`IconImage` is the size of the icon's **view box** (256 × 256 for Phosphor), so icons in equal `Image`
+slots share one scale. `IconGeometry` cannot carry a view box: a `Path` with `Stretch="Uniform"` scales
+the ink itself, so a flat icon such as `Minus` fills the width. Use `ei:Icon` or `IconImage` where icons
+must line up.
+
 ## The extension methods
 
 ```csharp

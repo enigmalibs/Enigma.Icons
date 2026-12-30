@@ -18,6 +18,10 @@ Release notes for the three packages of the `Enigma.Icons` umbrella, newest firs
 
 - **Outline icons drawn with `stroke="currentColor"` now render**, in the control's `Foreground` or the
   brush you pass.
+- **`ToDrawingImage` and `{ei:IconImage}` keep the icon's view box.** The image was the size of its ink,
+  so `Minus` filled a square slot edge to edge as a thin strip. **Existing usages change size**: most
+  icons become slightly smaller in the same slot, and all of them now share one scale. If you set
+  `DrawingImage.Viewbox` yourself to work around this, you can remove that.
 
 ## Enigma.Icons v1.0.0 Release Notes
 
