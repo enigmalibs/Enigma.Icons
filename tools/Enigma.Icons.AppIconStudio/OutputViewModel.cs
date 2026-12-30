@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -71,6 +72,7 @@ public sealed class OutputViewModel : ObservableObject
         BrowseCommand = new AsyncRelayCommand(OnBrowseAsync);
 
         RefreshBlocker();
+        RefreshCaption();
     }
 
     /// <summary>What the last folder check found out.</summary>
@@ -117,6 +119,7 @@ public sealed class OutputViewModel : ObservableObject
             if (SetProperty(ref field, value))
             {
                 RefreshBlocker();
+                RefreshCaption();
             }
         }
     } = StudioDefaults.BaseName;
@@ -138,6 +141,13 @@ public sealed class OutputViewModel : ObservableObject
         get;
         private set => SetProperty(ref field, value);
     }
+
+    /// <summary>The files the next export writes, for the line beside the base name.</summary>
+    public string OutputCaption
+    {
+        get;
+        private set => SetProperty(ref field, value);
+    } = string.Empty;
 
     /// <summary>Asks for an output directory.</summary>
     public AsyncRelayCommand BrowseCommand { get; }
@@ -250,6 +260,43 @@ public sealed class OutputViewModel : ObservableObject
         return null;
     }
 
+    private void RefreshCaption() => OutputCaption = DescribeOutput();
+
+    private string DescribeOutput()
+    {
+        string baseName = BaseName.Trim();
+        if (!ExportRequest.IsValidBaseName(baseName))
+        {
+            return "Not a usable file name.";
+        }
+
+        int[] pngSizes = SelectedSizes(PngSizes);
+        var files = new List<string>(3);
+
+        if (HasAnySize(IcoSizes))
+        {
+            files.Add(ExportFileName.Ico(baseName));
+        }
+
+        if (pngSizes.Length > 0)
+        {
+            files.Add(ExportFileName.Png(baseName, pngSizes[0]));
+        }
+
+        if (pngSizes.Length > 1)
+        {
+            int more = pngSizes.Length - 1;
+            files.Add(string.Format(CultureInfo.InvariantCulture, "{0} more PNG file{1}", more, more == 1 ? string.Empty : "s"));
+        }
+
+        return files.Count switch
+        {
+            0 => "Nothing selected.",
+            1 => "writes " + files[0],
+            _ => "writes " + string.Join(", ", files.GetRange(0, files.Count - 1)) + " and " + files[^1],
+        };
+    }
+
     private async Task OnBrowseAsync()
     {
         string? start = string.IsNullOrWhiteSpace(OutputDirectory) ? null : OutputDirectory.Trim();
@@ -274,8 +321,8 @@ public sealed class OutputViewModel : ObservableObject
         {
             options[i] = new SizeOption(offered[i], Array.IndexOf(selected, offered[i]) >= 0);
 
-            // The blocker depends on at least one box being ticked, and a CheckBox reports that to
-            // its own item, not to this ViewModel.
+            // The blocker and the caption depend on which boxes are ticked, and a CheckBox reports
+            // that to its own item, not to this ViewModel.
             options[i].PropertyChanged += OnSizeOptionChanged;
         }
 
@@ -287,6 +334,7 @@ public sealed class OutputViewModel : ObservableObject
         if (e.PropertyName is null or nameof(SizeOption.IsSelected))
         {
             RefreshBlocker();
+            RefreshCaption();
         }
     }
 

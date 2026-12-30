@@ -108,8 +108,8 @@ Enigma.Icons/                                  git repo, default branch: main
 │       ├─ Design/     PlateFillMode.cs · PlateFill.cs · IconDesign.cs
 │       ├─ Rendering/  IconLayout.cs · IIconRasterizer.cs · AvaloniaIconRasterizer.cs
 │       ├─ Export/     IcoFrameFormat.cs · IcoFrame.cs · IcoWriter.cs ·
-│       │              ExportRequest.cs · ExportResult.cs · IconExporter.cs
-│       └─ Services/   IFolderPicker.cs · AvaloniaFolderPicker.cs
+│       │              ExportRequest.cs · ExportResult.cs · ExportFileName.cs · IconExporter.cs
+│       └─ Services/   IFolderPicker.cs · AvaloniaFolderPicker.cs · IFolderProbe.cs · FolderProbe.cs
 └─ docs/
     ├─ roadmap.md · SPEC.md · RELEASE.md
     ├─ plan/<ID>.md · done/<ID>.md
@@ -1699,7 +1699,8 @@ glyph in the currently selected weight. Right, scrolling: the live 256 px previe
 transparency is the part worth seeing before writing — with a 64/48/32/16 strip beside it, over the
 design controls (weight, glyph colour, glyph size, fill mode, two colours, gradient angle, corner
 radius), whose header row carries a right-aligned *Reset*. Right, **pinned below the scroll**: the
-output panel — folder and *Browse…*, base name, the ICO and PNG size check-lists, *Generate*, and a
+output panel — folder and *Browse…*, base name with a caption naming the files that will be written,
+the ICO and PNG size check-lists, *Generate*, and a
 hint naming whatever is blocking it. A status line spans the window.
 
 - **The preview is the export.** Every image on screen comes from the same `IIconRasterizer`, at the

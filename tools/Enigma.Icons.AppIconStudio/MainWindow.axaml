@@ -322,7 +322,7 @@
                        HorizontalAlignment="Left"
                        VerticalAlignment="Center"
                        TextTrimming="CharacterEllipsis"
-                       Text="{Binding Output.BaseName, StringFormat='{}writes {0}.ico and {0}-256.png'}" />
+                       Text="{Binding Output.OutputCaption}" />
           </Grid>
 
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
