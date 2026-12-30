@@ -1,4 +1,4 @@
-**Status:** TODO
+**Status:** DONE
 **Type:** FEATURE
 **Branch:** `feature/feature-39a2-no-symbol-packages`
 **Run:** feature/2026-12-30-no-symbol-packages

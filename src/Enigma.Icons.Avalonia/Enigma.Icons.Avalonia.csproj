@@ -23,8 +23,8 @@
     <RepositoryUrl>https://github.com/enigmalibs/Enigma.Icons</RepositoryUrl>
     <PackageProjectUrl>https://github.com/enigmalibs/Enigma.Icons</PackageProjectUrl>
     <RepositoryType>git</RepositoryType>
-    <IncludeSymbols>true</IncludeSymbols>
-    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <!-- SPEC §10.4: IncludeSymbols and SymbolPackageFormat are absent on purpose — a release ships
+         the .nupkg alone, never a .snupkg. -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
 
     <!-- SPEC §10.4: unconditional here, unlike the two multi-targeting packages, which condition the

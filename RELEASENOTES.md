@@ -2,6 +2,51 @@
 
 Release notes for the three packages of the `Enigma.Icons` umbrella, newest first.
 
+## Enigma.Icons (unreleased) Release Notes
+
+### Other changes
+
+- **No symbols package any more.** Releases up to 1.1.1 were packed with a `.snupkg` beside the `.nupkg`;
+  now there is only the `.nupkg`, so a debugger finds no symbols for the library on nuget.org.
+
+### Compatibility
+
+The public API and the target frameworks are unchanged from 1.1.1.
+
+### Dependencies
+
+None, as before.
+
+## Enigma.Icons.Phosphor (unreleased) Release Notes
+
+### Other changes
+
+- **No symbols package any more.** Releases up to 1.1.1 were packed with a `.snupkg` beside the `.nupkg`;
+  now there is only the `.nupkg`, so a debugger finds no symbols for the library on nuget.org.
+
+### Compatibility
+
+The public API, the artwork (**Phosphor Icons 2.1.1**) and the target frameworks are unchanged from 1.1.1.
+
+### Dependencies
+
+`Enigma.Icons`. No third-party dependency, as before.
+
+## Enigma.Icons.Avalonia (unreleased) Release Notes
+
+### Other changes
+
+- **No symbols package any more.** Releases up to 1.1.1 were packed with a `.snupkg` beside the `.nupkg`;
+  now there is only the `.nupkg`, so a debugger finds no symbols for the library on nuget.org.
+
+### Compatibility
+
+The public API and the target framework are unchanged from 1.1.1.
+
+### Dependencies
+
+`Enigma.Icons.Phosphor` and `Avalonia` 12.1.0 or later, as before.
+
 ## Enigma.Icons v1.1.1 Release Notes
 
 ### Breaking Changes
