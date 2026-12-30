@@ -22,8 +22,9 @@ parameter of an internal helper. The helper's parameter now has the public name.
 - Run baseline: see [`CODE-REVIEW-34E3`](CODE-REVIEW-34E3.md).
 - `dotnet build Enigma.Icons.slnx --no-incremental`: 0 warnings, 0 errors.
 - `dotnet test --solution Enigma.Icons.slnx --no-build`: 826 total, 826 passed, 0 failed, 0 skipped.
-- 2 tests added (a blank variant, and `FromAssembly`) and 3 existing ones now assert `ParamName`. All five
-  failed before the rename.
+- 2 tests added (a blank variant, and `FromAssembly`) and 3 existing ones now assert `ParamName`. Four of the
+  five failed before the rename. The fifth, a flat folder, is rejected elsewhere and already named the
+  argument correctly.
 
 ## Decisions taken at build time
 

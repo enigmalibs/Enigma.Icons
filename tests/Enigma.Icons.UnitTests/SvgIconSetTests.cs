@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -409,6 +410,37 @@ public sealed class SvgIconSetTests
         IconGlyph second = set.GetGlyph("Acorn", "THIN");
 
         Assert.Same(first, second);
+    }
+
+    [Fact]
+    public void AFailedParse_IsRetriedOnTheNextLookup()
+    {
+        using var temp = new TempDirectory();
+        temp.WriteFile("acorn.svg", "<svg");
+        SvgIconSet set = SvgIconSet.FromDirectory(temp.Path, variantsFromSubfolders: false);
+        Assert.Throws<SvgParseException>(() => set.GetGlyph("acorn"));
+
+        temp.WriteFile("acorn.svg", SquareSvg);
+
+        Assert.Same(set.GetGlyph("acorn"), set.GetGlyph("acorn"));
+    }
+
+    [Fact]
+    public void RemoveExact_KeepsAnEntryThatReplacedTheFailedOne()
+    {
+        // The interleaving, step by step: A and B share a failed entry, A cleans up, C succeeds, and
+        // only then does B clean up.
+        var cache = new ConcurrentDictionary<string, Lazy<object>>();
+        var failed = new Lazy<object>(() => throw new IOException());
+        var healthy = new Lazy<object>(() => new object());
+        cache["acorn"] = failed;
+
+        SvgIconSet.RemoveExact(cache, "acorn", failed);
+        Assert.Empty(cache);
+
+        cache["acorn"] = healthy;
+        SvgIconSet.RemoveExact(cache, "acorn", failed);
+        Assert.Same(healthy, cache["acorn"]);
     }
 
     [Fact]

@@ -474,10 +474,20 @@ public sealed class SvgIconSet : IIconSet
         {
             // A faulted Lazy caches its exception forever, so a transient I/O failure would
             // otherwise poison the entry for the life of the process.
-            _cache.TryRemove(key, out _);
+            RemoveExact(_cache, key, lazy);
             throw;
         }
     }
+
+    /// <summary>Removes an entry only while it still holds the given value.</summary>
+    /// <remarks>
+    /// Several callers can share one failed parse, and each of them cleans up. By the time the last one
+    /// does, another call may have parsed the icon successfully. Removing by key alone would drop that
+    /// healthy entry, and the next lookup would return a second instance of the same glyph.
+    /// </remarks>
+    internal static void RemoveExact<TKey, TValue>(ConcurrentDictionary<TKey, TValue> cache, TKey key, TValue value)
+        where TKey : notnull
+        => ((ICollection<KeyValuePair<TKey, TValue>>)cache).Remove(new KeyValuePair<TKey, TValue>(key, value));
 
     private static Dictionary<string, Dictionary<string, SvgSource>> NewIndex()
         => new Dictionary<string, Dictionary<string, SvgSource>>(StringComparer.Ordinal);
