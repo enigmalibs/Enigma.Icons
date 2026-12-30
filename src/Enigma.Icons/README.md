@@ -242,4 +242,4 @@ invisible blank space. `TryGetGlyph` is not a general-purpose exception swallow.
 
 ## Licence
 
-MIT — see [LICENSE.md](LICENSE.md), which ships in this package.
+MIT — see `LICENSE.md`, which ships in this package.

@@ -1282,13 +1282,16 @@ Every packable csproj uses these exact values — they are authoritative, not a 
 to re-derive:
 
 ```xml
-<RepositoryUrl>https://github.com/josueclement/Enigma.Icons</RepositoryUrl>
-<PackageProjectUrl>https://github.com/josueclement/Enigma.Icons</PackageProjectUrl>
+<RepositoryUrl>https://github.com/enigmalibs/Enigma.Icons</RepositoryUrl>
+<PackageProjectUrl>https://github.com/enigmalibs/Enigma.Icons</PackageProjectUrl>
 <RepositoryType>git</RepositoryType>
 ```
 
-No `PackageIcon` on any package (matching `Enigma.Logging`). The same URL is the XAML namespace URI
-(§10.3) — one string, three uses.
+**The XAML namespace URI (§10.3) is a different string**: it keeps `josueclement`, the owner the
+repository had been planned under. It is an identifier that every consumer's XAML contains, so changing it
+would be a breaking change. 1.0.0 used it for the links too, which lead to a page that does not exist (`FEATURE-73B3`).
+
+No `PackageIcon` on any package (matching `Enigma.Logging`).
 
 ---
 

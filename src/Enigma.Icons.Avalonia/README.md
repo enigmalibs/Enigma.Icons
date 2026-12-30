@@ -192,13 +192,13 @@ free of `IL2xxx`/`IL3xxx` warnings.
 The repository ships a gallery sample that filters all 1,512 icons by name as you type, switches
 between the six weights, and offers size and colour controls — click an icon to copy its XAML
 snippet:
-[`samples/Enigma.Icons.Avalonia.Gallery`](https://github.com/josueclement/Enigma.Icons/tree/main/samples/Enigma.Icons.Avalonia.Gallery).
+[`samples/Enigma.Icons.Avalonia.Gallery`](https://github.com/enigmalibs/Enigma.Icons/tree/main/samples/Enigma.Icons.Avalonia.Gallery).
 
 ## Licence
 
-MIT — see [LICENSE.md](LICENSE.md), which ships in this package.
+MIT — see `LICENSE.md`, which ships in this package.
 
 The icon artwork is separately MIT-licensed by [Phosphor Icons](https://phosphoricons.com); its
 notice travels with
-[`Enigma.Icons.Phosphor`](https://github.com/josueclement/Enigma.Icons/blob/main/src/Enigma.Icons.Phosphor/README.md),
+[`Enigma.Icons.Phosphor`](https://github.com/enigmalibs/Enigma.Icons/blob/main/src/Enigma.Icons.Phosphor/README.md),
 the package that carries the artwork.

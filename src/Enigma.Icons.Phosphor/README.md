@@ -44,7 +44,7 @@ with a rendering consequence: it needs a layer-aware render path. In
 [`Enigma.Icons.Avalonia`](https://www.nuget.org/packages/Enigma.Icons.Avalonia) that means the `Icon`
 control or `ToDrawing` — `ToGeometry` collapses the layers and paints the backing shape at full
 opacity. To see all six side by side, run the gallery sample in the
-[repository](https://github.com/josueclement/Enigma.Icons).
+[repository](https://github.com/enigmalibs/Enigma.Icons).
 
 ## `PhosphorIcon` and `PhosphorIconNames`
 
@@ -154,7 +154,7 @@ A resource that is missing or corrupt is a *broken source*, not a miss: it raise
 Icon artwork from Phosphor Icons (MIT), © 2020 Phosphor Icons — https://phosphoricons.com
 
 Phosphor's full MIT copyright and permission notice ships with this package as
-[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) — this is the only package in the family that
+`THIRD-PARTY-NOTICES.md` — this is the only package in the family that
 carries the artwork, and the only one that carries the notice.
 
 ## Refreshing the artwork
@@ -172,11 +172,11 @@ dotnet run --project tools/Enigma.Icons.Generator -- \
 Remember the ordinal caveat above: a refresh that adds or removes an icon renumbers the enum, so it
 is at least a minor version bump. Snapshot provenance, the pinned `sha256`, and the procedure for
 moving to a newer Phosphor release are documented in
-[`docs/reference/phosphor/README.md`](https://github.com/josueclement/Enigma.Icons/blob/main/docs/reference/phosphor/README.md).
+[`docs/reference/phosphor/README.md`](https://github.com/enigmalibs/Enigma.Icons/blob/main/docs/reference/phosphor/README.md).
 
 ## Licence
 
-MIT for the code — see [LICENSE.md](LICENSE.md), which ships in this package.
+MIT for the code — see `LICENSE.md`, which ships in this package.
 
 MIT for the artwork, separately licensed by Phosphor Icons — see
-[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md), which ships alongside it.
+`THIRD-PARTY-NOTICES.md`, which ships alongside it.

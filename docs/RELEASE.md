@@ -13,13 +13,21 @@ Three libraries publish **together, at the same version, under one tag**:
 Everything under `samples/` (the gallery) and `tools/` (the asset generator) is `IsPackable=false`
 and ships as source only — it is never published.
 
-Replace `X.Y.Z` with the version being released (e.g. `1.0.0`) throughout. The version lives in each
+Replace `X.Y.Z` with the version being released (e.g. `1.1.0`) throughout. The version lives in each
 of the three library csprojs (`<Version>`), and all three must agree.
 
 ## 1. Pre-release checks
 
 Run from the repository root, on the branch that will be merged:
 
+- [ ] The version follows from the public API, compared with the last published version (`A.B.C`):
+      unchanged → next minor version, changed → next major version. For each library:
+      ```bash
+      dotnet pack src/<Project>/<Project>.csproj -c Release -o ./artifacts/api \
+        -p:EnablePackageValidation=true -p:PackageValidationBaselineVersion=A.B.C
+      ```
+      It fails on anything removed or changed. Add `-p:EnableStrictModeForBaselineValidation=true` to see
+      additions too; that mode also reports the assembly version (`CP0003`), which is expected.
 - [ ] `<Version>X.Y.Z</Version>` set in **all three** library csprojs, and identical across them.
 - [ ] `RELEASENOTES.md` has an `X.Y.Z` section for **each** of the three packages
       (`## Enigma.Icons[.X] vX.Y.Z Release Notes`, newest-first; any `(unreleased)` heading renamed
@@ -59,8 +67,8 @@ git pull
 ## 3. Tag the release
 
 All three packages ship under a **single shared tag**. Match the repo's existing tag convention — run
-`git tag` to see how prior releases were tagged (bare `X.Y.Z` vs. `vX.Y.Z`). The repo had no tags at
-1.0.0, so the convention is a **bare** `X.Y.Z` tag. Tag the merge commit and push the tag:
+`git tag` to see how prior releases were tagged (bare `X.Y.Z` vs. `vX.Y.Z`). The convention is
+a **bare** `X.Y.Z` tag, as for `1.0.0`. Tag the merge commit and push the tag:
 
 ```bash
 git tag X.Y.Z
