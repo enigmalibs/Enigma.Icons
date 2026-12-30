@@ -61,7 +61,7 @@ Row order is the intended build order — `/build` surfaces the topmost `TODO` f
 | CODE-REVIEW-EE62 | [Low] Test the net8.0 builds                                                    | DONE   | docs/plan/CODE-REVIEW-EE62.md |
 | CODE-REVIEW-8235 | [Low] Unify static field naming                                                 | DONE   | docs/plan/CODE-REVIEW-8235.md |
 | CODE-REVIEW-C907 | [Low] Centralize ImplicitUsings                                                 | DONE   | docs/plan/CODE-REVIEW-C907.md |
-| CODE-REVIEW-CA3A | [Low] Document Stretch=None overflow                                            | TODO   | docs/plan/CODE-REVIEW-CA3A.md |
+| CODE-REVIEW-CA3A | [Low] Document Stretch=None overflow                                            | DONE   | docs/plan/CODE-REVIEW-CA3A.md |
 
 `FEATURE-21C4` … `FEATURE-1608` and `FEATURE-0DD4` are single-phase `FEATURE`s — no phase rows.
 `CODE-REVIEW-1FD4` is multi-phase: one phase per accepted review finding, ordered highest-severity

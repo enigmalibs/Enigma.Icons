@@ -72,7 +72,7 @@ Geometry geometry = PhosphorIconSet.Instance
 | `Size` | `16` | The measured size on both axes |
 | `Stretch` | `Uniform` | `None`, `Uniform`, `UniformToFill`, `Fill` |
 
-Four behaviours are worth stating outright:
+Five behaviours are worth stating outright:
 
 - **`Foreground` inherits.** It re-owns `TextElement.ForegroundProperty`, which is an inheriting
   property, so an icon inside a `Button`, a `MenuItem`, a `TextBlock` — any text scope — picks up
@@ -80,6 +80,9 @@ Four behaviours are worth stating outright:
   resolves to `null` the control paints nothing; it does not fall back to black.
 - **An explicit `Width`/`Height` wins over `Size`.** `Size` is the measured square; the framework's
   own explicit-size coercion takes precedence over it.
+- **`Stretch="None"` is not clipped.** It draws the glyph at its natural size, which is 256 × 256 for a
+  Phosphor icon, so in a 16-pixel control it paints over its neighbours. Set `ClipToBounds="True"` on
+  the icon or on its parent. `UniformToFill` is clipped for you; the other two modes always fit.
 - **`Render` never throws.** A missing glyph, an unresolvable name, or a misbehaving third-party icon
   set all paint nothing — a throwing render pass would take down the XAML previewer's surface for the
   whole window, not just the icon.

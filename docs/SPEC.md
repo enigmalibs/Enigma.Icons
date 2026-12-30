@@ -1134,7 +1134,8 @@ Behaviour:
 - `Render` resolves the glyph, then draws each layer scaled from `glyph.ViewBox` into the control's
   bounds per `Stretch`, honouring per-layer opacity — the same layer walk as `ToDrawing`, drawn
   directly into the `DrawingContext` (no intermediate `DrawingImage` allocation per render). Path data and
-  stroke colours are parsed once per glyph and cached (`CODE-REVIEW-473A`).
+  stroke colours are parsed once per glyph and cached (`CODE-REVIEW-473A`). `UniformToFill` is clipped to
+  the bounds; `None` is not, although a 256-unit glyph exceeds them: clipping it is up to the consumer.
 - **Never throws from `Render` or from a property change.** A missing glyph paints nothing. This
   keeps the Avalonia XAML previewer and the designer alive.
 - `Kind`, `Weight`, `IconSet`, `IconName`, `Variant`, `Foreground`, `Size`, `Stretch` are all

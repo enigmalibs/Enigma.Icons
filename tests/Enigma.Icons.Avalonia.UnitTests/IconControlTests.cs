@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Automation.Peers;
@@ -8,6 +9,7 @@ using Avalonia.Controls.Documents;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Enigma.Icons.Avalonia.UnitTests.TestSupport;
 using Enigma.Icons.Phosphor;
@@ -260,6 +262,51 @@ public sealed class IconControlTests
         DrawingGroup recorded = RenderRecorder.Record(icon, 100, 50);
 
         Assert.DoesNotContain(RenderRecorder.Groups(recorded), g => g.ClipGeometry is not null);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(false, false, true)]
+    [InlineData(true, false, false)]
+    [InlineData(false, true, false)]
+    public void StretchNone_PaintsOverItsNeighbours_UntilTheIconOrItsParentClips(
+        bool clipIcon, bool clipParent, bool expected)
+    {
+        // A 256-unit square in a 16 px icon, in the middle of an otherwise empty 100 px panel.
+        var glyph = new IconGlyph(IconViewBox.Default, [new IconLayer("M0,0 H256 V256 H0 Z")]);
+        var icon = new Icon
+        {
+            IconSet = new SingleGlyphIconSet(glyph),
+            IconName = "only",
+            Foreground = Brushes.Black,
+            Stretch = Stretch.None,
+            ClipToBounds = clipIcon,
+        };
+        var parent = new Border { Width = 16, Height = 16, ClipToBounds = clipParent, Child = icon };
+        var panel = new Panel { Width = 100, Height = 100, Children = { parent } };
+        panel.Measure(new Size(100, 100));
+        panel.Arrange(new Rect(0, 0, 100, 100));
+
+        using var bitmap = new RenderTargetBitmap(new PixelSize(100, 100));
+        bitmap.Render(panel);
+
+        Assert.True(IsPainted(bitmap, 50, 50), "the icon itself is not painted");
+        Assert.Equal(expected, IsPainted(bitmap, 10, 10));
+    }
+
+    private static bool IsPainted(RenderTargetBitmap bitmap, int x, int y)
+    {
+        var pixel = new byte[4];
+        GCHandle handle = GCHandle.Alloc(pixel, GCHandleType.Pinned);
+        try
+        {
+            bitmap.CopyPixels(new PixelRect(x, y, 1, 1), handle.AddrOfPinnedObject(), pixel.Length, pixel.Length);
+        }
+        finally
+        {
+            handle.Free();
+        }
+
+        return pixel[3] != 0;
     }
 
     [AvaloniaFact]

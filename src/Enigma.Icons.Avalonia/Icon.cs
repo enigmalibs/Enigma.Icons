@@ -178,6 +178,11 @@ public sealed class Icon : Control
 
     /// <summary>How the glyph's view box is scaled into the control's bounds. Defaults to
     /// <see cref="Stretch.Uniform"/>.</summary>
+    /// <remarks>
+    /// <see cref="Stretch.None"/> draws the glyph at its natural size, 256 units square for a Phosphor
+    /// icon, and is <b>not clipped</b>: it paints over whatever is next to a smaller control. Set
+    /// <see cref="Visual.ClipToBounds"/> on the icon or on its parent to prevent that.
+    /// </remarks>
     public Stretch Stretch
     {
         get => GetValue(StretchProperty);
@@ -273,8 +278,9 @@ public sealed class Icon : Control
 
             if (stretch == Stretch.UniformToFill)
             {
-                // UniformToFill is the only mode whose content can exceed the bounds; clip it, as
-                // Image does, so an overflowing icon cannot paint over its neighbours.
+                // UniformToFill exceeds the bounds by design; clip it, as Image does, so that the icon
+                // cannot paint over its neighbours. None can exceed them too, but it asks for the
+                // glyph's natural size, so clipping is left to the consumer (see Stretch).
                 using (context.PushClip(bounds))
                 {
                     DrawLayers(context, glyph, foreground, transform);
