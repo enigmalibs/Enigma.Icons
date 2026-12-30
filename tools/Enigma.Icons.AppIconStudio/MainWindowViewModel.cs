@@ -14,6 +14,7 @@ using Enigma.Icons.AppIconStudio.Design;
 using Enigma.Icons.AppIconStudio.Export;
 using Enigma.Icons.AppIconStudio.Rendering;
 using Enigma.Icons.Phosphor;
+using Microsoft.Extensions.Logging;
 
 namespace Enigma.Icons.AppIconStudio;
 
@@ -51,6 +52,7 @@ public sealed class MainWindowViewModel : ObservableObject
 
     private readonly IIconRasterizer _rasterizer;
     private readonly IconExporter _exporter;
+    private readonly ILogger<MainWindowViewModel> _logger;
 
     /// <summary>Coalesces slider drags and keystrokes into one re-render.</summary>
     private readonly DispatcherTimer _previewDebounce;
@@ -60,20 +62,24 @@ public sealed class MainWindowViewModel : ObservableObject
     /// <param name="exporter">Writes the icon and PNG files.</param>
     /// <param name="catalog">The icon list.</param>
     /// <param name="output">The output settings.</param>
+    /// <param name="logger">Keeps the exception behind a failed preview or export.</param>
     /// <exception cref="ArgumentNullException">Any argument is null.</exception>
     public MainWindowViewModel(
         IIconRasterizer rasterizer,
         IconExporter exporter,
         IconCatalogViewModel catalog,
-        OutputViewModel output)
+        OutputViewModel output,
+        ILogger<MainWindowViewModel> logger)
     {
         ArgumentNullException.ThrowIfNull(rasterizer);
         ArgumentNullException.ThrowIfNull(exporter);
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(output);
+        ArgumentNullException.ThrowIfNull(logger);
 
         _rasterizer = rasterizer;
         _exporter = exporter;
+        _logger = logger;
         Catalog = catalog;
         Output = output;
 
@@ -447,6 +453,7 @@ public sealed class MainWindowViewModel : ObservableObject
             // Deliberately broad, for the same reason Icon.Render swallows everything (SPEC §10.2,
             // §15): this runs off a dispatcher tick, and an escaping exception takes the window down
             // rather than the one image that failed. The failure is reported, not hidden.
+            _logger.LogError(exception, "The preview of {Icon} could not be rendered", Catalog.ActiveIcon.Name);
             PreviewImage = null;
             Thumbnails = [];
             StatusText = string.Format(
@@ -501,6 +508,7 @@ public sealed class MainWindowViewModel : ObservableObject
             // Deliberately broad. An export touches the file system and a rendering backend, and this
             // runs inside a command whose task nobody awaits — an escaping exception would be an
             // unobserved crash rather than a message. The failure is reported, not hidden.
+            _logger.LogError(exception, "The export of {Icon} failed", Catalog.ActiveIcon.Name);
             StatusText = string.Format(
                 CultureInfo.InvariantCulture,
                 "Export failed: {0}",

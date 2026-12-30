@@ -32,8 +32,8 @@ public partial class App : Application
         builder.Services.AddSingleton<IIconRasterizer, AvaloniaIconRasterizer>();
         builder.Services.AddSingleton<IconExporter>();
 
-        // Takes no dependencies and resolves the window per call; injecting the window instead would
-        // close the MainWindow -> ViewModel -> picker -> MainWindow cycle.
+        // Resolves the window per call; injecting it instead would close the
+        // MainWindow -> ViewModel -> picker -> MainWindow cycle.
         builder.Services.AddSingleton<IFolderPicker, AvaloniaFolderPicker>();
         builder.Services.AddSingleton<IFolderProbe, FolderProbe>();
         builder.Services.AddSingleton(TimeProvider.System);

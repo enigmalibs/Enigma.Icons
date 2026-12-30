@@ -7,6 +7,7 @@ using Avalonia.Media;
 using Enigma.Icons.AppIconStudio.Design;
 using Enigma.Icons.AppIconStudio.Export;
 using Enigma.Icons.AppIconStudio.Rendering;
+using Enigma.Icons.AppIconStudio.Services;
 using Enigma.Icons.AppIconStudio.UnitTests.TestSupport;
 using Enigma.Icons.Phosphor;
 using Xunit;
@@ -120,15 +121,18 @@ public sealed class MainWindowViewModelTests
         var picker = new FakeFolderPicker();
         var probe = new FakeFolderProbe();
         var output = new OutputViewModel(picker, probe, TimeProvider.System);
+        var logger = new RecordingLogger<MainWindowViewModel>();
 
         // null! is the point of these: they force the nulls a nullable-aware caller cannot pass, so
         // the runtime guards are exercised rather than only the compiler's (SPEC §2.3).
-        Assert.Throws<ArgumentNullException>(() => new MainWindowViewModel(null!, exporter, catalog, output));
-        Assert.Throws<ArgumentNullException>(() => new MainWindowViewModel(rasterizer, null!, catalog, output));
-        Assert.Throws<ArgumentNullException>(() => new MainWindowViewModel(rasterizer, exporter, null!, output));
-        Assert.Throws<ArgumentNullException>(() => new MainWindowViewModel(rasterizer, exporter, catalog, null!));
+        Assert.Throws<ArgumentNullException>(() => new MainWindowViewModel(null!, exporter, catalog, output, logger));
+        Assert.Throws<ArgumentNullException>(() => new MainWindowViewModel(rasterizer, null!, catalog, output, logger));
+        Assert.Throws<ArgumentNullException>(() => new MainWindowViewModel(rasterizer, exporter, null!, output, logger));
+        Assert.Throws<ArgumentNullException>(() => new MainWindowViewModel(rasterizer, exporter, catalog, null!, logger));
+        Assert.Throws<ArgumentNullException>(() => new MainWindowViewModel(rasterizer, exporter, catalog, output, null!));
         Assert.Throws<ArgumentNullException>(() => new OutputViewModel(null!, probe, TimeProvider.System));
         Assert.Throws<ArgumentNullException>(() => new OutputViewModel(picker, null!, TimeProvider.System));
         Assert.Throws<ArgumentNullException>(() => new OutputViewModel(picker, probe, null!));
+        Assert.Throws<ArgumentNullException>(() => new AvaloniaFolderPicker(null!));
     }
 }
