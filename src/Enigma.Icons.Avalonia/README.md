@@ -138,9 +138,9 @@ must line up.
 ## The extension methods
 
 ```csharp
-Geometry      ToGeometry(this IconGlyph glyph);
-Drawing       ToDrawing(this IconGlyph glyph, IBrush brush);
-DrawingImage  ToDrawingImage(this IconGlyph glyph, IBrush brush);
+Geometry      glyph.ToGeometry();
+Drawing       glyph.ToDrawing(IBrush brush);
+DrawingImage  glyph.ToDrawingImage(IBrush brush);
 ```
 
 They take an `IconGlyph` — from **any** `IIconSet` — so nothing here is Phosphor-specific.

@@ -42,7 +42,7 @@ Row order is the intended build order — `/build` surfaces the topmost `TODO` f
 | CODE-REVIEW-EADD | [Medium] Fix studio layout at 900 px                                            | DONE   | docs/plan/CODE-REVIEW-EADD.md |
 | CODE-REVIEW-246E | [Medium] Fix size-limit overflow                                                | DONE   | docs/plan/CODE-REVIEW-246E.md |
 | CODE-REVIEW-52A3 | [Medium] Test the asset generator                                               | DONE   | docs/plan/CODE-REVIEW-52A3.md |
-| CODE-REVIEW-005B | [Low] Use C# 14 extension blocks                                                | TODO   | docs/plan/CODE-REVIEW-005B.md |
+| CODE-REVIEW-005B | [Low] Use C# 14 extension blocks                                                | DONE   | docs/plan/CODE-REVIEW-005B.md |
 | CODE-REVIEW-4D67 | [Low] Normalize Phosphor icon names                                             | TODO   | docs/plan/CODE-REVIEW-4D67.md |
 | CODE-REVIEW-A26F | [Low] Share repeated XAML templates                                             | TODO   | docs/plan/CODE-REVIEW-A26F.md |
 | CODE-REVIEW-6696 | [Low] Caption only written files                                                | TODO   | docs/plan/CODE-REVIEW-6696.md |

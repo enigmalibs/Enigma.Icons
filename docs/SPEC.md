@@ -1028,18 +1028,23 @@ Framework-agnostic in its input — works for **any** `IIconSet`, including `Svg
 ```csharp
 public static class IconGlyphExtensions
 {
-    /// <summary>The glyph as a single geometry. Multi-layer glyphs are combined into a
-    /// GeometryGroup; per-layer opacity is LOST — use ToDrawing for duotone.</summary>
-    public static Geometry ToGeometry(this IconGlyph glyph);
+    extension(IconGlyph glyph)
+    {
+        /// <summary>The glyph as a single geometry. Multi-layer glyphs are combined into a
+        /// GeometryGroup; per-layer opacity is LOST — use ToDrawing for duotone.</summary>
+        public Geometry ToGeometry();
 
-    /// <summary>The glyph as a Drawing, preserving per-layer opacity.</summary>
-    public static Drawing ToDrawing(this IconGlyph glyph, IBrush brush);
+        /// <summary>The glyph as a Drawing, preserving per-layer opacity.</summary>
+        public Drawing ToDrawing(IBrush brush);
 
-    /// <summary>The glyph as a DrawingImage, suitable for Image.Source.</summary>
-    public static DrawingImage ToDrawingImage(this IconGlyph glyph, IBrush brush);
+        /// <summary>The glyph as a DrawingImage, suitable for Image.Source.</summary>
+        public DrawingImage ToDrawingImage(IBrush brush);
+    }
 }
 ```
 
+- A C# 14 extension block. It compiles to the same static methods as the `this IconGlyph` form
+  (`CODE-REVIEW-005B`).
 - **Every conversion parses through one internal helper, `LayerGeometry.Parse`**, which prefixes the
   path data with `F1` (nonzero) or `F0` (even-odd) from `IconLayer.FillRule`. A bare `Geometry.Parse`
   fills even-odd, SVG fills nonzero (`CODE-REVIEW-522A`).
