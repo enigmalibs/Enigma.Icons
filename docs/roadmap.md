@@ -55,7 +55,7 @@ Row order is the intended build order — `/build` surfaces the topmost `TODO` f
 | CODE-REVIEW-F677 | [Low] Use ThrowIfNull in the studio                                             | DONE   | docs/plan/CODE-REVIEW-F677.md |
 | CODE-REVIEW-5928 | [Low] Drop ConfigureAwait(true)                                                 | DONE   | docs/plan/CODE-REVIEW-5928.md |
 | CODE-REVIEW-2110 | [Low] Make async app calls cancellable                                          | DONE   | docs/plan/CODE-REVIEW-2110.md |
-| CODE-REVIEW-318C | [Low] Pin the host content root                                                 | TODO   | docs/plan/CODE-REVIEW-318C.md |
+| CODE-REVIEW-318C | [Low] Pin the host content root                                                 | DONE   | docs/plan/CODE-REVIEW-318C.md |
 | CODE-REVIEW-61AC | [Low] Assert exact exception types                                              | TODO   | docs/plan/CODE-REVIEW-61AC.md |
 | CODE-REVIEW-E514 | [Low] Document the xunit.v3 3.2.2 pin                                           | TODO   | docs/plan/CODE-REVIEW-E514.md |
 | CODE-REVIEW-EE62 | [Low] Drop the net8.0 target                                                    | TODO   | docs/plan/CODE-REVIEW-EE62.md |

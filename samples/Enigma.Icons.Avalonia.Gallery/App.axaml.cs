@@ -30,7 +30,12 @@ public partial class App : Application
     /// <summary>Builds and starts the host, then hands Avalonia its resolved main window.</summary>
     public override void OnFrameworkInitializationCompleted()
     {
-        HostApplicationBuilder builder = Host.CreateApplicationBuilder();
+        // Configuration is read beside the executable. The default is the working directory, which for a
+        // desktop app is wherever it happened to be started from.
+        HostApplicationBuilder builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
+        {
+            ContentRootPath = AppContext.BaseDirectory,
+        });
 
         builder.Services.AddSingleton<IClipboardTextWriter, AvaloniaClipboardTextWriter>();
         builder.Services.AddSingleton<MainWindowViewModel>();

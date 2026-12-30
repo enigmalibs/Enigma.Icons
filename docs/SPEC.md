@@ -1282,7 +1282,7 @@ No `PackageIcon` on any package (matching `Enigma.Logging`). The same URL is the
 project. Its job is the visual verification that unit tests cannot do, plus README screenshot
 material.
 
-- Wires `Host.CreateApplicationBuilder`, resolves `MainWindow` and its ViewModel from
+- Wires `Host.CreateApplicationBuilder` with the content root pinned to `AppContext.BaseDirectory`, resolves `MainWindow` and its ViewModel from
   `host.Services`, and runs Avalonia's own lifetime (per the `avalonia` and `dotnet-solution-setup`
   skills). `CommunityToolkit.Mvvm` in the **house explicit style** — `field`-keyword properties with
   `SetProperty`, and get-only `RelayCommand`/`AsyncRelayCommand` properties initialized in the
