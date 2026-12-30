@@ -20,10 +20,13 @@ an `Enigma.Icons` umbrella, plus a deferred WPF sibling:
 
 | Package | TFMs | Purpose | v1.0.0 |
 |---|---|---|---|
-| `Enigma.Icons` | `netstandard2.0;net8.0;net10.0` | Framework-agnostic icon model, SVG parser, icon-set abstraction, caching, bring-your-own-SVG support. **Zero dependencies at all.** | yes |
-| `Enigma.Icons.Phosphor` | `netstandard2.0;net8.0;net10.0` | The Phosphor artwork as an interchangeable asset pack: 6 embedded resources, the 1,512-member `PhosphorIcon` enum, `PhosphorWeight`, `PhosphorIconSet`. **Zero third-party dependencies** (declares one package dependency: the sibling `Enigma.Icons`). | yes |
-| `Enigma.Icons.Avalonia` | `net8.0;net10.0` | Avalonia rendering: `Geometry`/`Drawing`/`DrawingImage` conversion, markup extensions, the `Icon` control. | yes |
-| `Enigma.Icons.Wpf` | `net462;net8.0-windows;net10.0-windows` | WPF rendering. **Deferred, post-1.0 — no code in this plan.** | no |
+| `Enigma.Icons` | `netstandard2.0;net10.0` | Framework-agnostic icon model, SVG parser, icon-set abstraction, caching, bring-your-own-SVG support. **Zero dependencies at all.** | yes |
+| `Enigma.Icons.Phosphor` | `netstandard2.0;net10.0` | The Phosphor artwork as an interchangeable asset pack: 6 embedded resources, the 1,512-member `PhosphorIcon` enum, `PhosphorWeight`, `PhosphorIconSet`. **Zero third-party dependencies** (declares one package dependency: the sibling `Enigma.Icons`). | yes |
+| `Enigma.Icons.Avalonia` | `net10.0` | Avalonia rendering: `Geometry`/`Drawing`/`DrawingImage` conversion, markup extensions, the `Icon` control. | yes |
+| `Enigma.Icons.Wpf` | `net462;net10.0-windows` | WPF rendering. **Deferred, post-1.0 — no code in this plan.** | no |
+
+1.0.0 and 1.1.0 also targeted `net8.0`. .NET 8 has been out of support since 2026-11-10, and the owner
+dropped it in 1.1.1 (`FEATURE-6E04`).
 
 This is **not** a one-to-one port. It is a re-architecture with the same goal:
 
@@ -94,9 +97,9 @@ Enigma.Icons/                                  git repo, default branch: main
 │       ├─ Properties/AssemblyInfo.cs        XmlnsDefinition attributes — §10.3
 │       └─ Markup/IconGeometryExtension.cs · Markup/IconImageExtension.cs
 ├─ tests/
-│   ├─ Enigma.Icons.UnitTests/                 net8.0;net10.0 · xunit.v3
-│   ├─ Enigma.Icons.Phosphor.UnitTests/        net8.0;net10.0 · xunit.v3
-│   ├─ Enigma.Icons.Avalonia.UnitTests/        net8.0;net10.0 · xunit.v3 + Avalonia.Headless.XUnit
+│   ├─ Enigma.Icons.UnitTests/                 net10.0 · xunit.v3
+│   ├─ Enigma.Icons.Phosphor.UnitTests/        net10.0 · xunit.v3
+│   ├─ Enigma.Icons.Avalonia.UnitTests/        net10.0 · xunit.v3 + Avalonia.Headless.XUnit
 │   ├─ Enigma.Icons.AppIconStudio.UnitTests/   net10.0 · xunit.v3 + Avalonia.Headless.XUnit  (§18)
 │   └─ Enigma.Icons.Generator.UnitTests/       net10.0 · xunit.v3  (post-1.0)
 ├─ samples/
@@ -806,9 +809,9 @@ compressible redundancy. Compressed, the two formats are a **wash** (`.dat` is m
 one assembly per TFM, each carrying a full copy of the resources. Proof from the retired package,
 still in the local NuGet cache: `PhosphorIconsAvalonia` 1.2.0 contains the *same* 4,459,520 B
 assembly twice — `lib/net8.0/` and `lib/net10.0/` — which is why its nupkg is 2,121,835 B for five
-weights. At the §0 TFM set (`netstandard2.0;net8.0;net10.0`), `Enigma.Icons.Phosphor`'s nupkg will be
-roughly **3 × 1.15 MB ≈ 3.4–3.5 MB**. It will be *larger* than the retired package, not smaller. Say
-so in the release notes; do not publish a size-reduction claim.
+weights. At the §0 TFM set (`netstandard2.0;net10.0`), `Enigma.Icons.Phosphor`'s nupkg is ≈2.5 MB; with
+`net8.0` as a third target, 1.1.0 was 3.72 MB. It is *larger* than the retired package, not smaller: do
+not publish a size-reduction claim against that one.
 
 > **Do not repeat the "36 MB" figure** for the raw corpus. `du -sh` reports 36 MB, but that is
 > filesystem block allocation (9,072 files × 4 KiB blocks), not data. The correct raw figure is
@@ -827,13 +830,13 @@ The reasons the format *is* correct are all non-size, and all still hold:
 > **Settled — do not re-open.** The alternative was put to the repository owner with these measured
 > numbers: targeting `Enigma.Icons.Phosphor` at **`netstandard2.0` alone** would ship one `lib/` folder
 > and cut its nupkg from ≈3.4 MB to ≈1.15 MB (a ~46 % reduction against the retired package), at the
-> cost of `IsTrimmable`/`IsAotCompatible` on that package (§10.4 — they require net8+).
+> cost of `IsTrimmable`/`IsAotCompatible` on that package (§10.4 — `netstandard2.0` supports neither).
 >
-> **The owner chose to keep `netstandard2.0;net8.0;net10.0`**, accepting the ≈3.4–3.5 MB nupkg in
-> exchange for real modern-TFM builds and uniformity with the other two packages. That is a deliberate,
-> informed decision, not an oversight: a builder or reviewer must **not** "optimize" the TFM set, and
-> the ≈3.4 MB result is the expected outcome, not a defect. State the size plainly in the release notes
-> and make no reduction claim (§16 → FEATURE-74DC D5).
+> **The owner chose to keep a modern target beside `netstandard2.0`**, accepting a second copy of the
+> artwork in exchange for a real modern build and uniformity with the other two packages. That is a
+> deliberate, informed decision, not an oversight: a builder or reviewer must **not** "optimize" the TFM
+> set, and the resulting size is the expected outcome, not a defect. The set was
+> `netstandard2.0;net8.0;net10.0` until the owner dropped `net8.0` in 1.1.1 (`FEATURE-6E04`).
 
 ### 7.4 Upstream facts the generator and the tests must respect
 
@@ -1037,7 +1040,7 @@ results are equal), but the published value must be a single consistent table.
 
 ## 10. `Enigma.Icons.Avalonia`
 
-TFMs `net8.0;net10.0`. References `Avalonia` and `Enigma.Icons.Phosphor` (which brings
+TFM `net10.0`. References `Avalonia` and `Enigma.Icons.Phosphor` (which brings
 `Enigma.Icons` transitively). Namespace `Enigma.Icons.Avalonia`, markup extensions in
 `Enigma.Icons.Avalonia.Markup`.
 
@@ -1265,11 +1268,11 @@ in `Directory.Build.props`. The SDK templates write `enable` into a new csproj, 
 | `GeneratePackageOnBuild` | **absent or `false`** | A publishable library is packed explicitly by the release step, never on every local build (`dotnet-release`). |
 
 **Trimming / AOT.** `<IsTrimmable>true</IsTrimmable>` and `<IsAotCompatible>true</IsAotCompatible>`
-apply to the `net8.0` and `net10.0` TFMs only, because `netstandard2.0` supports neither:
+apply to the `net10.0` TFM only, because `netstandard2.0` supports neither:
 
 - `Enigma.Icons` and `Enigma.Icons.Phosphor` multi-target `netstandard2.0`, so they set both
   properties in a `PropertyGroup` conditioned on `'$(TargetFramework)' != 'netstandard2.0'`.
-- `Enigma.Icons.Avalonia` targets only `net8.0;net10.0`, so the condition would be vacuous — it sets
+- `Enigma.Icons.Avalonia` targets only `net10.0`, so the condition would be vacuous — it sets
   both **unconditionally**. This asymmetry is intentional and SPEC-sanctioned; a release audit must
   **not** flag it as a deviation, and must not "fix" it by adding a no-op condition.
 
@@ -1339,12 +1342,12 @@ material.
 
 ## 12. Testing
 
-xUnit v3 (`xunit.v3` 3.2.2), `OutputType Exe`, MTP runner via `global.json`. The three library test projects
-target `net8.0;net10.0`, so that every modern build the packages ship is tested; the others target `net10.0`.
-The `net8.0` tests roll forward to a newer runtime where .NET 8 is not installed (`CODE-REVIEW-EE62`). **No**
-`Microsoft.NET.Test.Sdk`, `xunit.runner.visualstudio`, or coverlet. Test projects are named
-`<ProjectUnderTest>.UnitTests` — a documented deviation from the `xunit-v3` skill's `.Tests`,
-matching the user's instruction and the other Enigma repos.
+xUnit v3 (`xunit.v3` 3.2.2), `OutputType Exe`, MTP runner via `global.json`. Every test project
+targets `net10.0`, the one modern build the packages ship. A test project cannot target .NET Standard, so no
+test runs the `netstandard2.0` builds: `FEATURE-6E04` ran the suites of the two lower packages against them
+once, in a scratch clone. **No** `Microsoft.NET.Test.Sdk`, `xunit.runner.visualstudio`, or coverlet. Test
+projects are named `<ProjectUnderTest>.UnitTests` — a documented deviation from the `xunit-v3` skill's
+`.Tests`, matching the user's instruction and the other Enigma repos.
 
 No coverage percentage target. The bar is: every public behaviour in this SPEC has a test, and the
 full-corpus integrity assertions pass.

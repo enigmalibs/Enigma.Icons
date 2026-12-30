@@ -11,7 +11,7 @@ namespace Enigma.Icons.Generator;
 /// <remarks>
 /// The file is a fixed template plus one generated data block. Everything in the template is
 /// <c>netstandard2.0</c>-clean, because FEATURE-3950 compiles it for
-/// <c>netstandard2.0;net8.0;net10.0</c>.
+/// <c>netstandard2.0;net10.0</c>.
 /// </remarks>
 internal static class NamesRenderer
 {

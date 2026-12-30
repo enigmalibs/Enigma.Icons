@@ -4,15 +4,15 @@
        EnforceCodeStyleInBuild, Authors, Copyright) are inherited from Directory.Build.props — SPEC §3.2. -->
   <PropertyGroup>
     <OutputType>Library</OutputType>
-    <TargetFrameworks>netstandard2.0;net8.0;net10.0</TargetFrameworks>
+    <TargetFrameworks>netstandard2.0;net10.0</TargetFrameworks>
 
     <PackageId>Enigma.Icons.Phosphor</PackageId>
     <Title>Enigma.Icons.Phosphor — the Phosphor artwork as an asset pack</Title>
-    <Version>1.1.0</Version>
+    <Version>1.1.1</Version>
     <Description>The Phosphor artwork as an interchangeable asset pack: 6 embedded resources, the 1,512-member PhosphorIcon enum, PhosphorWeight, PhosphorIconSet. Zero third-party dependencies.</Description>
     <PackageTags>enigma icons icon phosphor svg vector geometry icon-set dotnet netstandard zero-dependencies open-source</PackageTags>
 
-    <PackageReleaseNotes>Enigma.Icons.Phosphor 1.1.0 — PhosphorIconSet accepts every icon-name spelling SvgIconSet does, such as "ADDRESS_BOOK" or "address book". The public API and the artwork (Phosphor Icons 2.1.1) are unchanged. See RELEASENOTES.md for the full details.</PackageReleaseNotes>
+    <PackageReleaseNotes>Enigma.Icons.Phosphor 1.1.1 — the net8.0 build is gone, because .NET 8 is out of support. Projects on .NET 8 and .NET 9 now get the netstandard2.0 build, which has the same API and behaviour. The package is a third smaller. The public API and the artwork (Phosphor Icons 2.1.1) are unchanged. See RELEASENOTES.md for the full details.</PackageReleaseNotes>
 
     <PackageIcon>enigma-icons-128.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
@@ -31,7 +31,7 @@
        override here would silently rename every resource and break every lookup at runtime while
        the build stays green. ResourceManifestTests asserts the six names for exactly that reason. -->
 
-  <!-- SPEC §10.4: trim/AOT annotations only on the modern TFMs — netstandard2.0 supports neither. -->
+  <!-- SPEC §10.4: trim/AOT annotations only on net10.0 — netstandard2.0 supports neither. -->
   <PropertyGroup Condition="'$(TargetFramework)' != 'netstandard2.0'">
     <IsTrimmable>true</IsTrimmable>
     <IsAotCompatible>true</IsAotCompatible>

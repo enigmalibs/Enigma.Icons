@@ -13,9 +13,9 @@ own SVGs just as happily.
 | The Phosphor artwork — 1,512 icons × 6 weights | [`Enigma.Icons.Phosphor`](https://www.nuget.org/packages/Enigma.Icons.Phosphor) |
 | Avalonia rendering — `Geometry`, markup extensions, the `Icon` control | **`Enigma.Icons.Avalonia`** (this package) |
 
-Target frameworks: `net8.0`, `net10.0`. Unlike its two siblings this package has **no**
-`netstandard2.0` target — Avalonia 12 ships `net8.0` and `net10.0` assets only, so a
-`netstandard2.0` consumer could not resolve it anyway.
+Target framework: `net10.0`. Unlike its two siblings this package has **no** `netstandard2.0`
+target — Avalonia 12 ships modern .NET assets only, so a `netstandard2.0` consumer could not resolve
+it anyway. The last version for .NET 8 and .NET 9 is 1.1.0.
 
 It depends on `Avalonia` and on `Enigma.Icons.Phosphor` — which brings `Enigma.Icons` transitively —
 and on nothing else.
@@ -184,8 +184,8 @@ supported subset.
 
 ## Trimming and AOT
 
-The package is marked `IsTrimmable` and `IsAotCompatible` on the modern target frameworks, and builds
-free of `IL2xxx`/`IL3xxx` warnings.
+The package is marked `IsTrimmable` and `IsAotCompatible`, and builds free of `IL2xxx`/`IL3xxx`
+warnings.
 
 ## Gallery
 

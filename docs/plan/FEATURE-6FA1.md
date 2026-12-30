@@ -17,7 +17,7 @@ sequences it last, after FEATURE-74DC has released the three 1.0.0 packages.
 
 It can be deferred *safely* because the shipped packages already satisfy it — the load-bearing
 decision this placeholder exists to preserve. `Enigma.Icons` and `Enigma.Icons.Phosphor` target
-`netstandard2.0;net8.0;net10.0`, and that `netstandard2.0` floor exists **precisely** so .NET
+`netstandard2.0;net10.0`, and that `netstandard2.0` floor exists **precisely** so .NET
 Framework 4.6.2+ WPF apps can consume them (SPEC §0, §15 "Compatibility", §17). The model is
 framework-agnostic by construction (SPEC §4–§6): raw-string paint values, no framework colour or
 geometry type in the public surface, no default interface members / `required` / `init` / `Span<T>`.
@@ -29,7 +29,7 @@ it is deferred rather than attempted.
 ## Scope
 
 ### In scope
-- `src/Enigma.Icons.Wpf/` — TFMs **`net462;net8.0-windows;net10.0-windows`**, packable, with a
+- `src/Enigma.Icons.Wpf/` — TFMs **`net462;net10.0-windows`**, packable, with a
   `ProjectReference` to `Enigma.Icons.Phosphor` (bringing `Enigma.Icons` transitively).
 - The SPEC §10 surface mapped to WPF: extension methods, the `Icon` control, two markup extensions.
 - `tests/Enigma.Icons.Wpf.UnitTests/` — `xunit.v3`, mirroring SPEC §12.3's shape.
