@@ -31,7 +31,10 @@ public sealed class IconExporter
     /// <param name="rasterizer">The rasterizer that turns the design into pixels.</param>
     /// <exception cref="ArgumentNullException"><paramref name="rasterizer"/> is null.</exception>
     public IconExporter(IIconRasterizer rasterizer)
-        => _rasterizer = rasterizer ?? throw new ArgumentNullException(nameof(rasterizer));
+    {
+        ArgumentNullException.ThrowIfNull(rasterizer);
+        _rasterizer = rasterizer;
+    }
 
     /// <summary>Runs the export.</summary>
     /// <param name="request">What to compose, where, and in which sizes.</param>
@@ -46,10 +49,7 @@ public sealed class IconExporter
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was signalled.</exception>
     public async Task<ExportResult> ExportAsync(ExportRequest request, CancellationToken cancellationToken = default)
     {
-        if (request is null)
-        {
-            throw new ArgumentNullException(nameof(request));
-        }
+        ArgumentNullException.ThrowIfNull(request);
 
         string root = Path.GetFullPath(request.OutputDirectory);
         if (!Directory.Exists(root))

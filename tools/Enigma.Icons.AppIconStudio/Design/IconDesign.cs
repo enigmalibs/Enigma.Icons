@@ -54,10 +54,7 @@ public sealed class IconDesign
         double cornerRadiusRatio = DefaultCornerRadiusRatio,
         double glyphScale = DefaultGlyphScale)
     {
-        if (plate is null)
-        {
-            throw new ArgumentNullException(nameof(plate));
-        }
+        ArgumentNullException.ThrowIfNull(plate);
 
         // Negated range tests, so NaN is rejected rather than silently admitted — the idiom
         // Enigma.Icons uses in IconViewBox and IconLayer.

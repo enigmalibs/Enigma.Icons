@@ -34,10 +34,7 @@ public sealed class IcoFrame
     /// the wrong length, or a PNG payload that does not start with the PNG signature.</exception>
     public IcoFrame(int sizePx, IcoFrameFormat format, byte[] payload)
     {
-        if (payload is null)
-        {
-            throw new ArgumentNullException(nameof(payload));
-        }
+        ArgumentNullException.ThrowIfNull(payload);
 
         if (sizePx < IcoWriter.MinFrameSizePx || sizePx > IcoWriter.MaxFrameSizePx)
         {

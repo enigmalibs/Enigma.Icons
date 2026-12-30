@@ -72,7 +72,8 @@ public sealed class MainWindowViewModel : ObservableObject
     /// <exception cref="ArgumentNullException"><paramref name="clipboard"/> is null.</exception>
     public MainWindowViewModel(IClipboardTextWriter clipboard)
     {
-        _clipboard = clipboard ?? throw new ArgumentNullException(nameof(clipboard));
+        ArgumentNullException.ThrowIfNull(clipboard);
+        _clipboard = clipboard;
 
         _searchDebounce = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(200) };
         _searchDebounce.Tick += OnSearchDebounceTick;
