@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -34,8 +35,10 @@ public sealed class AvaloniaClipboardTextWriter : IClipboardTextWriter
     }
 
     /// <inheritdoc />
-    public async Task<bool> TryWriteAsync(string text)
+    public async Task<bool> TryWriteAsync(string text, CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop)
         {
             return false;

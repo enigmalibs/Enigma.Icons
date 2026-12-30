@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
@@ -36,8 +37,10 @@ public sealed class AvaloniaFolderPicker : IFolderPicker
     }
 
     /// <inheritdoc />
-    public async Task<string?> PickFolderAsync(string? suggestedStartLocation)
+    public async Task<string?> PickFolderAsync(string? suggestedStartLocation, CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop)
         {
             return null;
@@ -71,6 +74,7 @@ public sealed class AvaloniaFolderPicker : IFolderPicker
                     await storage.TryGetFolderFromPathAsync(suggestedStartLocation);
             }
 
+            cancellationToken.ThrowIfCancellationRequested();
             IReadOnlyList<IStorageFolder> picked = await storage.OpenFolderPickerAsync(options);
             if (picked.Count == 0)
             {
@@ -81,7 +85,7 @@ public sealed class AvaloniaFolderPicker : IFolderPicker
             // with System.IO, so such a folder is genuinely unusable here.
             return picked[0].TryGetLocalPath();
         }
-        catch (Exception exception)
+        catch (Exception exception) when (exception is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
             // See the class remarks: a picker that cannot open is a "no folder chosen".
             _logger.LogError(exception, "The folder picker could not be shown");

@@ -87,6 +87,7 @@ public sealed class MainWindowViewModel : ObservableObject
         _previewDebounce.Tick += OnPreviewDebounceTick;
 
         GenerateCommand = new AsyncRelayCommand(OnGenerateAsync, CanGenerate);
+        CancelGenerateCommand = new RelayCommand(OnCancelGenerate, () => IsExporting);
         ResetCommand = new RelayCommand(Reset);
 
         // Never unsubscribed: all three objects live exactly as long as the window.
@@ -279,6 +280,9 @@ public sealed class MainWindowViewModel : ObservableObject
     /// <summary>Writes the icon and the PNGs.</summary>
     public AsyncRelayCommand GenerateCommand { get; }
 
+    /// <summary>Stops the running export. Files it has already written stay.</summary>
+    public RelayCommand CancelGenerateCommand { get; }
+
     /// <summary>Puts every design and output setting back to the value the window opened with.</summary>
     /// <remarks>
     /// Always enabled. Tracking whether the window is already at its defaults would mean comparing
@@ -469,6 +473,7 @@ public sealed class MainWindowViewModel : ObservableObject
     {
         GenerateHint = IsExporting ? "Writing…" : Output.Blocker ?? string.Empty;
         GenerateCommand.NotifyCanExecuteChanged();
+        CancelGenerateCommand.NotifyCanExecuteChanged();
     }
 
     private void OnCatalogPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -487,13 +492,14 @@ public sealed class MainWindowViewModel : ObservableObject
         }
     }
 
-    private async Task OnGenerateAsync()
+    private void OnCancelGenerate() => GenerateCommand.Cancel();
+
+    private async Task OnGenerateAsync(CancellationToken cancellationToken)
     {
         IsExporting = true;
         try
         {
-            ExportResult result = await _exporter
-                .ExportAsync(BuildExportRequest(), CancellationToken.None);
+            ExportResult result = await _exporter.ExportAsync(BuildExportRequest(), cancellationToken);
 
             StatusText = string.Format(
                 CultureInfo.InvariantCulture,
@@ -501,6 +507,10 @@ public sealed class MainWindowViewModel : ObservableObject
                 result.WrittenFiles.Count,
                 result.WrittenFiles.Count == 1 ? string.Empty : "s",
                 result.OutputDirectory);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            StatusText = "Export cancelled.";
         }
         catch (Exception exception)
         {

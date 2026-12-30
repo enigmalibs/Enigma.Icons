@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -22,11 +23,41 @@ public sealed class MainWindowLayoutTests
     [InlineData(1180)]    // the width it opens with
     public void EveryControl_EndsInsideItsPane(double width)
     {
-        MainWindow window = Show(width);
+        MainWindow window = Show(TestStudio.Create(), width);
 
+        AssertNothingIsCutOff(window);
+
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task CancelButton_FitsInTheNarrowestWindow_AndIsThereOnlyDuringAnExport()
+    {
+        MainWindowViewModel vm = TestStudio.Create();
+        using var temp = new TempDirectory();
+        await vm.Output.ChooseFolderAsync(temp.Path);
+        MainWindow window = Show(vm, width: 900);
+        Button cancel = window.GetVisualDescendants().OfType<Button>().Single(b => b.Content is "Cancel");
+        Assert.False(cancel.IsEffectivelyVisible);
+
+        Task export = vm.GenerateCommand.ExecuteAsync(null);
+        window.UpdateLayout();
+
+        Assert.True(cancel.IsEffectivelyVisible);
+        AssertNothingIsCutOff(window);
+
+        vm.CancelGenerateCommand.Execute(null);
+        await export;
+        Assert.False(cancel.IsEffectivelyVisible);
+
+        window.Close();
+    }
+
+    private static void AssertNothingIsCutOff(MainWindow window)
+    {
         List<Control> controls = window.GetVisualDescendants()
             .OfType<Control>()
-            .Where(c => IsForTheUser(c) || c is Image)
+            .Where(c => c.IsEffectivelyVisible && (IsForTheUser(c) || c is Image))
             .Where(c => !c.GetVisualAncestors().Any(a => a is ScrollBar or ListBox || IsForTheUser(a)))
             .ToList();
 
@@ -42,8 +73,6 @@ public sealed class MainWindowLayoutTests
 
         Assert.Empty(cutOff);
         Assert.All(controls, c => Assert.True(c.Bounds.Width >= 16, $"{c.GetType().Name} is {c.Bounds.Width:0} px wide"));
-
-        window.Close();
     }
 
     /// <summary>
@@ -67,7 +96,7 @@ public sealed class MainWindowLayoutTests
         return right.X - (pane.Bounds.Width - pane.Padding.Right - pane.BorderThickness.Right);
     }
 
-    private static MainWindow Show(double width)
+    private static MainWindow Show(MainWindowViewModel viewModel, double width)
     {
         // The styles App.axaml gives the real application. Without them every control is an untemplated
         // blank and the size lists stay empty. Each test runs in an application of its own.
@@ -79,7 +108,7 @@ public sealed class MainWindowLayoutTests
             Source = new Uri("avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml"),
         });
 
-        var window = new MainWindow(TestStudio.Create()) { Width = width, Height = 820 };
+        var window = new MainWindow(viewModel) { Width = width, Height = 820 };
         window.Show();
         Dispatcher.UIThread.RunJobs();
 

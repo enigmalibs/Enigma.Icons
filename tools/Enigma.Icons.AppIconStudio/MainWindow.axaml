@@ -353,6 +353,10 @@
                        Opacity="0.75"
                        VerticalAlignment="Center"
                        Text="{Binding GenerateHint}" />
+            <Button Content="Cancel"
+                    Padding="14,6"
+                    IsVisible="{Binding IsExporting}"
+                    Command="{Binding CancelGenerateCommand}" />
           </StackPanel>
 
         </StackPanel>

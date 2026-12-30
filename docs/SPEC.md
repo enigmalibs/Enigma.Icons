@@ -1696,7 +1696,9 @@ Two facts verified against this toolchain, not assumed:
 ICO sizes capped at 256, PNG sizes at 2048, base name required to be a plain file name
 (`IsValidBaseName`, which the UI reuses so the button and the constructor cannot disagree).
 `IconExporter` **renders every frame before opening a file**, so a rendering failure leaves the output
-directory untouched; only the writes are asynchronous, because rasterizing is UI-thread work.
+directory untouched. Rasterizing is UI-thread work, so before each frame it yields to the dispatcher at
+background priority: that is what lets a *Cancel* click through (`CODE-REVIEW-2110`). It checks the token
+between frames and between files, and never abandons a file it has begun to write.
 
 ### 18.5 UI
 
@@ -1706,8 +1708,8 @@ transparency is the part worth seeing before writing — with a 64/48/32/16 stri
 design controls (weight, glyph colour, glyph size, fill mode, two colours, gradient angle, corner
 radius), whose header row carries a right-aligned *Reset*. Right, **pinned below the scroll**: the
 output panel — folder and *Browse…*, base name with a caption naming the files that will be written,
-the ICO and PNG size check-lists, *Generate*, and a
-hint naming whatever is blocking it. A status line spans the window.
+the ICO and PNG size check-lists, *Generate*, a hint naming whatever is blocking it, and *Cancel* while
+an export runs. A status line spans the window.
 
 - **The preview is the export.** Every image on screen comes from the same `IIconRasterizer`, at the
   size it will be written; `Generate` rebuilds the design from the **live** control values rather than

@@ -23,7 +23,7 @@ public sealed class IconExporterTests
         Colors.White,
         PlateFill.Solid(Color.FromRgb(0x3B, 0x72, 0xF0)));
 
-    [Fact]
+    [AvaloniaFact]
     public async Task ExportAsync_WritesTheIconAndEveryPngUnderTheBaseName()
     {
         using var temp = new TempDirectory();
@@ -45,7 +45,7 @@ public sealed class IconExporterTests
         Assert.Equal(3, Directory.GetFiles(temp.Path).Length);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public async Task ExportAsync_ChoosesTheFrameEncodingByTheThreshold()
     {
         using var temp = new TempDirectory();
@@ -60,7 +60,7 @@ public sealed class IconExporterTests
         Assert.Equal([256], rasterizer.PngCalls);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public async Task ExportAsync_ProducesAnIcoWhoseDirectoryMatchesTheRequestedSizes()
     {
         using var temp = new TempDirectory();
@@ -91,7 +91,7 @@ public sealed class IconExporterTests
         }
     }
 
-    [Fact]
+    [AvaloniaFact]
     public async Task ExportAsync_WritesNoIconWhenNoFrameSizeIsSelected()
     {
         using var temp = new TempDirectory();
@@ -105,7 +105,7 @@ public sealed class IconExporterTests
         Assert.Single(result.WrittenFiles);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public async Task ExportAsync_OverwritesAnExistingFile()
     {
         using var temp = new TempDirectory();
@@ -123,7 +123,7 @@ public sealed class IconExporterTests
         Assert.Equal(0x50, written[1]);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public async Task ExportAsync_RejectsADirectoryThatDoesNotExist()
     {
         using var temp = new TempDirectory();
@@ -135,7 +135,7 @@ public sealed class IconExporterTests
                 TestContext.Current.CancellationToken));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public async Task ExportAsync_WritesNothingWhenTheDirectoryIsMissing()
     {
         using var temp = new TempDirectory();
@@ -149,7 +149,7 @@ public sealed class IconExporterTests
         Assert.Empty(Directory.GetFiles(temp.Path));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public async Task ExportAsync_HonoursCancellation()
     {
         using var temp = new TempDirectory();
@@ -170,7 +170,7 @@ public sealed class IconExporterTests
         // the runtime guard is exercised rather than only the compiler's (SPEC §2.3).
         => Assert.Throws<ArgumentNullException>(() => new IconExporter(null!));
 
-    [Fact]
+    [AvaloniaFact]
     public async Task ExportAsync_RequiresARequest()
         => await Assert.ThrowsAsync<ArgumentNullException>(
             () => new IconExporter(new FakeRasterizer()).ExportAsync(null!, TestContext.Current.CancellationToken));

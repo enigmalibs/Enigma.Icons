@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
+using Avalonia.Threading;
 using Enigma.Icons.AppIconStudio.Rendering;
 
 namespace Enigma.Icons.AppIconStudio.Export;
@@ -13,8 +14,8 @@ namespace Enigma.Icons.AppIconStudio.Export;
 /// <para>
 /// <b>Rasterize first, then write.</b> Every frame is rendered and every payload assembled before a
 /// single file is opened, so a rendering failure leaves the output directory untouched rather than
-/// half-written. The rendering half is synchronous and runs on the caller's thread — the UI thread,
-/// per <see cref="IIconRasterizer"/>'s contract — and only the file writes are asynchronous.
+/// half-written. Rendering runs on the UI thread, per <see cref="IIconRasterizer"/>'s contract. Before
+/// each frame the exporter lets the UI handle what is waiting, or nobody could click <i>Cancel</i>.
 /// </para>
 /// <para>
 /// <b>Names.</b> <c>&lt;base&gt;.ico</c> and <c>&lt;base&gt;-&lt;size&gt;.png</c>: the shape an
@@ -38,7 +39,9 @@ public sealed class IconExporter
 
     /// <summary>Runs the export.</summary>
     /// <param name="request">What to compose, where, and in which sizes.</param>
-    /// <param name="cancellationToken">Cancels between frames and between writes.</param>
+    /// <param name="cancellationToken">
+    /// Cancels between frames and between writes. A file whose write has begun is always completed.
+    /// </param>
     /// <returns>The files written.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="request"/> is null.</exception>
     /// <exception cref="DirectoryNotFoundException"><see cref="ExportRequest.OutputDirectory"/> does
@@ -47,6 +50,7 @@ public sealed class IconExporter
     /// <exception cref="IOException">A file could not be written.</exception>
     /// <exception cref="UnauthorizedAccessException">The directory or a file is not writable.</exception>
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was signalled.</exception>
+    /// <exception cref="InvalidOperationException">The caller is not on the UI thread.</exception>
     public async Task<ExportResult> ExportAsync(ExportRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -64,7 +68,7 @@ public sealed class IconExporter
             var frames = new List<IcoFrame>(request.IcoSizes.Count);
             for (int i = 0; i < request.IcoSizes.Count; i++)
             {
-                cancellationToken.ThrowIfCancellationRequested();
+                await LetTheUiCatchUpAsync(cancellationToken);
 
                 int size = request.IcoSizes[i];
                 frames.Add(IcoWriter.UsesPngFrame(size)
@@ -78,26 +82,41 @@ public sealed class IconExporter
         var pngs = new List<byte[]>(request.PngSizes.Count);
         for (int i = 0; i < request.PngSizes.Count; i++)
         {
-            cancellationToken.ThrowIfCancellationRequested();
+            await LetTheUiCatchUpAsync(cancellationToken);
             pngs.Add(_rasterizer.RenderPng(request.Design, request.PngSizes[i]));
         }
 
+        // The writes themselves get no token. WriteAllBytesAsync empties the file before it looks at one,
+        // so cancelling it could replace a good icon with a truncated one.
         string? icoPath = null;
         if (ico is not null)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             icoPath = ResolvePath(root, ExportFileName.Ico(request.BaseName));
-            await File.WriteAllBytesAsync(icoPath, ico, cancellationToken);
+            await File.WriteAllBytesAsync(icoPath, ico);
         }
 
         var pngPaths = new List<string>(pngs.Count);
         for (int i = 0; i < pngs.Count; i++)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             string path = ResolvePath(root, ExportFileName.Png(request.BaseName, request.PngSizes[i]));
-            await File.WriteAllBytesAsync(path, pngs[i], cancellationToken);
+            await File.WriteAllBytesAsync(path, pngs[i]);
             pngPaths.Add(path);
         }
 
         return new ExportResult(root, icoPath, pngPaths);
+    }
+
+    /// <summary>Handles waiting input and rendering, then stops if that included a cancellation.</summary>
+    /// <remarks>
+    /// Background priority matters: <see cref="Task.Yield"/> would resume ahead of the input queue, and
+    /// the click would wait for the last frame after all.
+    /// </remarks>
+    private static async Task LetTheUiCatchUpAsync(CancellationToken cancellationToken)
+    {
+        await Dispatcher.Yield(DispatcherPriority.Background);
+        cancellationToken.ThrowIfCancellationRequested();
     }
 
     /// <summary>

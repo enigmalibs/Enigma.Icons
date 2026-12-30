@@ -1,3 +1,4 @@
+using System.Threading;
 using System.Threading.Tasks;
 using Enigma.Icons.AppIconStudio.Services;
 
@@ -20,8 +21,9 @@ public sealed class FakeFolderPicker : IFolderPicker
     public string? LastSuggestedStartLocation { get; private set; }
 
     /// <inheritdoc />
-    public Task<string?> PickFolderAsync(string? suggestedStartLocation)
+    public Task<string?> PickFolderAsync(string? suggestedStartLocation, CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         CallCount++;
         LastSuggestedStartLocation = suggestedStartLocation;
 
