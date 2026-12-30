@@ -73,7 +73,7 @@
                x:Name="SearchBox"
                Margin="0,0,0,8"
                PlaceholderText="Search 1,512 icons…"
-               Text="{Binding SearchText}" />
+               Text="{Binding Catalog.SearchText}" />
 
       <Border Grid.Row="1" Classes="pane" Padding="2">
         <Panel>
@@ -81,9 +81,9 @@
                glyph in the CURRENTLY selected weight, bound up to the ViewModel, so changing the
                weight repaints the realized rows through Icon's AffectsRender registration instead of
                rebuilding the list (SPEC §10.2). -->
-          <ListBox ItemsSource="{Binding FilteredIcons}"
-                   SelectedItem="{Binding SelectedIcon}"
-                   IsVisible="{Binding HasResults}"
+          <ListBox ItemsSource="{Binding Catalog.FilteredIcons}"
+                   SelectedItem="{Binding Catalog.SelectedIcon}"
+                   IsVisible="{Binding Catalog.HasResults}"
                    Background="Transparent"
                    BorderThickness="0">
             <ListBox.ItemsPanel>
@@ -109,8 +109,8 @@
           <TextBlock HorizontalAlignment="Center"
                      VerticalAlignment="Center"
                      Opacity="0.7"
-                     IsVisible="{Binding !HasResults}"
-                     Text="{Binding EmptyMessage}" />
+                     IsVisible="{Binding !Catalog.HasResults}"
+                     Text="{Binding Catalog.EmptyMessage}" />
         </Panel>
       </Border>
     </Grid>
@@ -290,23 +290,23 @@
             <TextBox Width="430"
                      VerticalAlignment="Center"
                      PlaceholderText="Pick a folder to write into…"
-                     Text="{Binding OutputDirectory}" />
-            <Button Content="Browse…" Command="{Binding BrowseCommand}" VerticalAlignment="Center" />
+                     Text="{Binding Output.OutputDirectory}" />
+            <Button Content="Browse…" Command="{Binding Output.BrowseCommand}" VerticalAlignment="Center" />
           </StackPanel>
 
           <StackPanel Orientation="Horizontal" Spacing="10">
             <TextBlock Classes="label" Text="Base name" />
-            <TextBox Width="200" VerticalAlignment="Center" Text="{Binding BaseName}" />
+            <TextBox Width="200" VerticalAlignment="Center" Text="{Binding Output.BaseName}" />
             <!-- Exactly the shape Enigma.MarkdownEditor consumes: app.ico for ApplicationIcon and
                  the window, app-256.png for the About and splash views. -->
             <TextBlock Classes="caption"
                        VerticalAlignment="Center"
-                       Text="{Binding BaseName, StringFormat='{}writes {0}.ico and {0}-256.png'}" />
+                       Text="{Binding Output.BaseName, StringFormat='{}writes {0}.ico and {0}-256.png'}" />
           </StackPanel>
 
           <StackPanel Orientation="Horizontal" Spacing="10">
             <TextBlock Classes="label" Text="ICO frames" />
-            <ItemsControl ItemsSource="{Binding IcoSizes}">
+            <ItemsControl ItemsSource="{Binding Output.IcoSizes}">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
                   <WrapPanel Orientation="Horizontal" ItemSpacing="14" LineSpacing="4" />
@@ -323,7 +323,7 @@
 
           <StackPanel Orientation="Horizontal" Spacing="10">
             <TextBlock Classes="label" Text="PNG sizes" />
-            <ItemsControl ItemsSource="{Binding PngSizes}">
+            <ItemsControl ItemsSource="{Binding Output.PngSizes}">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
                   <WrapPanel Orientation="Horizontal" ItemSpacing="14" LineSpacing="4" />

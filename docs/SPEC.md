@@ -101,7 +101,8 @@ Enigma.Icons/                                  git repo, default branch: main
 │   ├─ Enigma.Icons.Generator/                 net10.0 · NOT packable
 │   └─ Enigma.Icons.AppIconStudio/             net10.0 · NOT packable  (§18, post-1.0)
 │       ├─ Enigma.Icons.AppIconStudio.csproj · README.md · app.manifest · .editorconfig
-│       ├─ Program.cs · App.axaml(.cs) · MainWindow.axaml(.cs) · MainWindowViewModel.cs
+│       ├─ Program.cs · App.axaml(.cs) · MainWindow.axaml(.cs)
+│       ├─ MainWindowViewModel.cs · IconCatalogViewModel.cs · OutputViewModel.cs
 │       ├─ IconEntry.cs · IconThumbnail.cs · WeightOption.cs · FillModeOption.cs · SizeOption.cs
 │       ├─ Design/     PlateFillMode.cs · PlateFill.cs · IconDesign.cs
 │       ├─ Rendering/  IconLayout.cs · IIconRasterizer.cs · AvaloniaIconRasterizer.cs
@@ -1685,9 +1686,13 @@ hint naming whatever is blocking it. A status line spans the window.
 - **The preview is the export.** Every image on screen comes from the same `IIconRasterizer`, at the
   size it will be written; `Generate` rebuilds the design from the **live** control values rather than
   the debounced preview, so pressing it straight after a slider move writes what was just set.
+- **Three ViewModels, one per area**: `IconCatalogViewModel` (search, list, picked icon),
+  `OutputViewModel` (folder, base name, sizes, and what blocks an export) and `MainWindowViewModel`
+  (design, preview, status line, *Generate*), which composes the other two. Each has its own `Reset`;
+  the root's calls the others (`CODE-REVIEW-09C1`).
 - Two selection states: `SelectedIcon` is what the list highlights and goes null when a filter hides
   the row; `ActiveIcon` is what the design uses and never does.
-- **Every startup value lives in `StudioDefaults`**, read by the ViewModel's property initializers
+- **Every startup value lives in `StudioDefaults`**, read by the ViewModels' property initializers
   *and* by `Reset` — a reset that re-stated those literals would be a second source of truth, and the
   two drift the first time a default is tuned. Which sizes start ticked travels with the options
   instead, as `SizeOption.IsSelectedByDefault`. `Reset` restores the design, the base name and both

@@ -34,6 +34,8 @@ public partial class App : Application
         // Takes no dependencies and resolves the window per call; injecting the window instead would
         // close the MainWindow -> ViewModel -> picker -> MainWindow cycle.
         builder.Services.AddSingleton<IFolderPicker, AvaloniaFolderPicker>();
+        builder.Services.AddSingleton<IconCatalogViewModel>();
+        builder.Services.AddSingleton<OutputViewModel>();
         builder.Services.AddSingleton<MainWindowViewModel>();
         builder.Services.AddSingleton<MainWindow>();
 

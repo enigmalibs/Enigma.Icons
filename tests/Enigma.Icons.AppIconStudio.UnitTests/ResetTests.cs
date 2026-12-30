@@ -5,7 +5,6 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Enigma.Icons.AppIconStudio.Design;
 using Enigma.Icons.AppIconStudio.Export;
-using Enigma.Icons.AppIconStudio.Rendering;
 using Enigma.Icons.AppIconStudio.UnitTests.TestSupport;
 using Enigma.Icons.Phosphor;
 using Xunit;
@@ -27,9 +26,9 @@ public sealed class ResetTests
     [AvaloniaFact]
     public void Reset_RestoresEveryDesignValue()
     {
-        MainWindowViewModel vm = Create();
+        MainWindowViewModel vm = TestStudio.Create();
 
-        vm.SelectedIcon = vm.FilteredIcons.First(e => e.Name == "rocket");
+        vm.Catalog.SelectedIcon = vm.Catalog.FilteredIcons.First(e => e.Name == "rocket");
         vm.SelectedWeight = vm.Weights.First(w => w.Weight == PhosphorWeight.Thin);
         vm.SelectedFillMode = vm.FillModes.First(m => m.Mode == PlateFillMode.LinearGradient);
         vm.PrimaryColor = Colors.Crimson;
@@ -41,7 +40,7 @@ public sealed class ResetTests
 
         vm.Reset();
 
-        Assert.Equal(StudioDefaults.Icon, vm.ActiveIcon.Kind);
+        Assert.Equal(StudioDefaults.Icon, vm.Catalog.ActiveIcon.Kind);
         Assert.Equal(StudioDefaults.Weight, vm.SelectedWeight.Weight);
         Assert.Equal(StudioDefaults.FillMode, vm.SelectedFillMode.Mode);
         Assert.Equal(StudioDefaults.PrimaryColor, vm.PrimaryColor);
@@ -56,7 +55,7 @@ public sealed class ResetTests
     [AvaloniaFact]
     public void Reset_RebuildsTheDesignAndThePreviewWithoutWaitingForTheDebounce()
     {
-        MainWindowViewModel vm = Create();
+        MainWindowViewModel vm = TestStudio.Create();
 
         vm.GlyphScale = 0.95;
         vm.SelectedFillMode = vm.FillModes.First(m => m.Mode == PlateFillMode.LinearGradient);
@@ -82,9 +81,9 @@ public sealed class ResetTests
     [AvaloniaFact]
     public void Reset_DescribesTheRestoredDesignInTheStatusLine()
     {
-        MainWindowViewModel vm = Create();
+        MainWindowViewModel vm = TestStudio.Create();
 
-        vm.SelectedIcon = vm.FilteredIcons.First(e => e.Name == "rocket");
+        vm.Catalog.SelectedIcon = vm.Catalog.FilteredIcons.First(e => e.Name == "rocket");
         vm.SelectedWeight = vm.Weights.First(w => w.Weight == PhosphorWeight.Thin);
 
         vm.Reset();
@@ -96,85 +95,85 @@ public sealed class ResetTests
     [AvaloniaFact]
     public void Reset_ClearsTheSearchAndRestoresTheHighlight()
     {
-        MainWindowViewModel vm = Create();
+        MainWindowViewModel vm = TestStudio.Create();
 
-        vm.SelectedIcon = vm.FilteredIcons.First(e => e.Name == "rocket");
-        vm.SearchText = "acorn";
+        vm.Catalog.SelectedIcon = vm.Catalog.FilteredIcons.First(e => e.Name == "rocket");
+        vm.Catalog.SearchText = "acorn";
 
         // The filter has hidden the chosen row, so the list highlights nothing.
-        Assert.Null(vm.SelectedIcon);
+        Assert.Null(vm.Catalog.SelectedIcon);
 
         vm.Reset();
 
-        Assert.Equal(string.Empty, vm.SearchText);
-        Assert.Equal(PhosphorIconNames.All.Count, vm.FilteredIcons.Count);
-        Assert.True(vm.HasResults);
-        Assert.NotNull(vm.SelectedIcon);
-        Assert.Same(vm.ActiveIcon, vm.SelectedIcon);
+        Assert.Equal(string.Empty, vm.Catalog.SearchText);
+        Assert.Equal(PhosphorIconNames.All.Count, vm.Catalog.FilteredIcons.Count);
+        Assert.True(vm.Catalog.HasResults);
+        Assert.NotNull(vm.Catalog.SelectedIcon);
+        Assert.Same(vm.Catalog.ActiveIcon, vm.Catalog.SelectedIcon);
     }
 
     [AvaloniaFact]
     public void Reset_RestoresTheHighlightEvenWhenTheSearchBoxIsAlreadyEmpty()
     {
-        MainWindowViewModel vm = Create();
+        MainWindowViewModel vm = TestStudio.Create();
 
         // No filter in play: the SearchText setter short-circuits, so the highlight can only come
         // back from Reset's own unconditional re-filter.
-        vm.SelectedIcon = vm.FilteredIcons.First(e => e.Name == "rocket");
+        vm.Catalog.SelectedIcon = vm.Catalog.FilteredIcons.First(e => e.Name == "rocket");
 
         vm.Reset();
 
-        Assert.NotNull(vm.SelectedIcon);
-        Assert.Equal(StudioDefaults.Icon, vm.SelectedIcon!.Kind);
-        Assert.Same(vm.ActiveIcon, vm.SelectedIcon);
+        Assert.NotNull(vm.Catalog.SelectedIcon);
+        Assert.Equal(StudioDefaults.Icon, vm.Catalog.SelectedIcon!.Kind);
+        Assert.Same(vm.Catalog.ActiveIcon, vm.Catalog.SelectedIcon);
     }
 
     [AvaloniaFact]
     public void Reset_RestoresTheBaseNameAndBothSizeSelections()
     {
-        MainWindowViewModel vm = Create();
+        MainWindowViewModel vm = TestStudio.Create();
 
-        vm.BaseName = "enigma-markdown-editor";
+        vm.Output.BaseName = "enigma-markdown-editor";
 
         // One default size unticked, and one non-default ticked, so a reset that only re-ticked
         // everything would fail this.
-        vm.IcoSizes.First(s => s.SizePx == 32).IsSelected = false;
-        vm.PngSizes.First(s => s.SizePx == 16).IsSelected = true;
-        vm.PngSizes.First(s => s.SizePx == 512).IsSelected = false;
+        vm.Output.IcoSizes.First(s => s.SizePx == 32).IsSelected = false;
+        vm.Output.PngSizes.First(s => s.SizePx == 16).IsSelected = true;
+        vm.Output.PngSizes.First(s => s.SizePx == 512).IsSelected = false;
 
         vm.Reset();
 
-        Assert.Equal(StudioDefaults.BaseName, vm.BaseName);
-        Assert.All(vm.IcoSizes, size => Assert.True(size.IsSelected));
-        Assert.Equal([256, 512, 1024], vm.PngSizes.Where(s => s.IsSelected).Select(s => s.SizePx));
+        Assert.Equal(StudioDefaults.BaseName, vm.Output.BaseName);
+        Assert.All(vm.Output.IcoSizes, size => Assert.True(size.IsSelected));
+        Assert.Equal([256, 512, 1024], vm.Output.PngSizes.Where(s => s.IsSelected).Select(s => s.SizePx));
 
         // The invariant behind both assertions above, stated directly.
-        Assert.All(vm.IcoSizes, size => Assert.Equal(size.IsSelectedByDefault, size.IsSelected));
-        Assert.All(vm.PngSizes, size => Assert.Equal(size.IsSelectedByDefault, size.IsSelected));
+        Assert.All(vm.Output.IcoSizes, size => Assert.Equal(size.IsSelectedByDefault, size.IsSelected));
+        Assert.All(vm.Output.PngSizes, size => Assert.Equal(size.IsSelectedByDefault, size.IsSelected));
     }
 
     [AvaloniaFact]
     public void Reset_KeepsTheOutputFolder()
     {
         using var temp = new TempDirectory();
-        MainWindowViewModel vm = Create();
-        vm.OutputDirectory = temp.Path;
+        MainWindowViewModel vm = TestStudio.Create();
+        vm.Output.OutputDirectory = temp.Path;
 
         vm.Reset();
 
-        Assert.Equal(temp.Path, vm.OutputDirectory);
+        Assert.Equal(temp.Path, vm.Output.OutputDirectory);
     }
 
     [AvaloniaFact]
     public void Reset_ReEnablesGenerateWhenTheBlockerWasTheBaseNameOrTheSizes()
     {
         using var temp = new TempDirectory();
-        MainWindowViewModel vm = Create();
-        vm.OutputDirectory = temp.Path;
+        MainWindowViewModel vm = TestStudio.Create();
+        vm.Output.OutputDirectory = temp.Path;
 
-        vm.BaseName = "sub/app";
+        vm.Output.BaseName = "sub/app";
 
-        foreach (SizeOption size in vm.IcoSizes.Concat(vm.PngSizes))
+        foreach (SizeOption size in vm.Output.IcoSizes.Concat(vm.Output.PngSizes))
         {
             size.IsSelected = false;
         }
@@ -190,7 +189,7 @@ public sealed class ResetTests
     [AvaloniaFact]
     public void Reset_LeavesGenerateBlockedWhenNoFolderIsChosen()
     {
-        MainWindowViewModel vm = Create();
+        MainWindowViewModel vm = TestStudio.Create();
 
         vm.Reset();
 
@@ -202,11 +201,11 @@ public sealed class ResetTests
     [AvaloniaFact]
     public void Reset_OnAFreshViewModelChangesNothing()
     {
-        MainWindowViewModel vm = Create();
+        MainWindowViewModel vm = TestStudio.Create();
 
         vm.Reset();
 
-        Assert.Equal(StudioDefaults.Icon, vm.ActiveIcon.Kind);
+        Assert.Equal(StudioDefaults.Icon, vm.Catalog.ActiveIcon.Kind);
         Assert.Equal(StudioDefaults.Weight, vm.SelectedWeight.Weight);
         Assert.Equal(StudioDefaults.FillMode, vm.SelectedFillMode.Mode);
         Assert.Equal(StudioDefaults.PrimaryColor, vm.PrimaryColor);
@@ -215,16 +214,16 @@ public sealed class ResetTests
         Assert.Equal(StudioDefaults.GradientAngleDegrees, vm.GradientAngle);
         Assert.Equal(StudioDefaults.CornerRadiusRatio, vm.CornerRadiusRatio);
         Assert.Equal(StudioDefaults.GlyphScale, vm.GlyphScale);
-        Assert.Equal(StudioDefaults.BaseName, vm.BaseName);
-        Assert.Equal(string.Empty, vm.SearchText);
-        Assert.Equal(string.Empty, vm.OutputDirectory);
-        Assert.Equal(PhosphorIconNames.All.Count, vm.FilteredIcons.Count);
+        Assert.Equal(StudioDefaults.BaseName, vm.Output.BaseName);
+        Assert.Equal(string.Empty, vm.Catalog.SearchText);
+        Assert.Equal(string.Empty, vm.Output.OutputDirectory);
+        Assert.Equal(PhosphorIconNames.All.Count, vm.Catalog.FilteredIcons.Count);
     }
 
     [AvaloniaFact]
     public void ResetCommand_RunsResetAndIsAlwaysExecutable()
     {
-        MainWindowViewModel vm = Create();
+        MainWindowViewModel vm = TestStudio.Create();
 
         vm.GlyphScale = 0.95;
 
@@ -239,27 +238,20 @@ public sealed class ResetTests
     [AvaloniaFact]
     public void StudioDefaults_AreTheValuesTheWindowOpensWith()
     {
-        MainWindowViewModel vm = Create();
+        MainWindowViewModel vm = TestStudio.Create();
 
         // The constructor and Reset must read the same source. This is the assertion that fails if
         // one of them ever grows a literal of its own.
-        Assert.Equal(StudioDefaults.Icon, vm.ActiveIcon.Kind);
+        Assert.Equal(StudioDefaults.Icon, vm.Catalog.ActiveIcon.Kind);
         Assert.Equal(StudioDefaults.Weight, vm.SelectedWeight.Weight);
         Assert.Equal(StudioDefaults.FillMode, vm.SelectedFillMode.Mode);
         Assert.Equal(StudioDefaults.CornerRadiusRatio, vm.CurrentDesign.CornerRadiusRatio);
         Assert.Equal(StudioDefaults.GlyphScale, vm.CurrentDesign.GlyphScale);
-        Assert.Equal(StudioDefaults.BaseName, vm.BaseName);
+        Assert.Equal(StudioDefaults.BaseName, vm.Output.BaseName);
 
         // Forwarded, not copied: the design model stays the authority on its own ranges.
         Assert.Equal(IconDesign.DefaultCornerRadiusRatio, StudioDefaults.CornerRadiusRatio);
         Assert.Equal(IconDesign.DefaultGlyphScale, StudioDefaults.GlyphScale);
         Assert.Equal(PlateFill.DefaultAngleDegrees, StudioDefaults.GradientAngleDegrees);
-    }
-
-    private static MainWindowViewModel Create()
-    {
-        var rasterizer = new AvaloniaIconRasterizer();
-
-        return new MainWindowViewModel(rasterizer, new IconExporter(rasterizer), new FakeFolderPicker());
     }
 }

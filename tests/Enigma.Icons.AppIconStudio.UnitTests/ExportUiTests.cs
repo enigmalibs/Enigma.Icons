@@ -5,7 +5,6 @@ using System.Threading.Tasks;
 using Avalonia.Headless.XUnit;
 using Enigma.Icons.AppIconStudio.Design;
 using Enigma.Icons.AppIconStudio.Export;
-using Enigma.Icons.AppIconStudio.Rendering;
 using Enigma.Icons.AppIconStudio.UnitTests.TestSupport;
 using Enigma.Icons.Phosphor;
 using Xunit;
@@ -21,31 +20,31 @@ public sealed class ExportUiTests
     [AvaloniaFact]
     public void IcoSizes_OfferWindowsRecommendedSetAllTicked()
     {
-        MainWindowViewModel vm = Create(out _, out _);
+        MainWindowViewModel vm = TestStudio.Create();
 
-        Assert.Equal([16, 24, 32, 48, 64, 128, 256], vm.IcoSizes.Select(s => s.SizePx));
-        Assert.All(vm.IcoSizes, size => Assert.True(size.IsSelected));
+        Assert.Equal([16, 24, 32, 48, 64, 128, 256], vm.Output.IcoSizes.Select(s => s.SizePx));
+        Assert.All(vm.Output.IcoSizes, size => Assert.True(size.IsSelected));
 
         // 256 is the ICO format's ceiling — the directory stores the edge in one byte.
-        Assert.DoesNotContain(vm.IcoSizes, size => size.SizePx > IcoWriter.MaxFrameSizePx);
+        Assert.DoesNotContain(vm.Output.IcoSizes, size => size.SizePx > IcoWriter.MaxFrameSizePx);
     }
 
     [AvaloniaFact]
     public void PngSizes_OfferTheSplashAssetsTickedAndTheRestNot()
     {
-        MainWindowViewModel vm = Create(out _, out _);
+        MainWindowViewModel vm = TestStudio.Create();
 
-        Assert.Equal([16, 32, 64, 128, 256, 512, 1024], vm.PngSizes.Select(s => s.SizePx));
-        Assert.Equal([256, 512, 1024], vm.PngSizes.Where(s => s.IsSelected).Select(s => s.SizePx));
+        Assert.Equal([16, 32, 64, 128, 256, 512, 1024], vm.Output.PngSizes.Select(s => s.SizePx));
+        Assert.Equal([256, 512, 1024], vm.Output.PngSizes.Where(s => s.IsSelected).Select(s => s.SizePx));
     }
 
     [AvaloniaFact]
     public void BuildExportRequest_TakesTheTickedSizesAscending()
     {
-        MainWindowViewModel vm = Create(out _, out _);
-        vm.OutputDirectory = "/out";
+        MainWindowViewModel vm = TestStudio.Create();
+        vm.Output.OutputDirectory = "/out";
 
-        foreach (SizeOption size in vm.IcoSizes)
+        foreach (SizeOption size in vm.Output.IcoSizes)
         {
             size.IsSelected = size.SizePx is 16 or 48;
         }
@@ -59,9 +58,9 @@ public sealed class ExportUiTests
     [AvaloniaFact]
     public void BuildExportRequest_TrimsTheFolderAndTheBaseName()
     {
-        MainWindowViewModel vm = Create(out _, out _);
-        vm.OutputDirectory = "  /out  ";
-        vm.BaseName = "  enigma-app  ";
+        MainWindowViewModel vm = TestStudio.Create();
+        vm.Output.OutputDirectory = "  /out  ";
+        vm.Output.BaseName = "  enigma-app  ";
 
         ExportRequest request = vm.BuildExportRequest();
 
@@ -72,8 +71,8 @@ public sealed class ExportUiTests
     [AvaloniaFact]
     public void BuildExportRequest_UsesTheLiveControlValuesNotTheDebouncedPreview()
     {
-        MainWindowViewModel vm = Create(out _, out _);
-        vm.OutputDirectory = "/out";
+        MainWindowViewModel vm = TestStudio.Create();
+        vm.Output.OutputDirectory = "/out";
 
         // The preview is debounced, so CurrentDesign is deliberately still the old one here. What the
         // user pressed Generate on is what must be written.
@@ -90,7 +89,7 @@ public sealed class ExportUiTests
     [AvaloniaFact]
     public void Generate_IsBlockedUntilAFolderIsChosen()
     {
-        MainWindowViewModel vm = Create(out _, out _);
+        MainWindowViewModel vm = TestStudio.Create();
 
         Assert.False(vm.GenerateCommand.CanExecute(null));
         Assert.Equal("Choose an output folder.", vm.GenerateHint);
@@ -99,9 +98,9 @@ public sealed class ExportUiTests
     [AvaloniaFact]
     public void Generate_IsBlockedWhenTheFolderDoesNotExist()
     {
-        MainWindowViewModel vm = Create(out _, out _);
+        MainWindowViewModel vm = TestStudio.Create();
 
-        vm.OutputDirectory = Path.Combine(Path.GetTempPath(), "enigma-iconstudio-missing-" + Guid.NewGuid().ToString("N"));
+        vm.Output.OutputDirectory = Path.Combine(Path.GetTempPath(), "enigma-iconstudio-missing-" + Guid.NewGuid().ToString("N"));
 
         Assert.False(vm.GenerateCommand.CanExecute(null));
         Assert.Equal("That folder does not exist.", vm.GenerateHint);
@@ -111,12 +110,12 @@ public sealed class ExportUiTests
     public void Generate_IsBlockedByABaseNameThatIsNotAPlainFileName()
     {
         using var temp = new TempDirectory();
-        MainWindowViewModel vm = Create(out _, out _);
-        vm.OutputDirectory = temp.Path;
+        MainWindowViewModel vm = TestStudio.Create();
+        vm.Output.OutputDirectory = temp.Path;
 
         Assert.True(vm.GenerateCommand.CanExecute(null));
 
-        vm.BaseName = "sub/app";
+        vm.Output.BaseName = "sub/app";
 
         Assert.False(vm.GenerateCommand.CanExecute(null));
         Assert.Equal("The base name must be a plain file name.", vm.GenerateHint);
@@ -126,17 +125,17 @@ public sealed class ExportUiTests
     public void Generate_IsBlockedWhenEverySizeIsUnticked()
     {
         using var temp = new TempDirectory();
-        MainWindowViewModel vm = Create(out _, out _);
-        vm.OutputDirectory = temp.Path;
+        MainWindowViewModel vm = TestStudio.Create();
+        vm.Output.OutputDirectory = temp.Path;
 
-        foreach (SizeOption size in vm.IcoSizes)
+        foreach (SizeOption size in vm.Output.IcoSizes)
         {
             size.IsSelected = false;
         }
 
         Assert.True(vm.GenerateCommand.CanExecute(null));
 
-        foreach (SizeOption size in vm.PngSizes)
+        foreach (SizeOption size in vm.Output.PngSizes)
         {
             size.IsSelected = false;
         }
@@ -149,9 +148,9 @@ public sealed class ExportUiTests
     public void Generate_ClearsTheHintOnceEverythingIsReady()
     {
         using var temp = new TempDirectory();
-        MainWindowViewModel vm = Create(out _, out _);
+        MainWindowViewModel vm = TestStudio.Create();
 
-        vm.OutputDirectory = temp.Path;
+        vm.Output.OutputDirectory = temp.Path;
 
         Assert.True(vm.GenerateCommand.CanExecute(null));
         Assert.Equal(string.Empty, vm.GenerateHint);
@@ -161,17 +160,17 @@ public sealed class ExportUiTests
     public async Task Generate_WritesTheAssetsAndReportsThem()
     {
         using var temp = new TempDirectory();
-        MainWindowViewModel vm = Create(out _, out _);
-        vm.OutputDirectory = temp.Path;
-        vm.BaseName = "app";
+        MainWindowViewModel vm = TestStudio.Create();
+        vm.Output.OutputDirectory = temp.Path;
+        vm.Output.BaseName = "app";
 
         // Keep the run small: the defaults would render eleven frames, three of them 512 px or more.
-        foreach (SizeOption size in vm.IcoSizes)
+        foreach (SizeOption size in vm.Output.IcoSizes)
         {
             size.IsSelected = size.SizePx is 16 or 32;
         }
 
-        foreach (SizeOption size in vm.PngSizes)
+        foreach (SizeOption size in vm.Output.PngSizes)
         {
             size.IsSelected = size.SizePx == 256;
         }
@@ -189,15 +188,15 @@ public sealed class ExportUiTests
     public async Task Generate_ReportsAFailureInsteadOfThrowing()
     {
         using var temp = new TempDirectory();
-        MainWindowViewModel vm = Create(out _, out _);
-        vm.OutputDirectory = temp.Path;
+        MainWindowViewModel vm = TestStudio.Create();
+        vm.Output.OutputDirectory = temp.Path;
 
-        foreach (SizeOption size in vm.IcoSizes)
+        foreach (SizeOption size in vm.Output.IcoSizes)
         {
             size.IsSelected = size.SizePx == 16;
         }
 
-        foreach (SizeOption size in vm.PngSizes)
+        foreach (SizeOption size in vm.Output.PngSizes)
         {
             size.IsSelected = false;
         }
@@ -215,12 +214,13 @@ public sealed class ExportUiTests
     [AvaloniaFact]
     public async Task Browse_AdoptsTheChosenFolder()
     {
-        MainWindowViewModel vm = Create(out _, out FakeFolderPicker picker);
+        var picker = new FakeFolderPicker();
+        MainWindowViewModel vm = TestStudio.Create(picker);
         picker.Result = "/chosen";
 
-        await vm.BrowseCommand.ExecuteAsync(null);
+        await vm.Output.BrowseCommand.ExecuteAsync(null);
 
-        Assert.Equal("/chosen", vm.OutputDirectory);
+        Assert.Equal("/chosen", vm.Output.OutputDirectory);
         Assert.Equal(1, picker.CallCount);
     }
 
@@ -228,23 +228,25 @@ public sealed class ExportUiTests
     public async Task Browse_LeavesTheFolderAloneWhenNothingIsChosen()
     {
         using var temp = new TempDirectory();
-        MainWindowViewModel vm = Create(out _, out FakeFolderPicker picker);
-        vm.OutputDirectory = temp.Path;
+        var picker = new FakeFolderPicker();
+        MainWindowViewModel vm = TestStudio.Create(picker);
+        vm.Output.OutputDirectory = temp.Path;
         picker.Result = null;
 
-        await vm.BrowseCommand.ExecuteAsync(null);
+        await vm.Output.BrowseCommand.ExecuteAsync(null);
 
-        Assert.Equal(temp.Path, vm.OutputDirectory);
+        Assert.Equal(temp.Path, vm.Output.OutputDirectory);
     }
 
     [AvaloniaFact]
     public async Task Browse_OpensWhereTheCurrentFolderPointsTo()
     {
         using var temp = new TempDirectory();
-        MainWindowViewModel vm = Create(out _, out FakeFolderPicker picker);
-        vm.OutputDirectory = "  " + temp.Path + "  ";
+        var picker = new FakeFolderPicker();
+        MainWindowViewModel vm = TestStudio.Create(picker);
+        vm.Output.OutputDirectory = "  " + temp.Path + "  ";
 
-        await vm.BrowseCommand.ExecuteAsync(null);
+        await vm.Output.BrowseCommand.ExecuteAsync(null);
 
         Assert.Equal(temp.Path, picker.LastSuggestedStartLocation);
     }
@@ -252,18 +254,11 @@ public sealed class ExportUiTests
     [AvaloniaFact]
     public async Task Browse_PassesNoStartLocationWhenTheFolderIsBlank()
     {
-        MainWindowViewModel vm = Create(out _, out FakeFolderPicker picker);
+        var picker = new FakeFolderPicker();
+        MainWindowViewModel vm = TestStudio.Create(picker);
 
-        await vm.BrowseCommand.ExecuteAsync(null);
+        await vm.Output.BrowseCommand.ExecuteAsync(null);
 
         Assert.Null(picker.LastSuggestedStartLocation);
-    }
-
-    private static MainWindowViewModel Create(out IIconRasterizer rasterizer, out FakeFolderPicker picker)
-    {
-        rasterizer = new AvaloniaIconRasterizer();
-        picker = new FakeFolderPicker();
-
-        return new MainWindowViewModel(rasterizer, new IconExporter(rasterizer), picker);
     }
 }
