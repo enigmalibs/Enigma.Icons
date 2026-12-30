@@ -1,8 +1,11 @@
+using System;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 
 namespace Enigma.Icons.Avalonia.Gallery;
 
@@ -14,10 +17,15 @@ namespace Enigma.Icons.Avalonia.Gallery;
 /// </remarks>
 public partial class App : Application
 {
+    private readonly UnhandledExceptionLogger _unhandledExceptions = new(Console.Error);
     private IHost? _host;
 
-    /// <summary>Loads the application XAML.</summary>
-    public override void Initialize() => AvaloniaXamlLoader.Load(this);
+    /// <summary>Starts watching for unhandled exceptions, then loads the application XAML.</summary>
+    public override void Initialize()
+    {
+        _unhandledExceptions.Register(Dispatcher.UIThread);
+        AvaloniaXamlLoader.Load(this);
+    }
 
     /// <summary>Builds and starts the host, then hands Avalonia its resolved main window.</summary>
     public override void OnFrameworkInitializationCompleted()
@@ -29,6 +37,7 @@ public partial class App : Application
         builder.Services.AddSingleton<MainWindow>();
 
         _host = builder.Build();
+        _unhandledExceptions.UseLog(_host.Services.GetRequiredService<ILogger<UnhandledExceptionLogger>>());
         _host.Start();
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
@@ -50,6 +59,7 @@ public partial class App : Application
         // Exit runs on the UI thread as the lifetime shuts down, so the host is stopped
         // synchronously — there is no message loop left to await on.
         _host.StopAsync().GetAwaiter().GetResult();
+        _unhandledExceptions.Dispose();
         _host.Dispose();
         _host = null;
     }

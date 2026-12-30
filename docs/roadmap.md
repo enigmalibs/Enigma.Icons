@@ -51,7 +51,7 @@ Row order is the intended build order — `/build` surfaces the topmost `TODO` f
 | CODE-REVIEW-B719 | [Low] Fix defaultVariant ParamName                                              | DONE   | docs/plan/CODE-REVIEW-B719.md |
 | CODE-REVIEW-E4D9 | [Low] Evict only the failed cache entry                                         | DONE   | docs/plan/CODE-REVIEW-E4D9.md |
 | CODE-REVIEW-473A | [Low] Resolve stroke brushes once                                               | DONE   | docs/plan/CODE-REVIEW-473A.md |
-| CODE-REVIEW-84AD | [Low] Add last-resort exception handlers                                        | TODO   | docs/plan/CODE-REVIEW-84AD.md |
+| CODE-REVIEW-84AD | [Low] Add last-resort exception handlers                                        | DONE   | docs/plan/CODE-REVIEW-84AD.md |
 | CODE-REVIEW-F677 | [Low] Use ThrowIfNull in the studio                                             | TODO   | docs/plan/CODE-REVIEW-F677.md |
 | CODE-REVIEW-5928 | [Low] Drop ConfigureAwait(true)                                                 | TODO   | docs/plan/CODE-REVIEW-5928.md |
 | CODE-REVIEW-2110 | [Low] Make async app calls cancellable                                          | TODO   | docs/plan/CODE-REVIEW-2110.md |

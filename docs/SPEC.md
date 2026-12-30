@@ -109,7 +109,8 @@ Enigma.Icons/                                  git repo, default branch: main
 │       ├─ Rendering/  IconLayout.cs · IIconRasterizer.cs · AvaloniaIconRasterizer.cs
 │       ├─ Export/     IcoFrameFormat.cs · IcoFrame.cs · IcoWriter.cs ·
 │       │              ExportRequest.cs · ExportResult.cs · ExportFileName.cs · IconExporter.cs
-│       └─ Services/   IFolderPicker.cs · AvaloniaFolderPicker.cs · IFolderProbe.cs · FolderProbe.cs
+│       └─ Services/   IFolderPicker.cs · AvaloniaFolderPicker.cs · IFolderProbe.cs · FolderProbe.cs ·
+│                      UnhandledExceptionLogger.cs
 └─ docs/
     ├─ roadmap.md · SPEC.md · RELEASE.md
     ├─ plan/<ID>.md · done/<ID>.md
@@ -1527,7 +1528,7 @@ notices file.
 | **Performance** | Cold cost of a weight ≈ one resource read plus a TAB split (~600 KB, sub-millisecond order); a warm lookup is a dictionary hit returning a cached instance. No XML parsing at runtime for the built-in set. Design intent, not a contractual SLA — do not add a timing-based test. |
 | **Concurrency** | `IconGlyph`, `IconLayer`, `IconViewBox` immutable. Both caches `ConcurrentDictionary`. `IIconSet` implementations documented thread-safe; asserted by a concurrency test (§12.2). Avalonia's `Icon` is UI-thread-bound like any control. |
 | **Error handling** | `TryGetGlyph` never throws **for a miss** — but a broken source still propagates; see §6.1's precedence table, which governs. `GetGlyph` throws `IconNotFoundException` on a miss. Malformed SVG throws `SvgParseException`. A corrupt/mismatched `.dat` throws `InvalidDataException`. The `Icon` control **never** throws from render or property change. Markup extensions fail fast. |
-| **Observability** | None in the packages, deliberately. Logging would breach the zero-dependency constraint (§2.10). Failures surface as typed exceptions with actionable messages. The two desktop apps do log the exceptions they turn into a status line, through the host's `ILogger<T>` and its default sinks (`CODE-REVIEW-C682`). |
+| **Observability** | None in the packages, deliberately. Logging would breach the zero-dependency constraint (§2.10). Failures surface as typed exceptions with actionable messages. The two desktop apps do log the exceptions they turn into a status line, through the host's `ILogger<T>` and its default sinks (`CODE-REVIEW-C682`). Their `UnhandledExceptionLogger` records what nothing else caught, on any thread, and lets the process end (`CODE-REVIEW-84AD`). |
 | **Accessibility** | `Icon` is decorative by default: not focusable, excluded from the automation content view unless `AutomationProperties.Name` is set. Gallery is keyboard-navigable. |
 | **Localization** | Not applicable. No user-facing strings in the libraries; icon names are identifiers and are never localized. Exception messages are English. Gallery is English-only. |
 | **Trim / AOT** | §10.4. |
