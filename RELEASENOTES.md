@@ -22,6 +22,9 @@ Release notes for the three packages of the `Enigma.Icons` umbrella, newest firs
   so `Minus` filled a square slot edge to edge as a thin strip. **Existing usages change size**: most
   icons become slightly smaller in the same slot, and all of them now share one scale. If you set
   `DrawingImage.Viewbox` yourself to work around this, you can remove that.
+- **An icon's fill rule is applied.** Every path was filled even-odd, Avalonia's default, whatever the SVG
+  said. Artwork whose subpaths overlap is now solid under `nonzero`, the SVG default, and keeps its holes
+  under `fill-rule="evenodd"`.
 
 ## Enigma.Icons v1.0.0 Release Notes
 

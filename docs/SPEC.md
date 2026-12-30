@@ -86,7 +86,7 @@ Enigma.Icons/                                  git repo, default branch: main
 │   └─ Enigma.Icons.Avalonia/                  packable
 │       ├─ Enigma.Icons.Avalonia.csproj
 │       ├─ README.md                           packed
-│       ├─ IconGlyphExtensions.cs
+│       ├─ IconGlyphExtensions.cs · LayerGeometry.cs
 │       ├─ Icon.cs
 │       ├─ Properties/AssemblyInfo.cs        XmlnsDefinition attributes — §10.3
 │       └─ Markup/IconGeometryExtension.cs · Markup/IconImageExtension.cs
@@ -231,6 +231,7 @@ Do not add any property not listed. In particular `ImplicitUsings` is set **per 
     <PackageVersion Include="Avalonia.Fonts.Inter" Version="12.1.0" />
     <PackageVersion Include="Avalonia.Headless" Version="12.1.0" />
     <PackageVersion Include="Avalonia.Headless.XUnit" Version="12.1.0" />
+    <PackageVersion Include="Avalonia.Skia" Version="12.1.0" />       <!-- tests only, §12.3 -->
     <PackageVersion Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3" />
   </ItemGroup>
 
@@ -1032,7 +1033,10 @@ public static class IconGlyphExtensions
 }
 ```
 
-- `ToGeometry`: single layer → `Geometry.Parse(PathData)`. Multiple layers → a `GeometryGroup` whose
+- **Every conversion parses through one internal helper, `LayerGeometry.Parse`**, which prefixes the
+  path data with `F1` (nonzero) or `F0` (even-odd) from `IconLayer.FillRule`. A bare `Geometry.Parse`
+  fills even-odd, SVG fills nonzero (`CODE-REVIEW-522A`).
+- `ToGeometry`: single layer → the parsed layer. Multiple layers → a `GeometryGroup` whose
   children are the parsed layers, `FillRule` taken from the first layer. The XML-doc **must** state
   the opacity-loss caveat, and the `Enigma.Icons.Avalonia` README must repeat it.
 - `ToDrawing`: a `DrawingGroup`. Each layer becomes a `GeometryDrawing { Geometry, Brush = brush }`;
@@ -1359,6 +1363,10 @@ group** (§3.3 — 12.0.4, with 12.0.2 as the documented whole-group fallback), 
 `[AvaloniaFact]` / `[AvaloniaTheory]`. §3.3 is the only **normative** place a version is pinned. Version numbers may appear elsewhere in
 this document and in plans only as dated verification notes — never as the value to write into a
 project file.
+
+The test application runs on the real Skia backend (`UseHeadlessDrawing = false` plus `UseSkia()`, from
+the test-only `Avalonia.Skia` reference). The headless stub ignores fill rules, so it cannot tell a
+solid shape from one with a hole.
 
 > **Attribute names.** Avalonia 12's `Avalonia.Headless.XUnit` exposes `AvaloniaFactAttribute` and
 > `AvaloniaTheoryAttribute`; there is no `AvaloniaTestAttribute` — that was the Avalonia 11 name.

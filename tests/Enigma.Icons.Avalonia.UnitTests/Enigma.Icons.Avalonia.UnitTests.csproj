@@ -18,6 +18,8 @@
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Avalonia.Headless.XUnit" />
+    <!-- The headless stub backend ignores fill rules, so the tests render through Skia (TestAppBuilder). -->
+    <PackageReference Include="Avalonia.Skia" />
   </ItemGroup>
 
   <ItemGroup>

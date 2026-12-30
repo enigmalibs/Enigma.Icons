@@ -82,6 +82,15 @@ internal static class TestGlyphs
                 new IconLayer(SquarePath),
             ]);
 
+    /// <summary>
+    /// A square inside a square, both drawn clockwise: solid under nonzero, holed under even-odd.
+    /// </summary>
+    /// <param name="fillRule">The rule the layer carries.</param>
+    public static IconGlyph Overlapping(IconFillRule fillRule)
+        => new IconGlyph(
+            IconViewBox.Default,
+            [new IconLayer("M0,0 L128,0 L128,128 L0,128 Z M32,32 L96,32 L96,96 L32,96 Z", fillRule: fillRule)]);
+
     /// <summary>A glyph whose view box does not start at the origin, for the centring maths.</summary>
     public static IconGlyph OffsetViewBox()
         => new IconGlyph(new IconViewBox(10, 20, 100, 50), [new IconLayer(SquarePath)]);

@@ -19,6 +19,9 @@
     <PackageVersion Include="Avalonia.Fonts.Inter" Version="12.1.0" />
     <PackageVersion Include="Avalonia.Headless" Version="12.1.0" />
     <PackageVersion Include="Avalonia.Headless.XUnit" Version="12.1.0" />
+    <!-- The real render backend, for Enigma.Icons.Avalonia.UnitTests only. Every desktop app already
+         resolves it through Avalonia.Desktop; the package itself does not reference it. -->
+    <PackageVersion Include="Avalonia.Skia" Version="12.1.0" />
     <!-- Part of the same coupled set: it ships lock-step with Avalonia and must carry the identical
          version. Referenced by exactly one project — tools/Enigma.Icons.AppIconStudio, which is NOT
          packable (FEATURE-4E1F) — so it never enters a .nupkg dependency graph and SPEC §2.10 is

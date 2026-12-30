@@ -52,7 +52,7 @@ internal static class IconGeometryCache
         var geometries = new Geometry[glyph.Layers.Count];
         for (int i = 0; i < geometries.Length; i++)
         {
-            geometries[i] = Geometry.Parse(glyph.Layers[i].PathData);
+            geometries[i] = LayerGeometry.Parse(glyph.Layers[i]);
         }
 
         return geometries;

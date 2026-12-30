@@ -56,13 +56,13 @@ public static class IconGlyphExtensions
         // collapse to a bare geometry rather than be boxed in a pointless one-child group.
         if (glyph.Layers.Count == 1)
         {
-            return Geometry.Parse(glyph.Layers[0].PathData);
+            return LayerGeometry.Parse(glyph.Layers[0]);
         }
 
         var group = new GeometryGroup { FillRule = ToFillRule(glyph.Layers[0].FillRule) };
         for (int i = 0; i < glyph.Layers.Count; i++)
         {
-            group.Children.Add(Geometry.Parse(glyph.Layers[i].PathData));
+            group.Children.Add(LayerGeometry.Parse(glyph.Layers[i]));
         }
 
         return group;
@@ -98,7 +98,7 @@ public static class IconGlyphExtensions
 
             var drawing = new GeometryDrawing
             {
-                Geometry = Geometry.Parse(layer.PathData),
+                Geometry = LayerGeometry.Parse(layer),
                 Brush = fill,
                 Pen = pen,
             };
