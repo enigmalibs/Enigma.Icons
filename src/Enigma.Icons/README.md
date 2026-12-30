@@ -116,7 +116,7 @@ IconGlyph fromStream = SvgIconParser.Parse(file);   // encoding and BOM detectio
 | `<polyline points>` | Converted to `M … L …` (open). |
 | `<polygon points>` | Converted to `M … L … Z` (closed). |
 | `<g>` | Flattened. Its `transform`, `opacity`, `fill`, `stroke`, `fill-rule` and stroke properties inherit to descendants; a child's own value wins. Nests to any depth. |
-| `transform="…"` | `translate`, `scale`, `rotate` (with and without a centre), `matrix`, `skewX`, `skewY`, and lists thereof — composed with any inherited transform and **baked into the emitted path data**. |
+| `transform="…"` | `translate`, `scale`, `rotate` (with and without a centre), `matrix`, `skewX`, `skewY`, and lists thereof — composed with any inherited transform and **baked into the emitted path data**. `stroke-width` is scaled with it: exactly for uniform scales and rotations, approximately for non-uniform scales and skews. |
 | `opacity` | Multiplied down the inheritance chain into `IconLayer.Opacity`. |
 | `fill`, `fill-rule` | Captured. `fill="currentColor"` → `null`. `fill-rule="evenodd"` → `IconFillRule.EvenOdd`. |
 | `stroke`, `stroke-width`, `stroke-linecap`, `stroke-linejoin` | Captured on the layer. `stroke="currentColor"` stays `"currentColor"`, because a `null` stroke means "not stroked". |

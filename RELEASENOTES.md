@@ -11,6 +11,10 @@ Release notes for the three packages of the `Enigma.Icons` umbrella, newest firs
   nothing. The layer now carries `Stroke == "currentColor"` and `IsStroked == true`. **If you read
   `IconLayer.Stroke` yourself**, map that value to your own brush. `fill="currentColor"` still becomes
   `null`.
+- **`stroke-width` is scaled with the transform.** The transform was baked into the path but not into the
+  width, so an outline under `transform="scale(10)"` came out ten times too thin. Exact for uniform scales
+  and rotations; for non-uniform scales and skews it is an average, because one number cannot describe
+  the result.
 
 ## Enigma.Icons.Avalonia (unreleased) Release Notes
 

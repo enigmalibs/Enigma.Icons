@@ -209,4 +209,50 @@ public sealed class SvgIconParserTransformTests
 
         Assert.Equal("M 0,0 W 3", glyph.Layers[0].PathData);
     }
+
+    [Theory]
+    [InlineData("scale(10)", 20.0)]
+    [InlineData("scale(0.5)", 1.0)]
+    [InlineData("scale(-10)", 20.0)]
+    [InlineData("scale(10,-10)", 20.0)]
+    [InlineData("translate(5,5) scale(3)", 6.0)]
+    [InlineData("scale(4,9)", 12.0)]     // non-uniform: 2 x sqrt(4 x 9), the documented approximation
+    [InlineData("scale(0)", 0.0)]
+    public void StrokeWidth_ScalesWithTheTransform(string transform, double expected)
+        => Assert.Equal(expected, StrokedLayer("stroke-width=\"2\" transform=\"" + transform + "\"").StrokeWidth ?? double.NaN, 9);
+
+    [Theory]
+    [InlineData("translate(5,5)")]
+    [InlineData("rotate(30)")]
+    [InlineData("rotate(77.7 3 4)")]
+    [InlineData("scale(-1,1)")]
+    public void StrokeWidth_IsExactlyAsWrittenWhenTheTransformKeepsLengths(string transform)
+        => Assert.Equal(2.0, StrokedLayer("stroke-width=\"2\" transform=\"" + transform + "\"").StrokeWidth);
+
+    [Fact]
+    public void StrokeWidth_DefaultOfOneIsScaledToo()
+        => Assert.Equal(10.0, StrokedLayer("transform=\"scale(10)\"").StrokeWidth ?? double.NaN, 9);
+
+    [Fact]
+    public void StrokeWidth_StaysUnspecifiedOnALayerThatIsNotStroked()
+    {
+        IconGlyph glyph = SvgIconParser.Parse("<svg><path d=\"M 0,0 L 1,1\" transform=\"scale(10)\" /></svg>");
+
+        Assert.Null(glyph.Layers[0].StrokeWidth);
+    }
+
+    [Fact]
+    public void StrokeWidth_InheritedWidthAndTransformsCompose()
+    {
+        // The width is inherited as a number and measured in the shape's own space, so every transform
+        // on the way down applies to it, the ones above the element that set it included.
+        IconGlyph glyph = SvgIconParser.Parse(
+            "<svg><g transform=\"scale(2)\"><g stroke=\"red\" stroke-width=\"3\" transform=\"scale(5)\">"
+            + "<path d=\"M 0,0 L 1,1\" /></g></g></svg>");
+
+        Assert.Equal(30.0, glyph.Layers[0].StrokeWidth ?? double.NaN, 9);
+    }
+
+    private static IconLayer StrokedLayer(string attributes)
+        => Assert.Single(SvgIconParser.Parse("<svg><path stroke=\"red\" " + attributes + " d=\"M 0,0 L 1,1\" /></svg>").Layers);
 }

@@ -396,9 +396,34 @@ public static class SvgIconParser
             context.FillRule,
             context.Fill,
             context.Stroke,
-            context.StrokeWidth,
+            BakeStrokeWidth(context),
             context.StrokeLineCap,
             context.StrokeLineJoin);
+    }
+
+    /// <summary>
+    /// The stroke width in view-box units. The transform is baked into the path data, so the width —
+    /// which SVG measures in the shape's own, untransformed space — has to be scaled along with it.
+    /// </summary>
+    private static double? BakeStrokeWidth(in SvgStyleContext context)
+    {
+        double scale = context.Transform.LengthScale;
+        if (scale == 1.0)
+        {
+            return context.StrokeWidth;
+        }
+
+        if (context.StrokeWidth is double width)
+        {
+            return width * scale;
+        }
+
+        // No width given: SVG's default of 1 is measured in the same untransformed space. A layer that
+        // is not stroked keeps "unspecified", which is what it is.
+        bool isStroked = context.Stroke is not null
+            && !string.Equals(context.Stroke, "none", StringComparison.Ordinal);
+
+        return isStroked ? scale : null;
     }
 
     private static SvgPresentationAttributes ReadPresentation(XmlReader reader)

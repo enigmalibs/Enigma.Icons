@@ -99,7 +99,11 @@ public sealed class IconLayer
     /// </summary>
     public string? Stroke { get; }
 
-    /// <summary>Stroke width in view-box units, or null when unspecified.</summary>
+    /// <summary>
+    /// Stroke width in view-box units, or null when unspecified. <see cref="SvgIconParser"/> scales it
+    /// with the transform it bakes into <see cref="PathData"/>; under a non-uniform scale or a skew
+    /// that is an approximation, because SVG would draw a stroke of varying width.
+    /// </summary>
     public double? StrokeWidth { get; }
 
     /// <summary>Stroke line cap, or null when unspecified.</summary>
