@@ -106,7 +106,7 @@ still applies to exactly `Enigma.Icons`, `Enigma.Icons.Phosphor` and `Enigma.Ico
 ## Hard rules (SPEC §2)
 
 1. **Zero-warning builds.** `TreatWarningsAsErrors` and `EnforceCodeStyleInBuild` are on solution-wide — a warning is a build failure. **Exception to watch:** Avalonia's XAML compiler logs its `AVLN*` diagnostics from an MSBuild task, and `TreatWarningsAsErrors` does **not** promote those — the build reports `Build succeeded` with warnings. Read the warning count on any project that compiles `.axaml`; do not trust the exit code alone.
-2. **`ImplicitUsings` is `disable`** in every csproj; every file declares its own `using` directives.
+2. **`ImplicitUsings` is `disable`**, set once in `Directory.Build.props` and never in a csproj; every file declares its own `using` directives.
 3. **`Nullable` enable** everywhere; no `!` without a commented justification.
 4. **`LangVersion 14`.**
 5. **Central Package Management** — versions live only in `Directory.Packages.props`; a `<PackageReference>` never carries `Version=`.

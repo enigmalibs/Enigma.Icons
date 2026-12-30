@@ -202,6 +202,8 @@ never a subsection.
     <Copyright>Copyright © 2026 Josué Clément</Copyright>
     <LangVersion>14</LangVersion>
     <Nullable>enable</Nullable>
+    <!-- Every file declares its own using directives. -->
+    <ImplicitUsings>disable</ImplicitUsings>
     <!-- Warnings are treated as errors across the whole solution (libraries + tests). -->
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <!-- Enforce the .editorconfig code-style rules (the warning-level subset) at build time. -->
@@ -211,8 +213,8 @@ never a subsection.
 </Project>
 ```
 
-Do not add any property not listed. In particular `ImplicitUsings` is set **per project** (always
-`disable`) so the value is visible in each csproj.
+Do not add any property not listed, and do not repeat one of these in a csproj. `ImplicitUsings` was set per
+project until `CODE-REVIEW-C907` moved it here, so that a new project cannot forget it.
 
 ### 3.3 `Directory.Packages.props` (verbatim)
 
@@ -1244,9 +1246,8 @@ Every **packable** project (`Enigma.Icons`, `Enigma.Icons.Phosphor`, `Enigma.Ico
 these *packaging* properties. The gallery, the generator (`IsPackable=false`) and the three test
 projects set **none** of them.
 
-(`ImplicitUsings` is **not** in this table: per §2 rule 2 and §3.2 it is `disable` in **every** csproj
-in the solution, packable or not — including the tests, the gallery and the generator, whose SDK
-templates would otherwise default it to `enable`.)
+(`ImplicitUsings` is **not** in this table: per §2 rule 2 and §3.2 it is `disable` for the whole solution,
+in `Directory.Build.props`. The SDK templates write `enable` into a new csproj, so delete that line there.)
 
 | Property | Value | Why |
 |---|---|---|
