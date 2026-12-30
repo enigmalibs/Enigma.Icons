@@ -193,7 +193,8 @@ if (icons.TryGetGlyph("no-such-icon", null, out IconGlyph? missing))
 }
 ```
 
-Two behaviours make an existing icon tree work unchanged: **each subfolder is a variant**, and a
+Two behaviours make an existing icon tree work unchanged: **each subfolder that holds an icon is a
+variant** (a `.git` or `docs` folder is ignored), and a
 `-<variant>` **filename suffix is stripped**, so `bold/acorn-bold.svg` and `bold/acorn.svg` both
 yield `acorn` in variant `bold`. An extracted Phosphor tree needs no renaming at all.
 
@@ -233,6 +234,7 @@ complete immediately and a miss is a dictionary miss rather than an I/O probe �
 | The icon or variant is not in the set — an ordinary **miss** | `TryGetGlyph` returns `false` with a null glyph; `GetGlyph` throws `IconNotFoundException`, whose message names the icon, the variant and the set |
 | The source is present but **broken** — malformed SVG, an unreadable or vanished file, a missing embedded resource | **Both** methods throw: `SvgParseException` (or `InvalidDataException` for a corrupt binary resource) |
 | The directory handed to `FromDirectory` does not exist | `DirectoryNotFoundException`, at construction — discovery is eager |
+| `FromDirectory` looks for variant subfolders but the `.svg` files sit in the directory itself | `ArgumentException` for `variantsFromSubfolders`: pass `false` |
 
 The `Try` prefix governs *absence*, not *corruption*. A miss is a normal outcome you branch on; a
 broken source is a defect, and reporting it as "icon not found" would turn a fixable bug into an

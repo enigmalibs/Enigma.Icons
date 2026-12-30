@@ -15,6 +15,11 @@ Release notes for the three packages of the `Enigma.Icons` umbrella, newest firs
   width, so an outline under `transform="scale(10)"` came out ten times too thin. Exact for uniform scales
   and rotations; for non-uniform scales and skews it is an average, because one number cannot describe
   the result.
+- **`SvgIconSet.FromDirectory` no longer treats every subfolder as a variant.** A folder without icons,
+  such as `.git`, was listed and could even become the default variant.
+- **`SvgIconSet.FromDirectory` rejects a flat folder read with the default arguments.** It returned an
+  empty set; it now throws an `ArgumentException` that tells you to pass `variantsFromSubfolders: false`.
+  A folder with no icon anywhere still gives an empty set.
 
 ## Enigma.Icons.Avalonia (unreleased) Release Notes
 

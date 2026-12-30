@@ -637,9 +637,9 @@ interface members).
 public sealed class SvgIconSet : IIconSet
 {
     /// <summary>Icons from a directory of .svg files.</summary>
-    /// <param name="variantsFromSubfolders">When true (default) each immediate subdirectory is a
-    /// variant and its .svg files are its icons; when false the directory's own .svg files are
-    /// the icons and the set has no variants.</param>
+    /// <param name="variantsFromSubfolders">When true (default) each immediate subdirectory that holds
+    /// at least one icon is a variant and its .svg files are its icons; when false the directory's own
+    /// .svg files are the icons and the set has no variants.</param>
     public static SvgIconSet FromDirectory(
         string path,
         bool variantsFromSubfolders = true,
@@ -680,6 +680,10 @@ Behaviour:
   file path that does not start with the resolved root — no traversal via a crafted subdirectory name.
   A skipped entry is dropped silently, so one hostile entry cannot deny service on an otherwise valid
   directory.
+- **A subfolder without icons is not a variant** — a `.git` folder must not become the default. When
+  subfolder mode finds no variant but the root itself holds icons, `FromDirectory` throws an
+  `ArgumentException` for `variantsFromSubfolders`; a root with no icon anywhere yields an empty set
+  (`CODE-REVIEW-6E4D`).
 - A directory that does not exist throws `DirectoryNotFoundException` at construction. A file that
   disappears between construction and first parse surfaces as `SvgParseException` wrapping the I/O
   error.
@@ -1330,7 +1334,8 @@ full-corpus integrity assertions pass.
   lookup; a variant the set lacks is a **miss, not a fallback**; missing icon → `TryGetGlyph` false
   and `GetGlyph` throws `IconNotFoundException` with the right `IconName`/`Variant`/`SetName`;
   glyph caching returns a reference-equal instance; a path-traversal attempt is rejected;
-  a non-existent directory throws at construction.
+  a non-existent directory throws at construction; a subfolder without icons is no variant; a flat
+  folder read as variants throws.
 
 ### 12.2 `Enigma.Icons.Phosphor.UnitTests`
 
