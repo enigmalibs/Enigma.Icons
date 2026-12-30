@@ -610,7 +610,9 @@ public interface IIconSet
 Contract for implementers:
 
 - Name lookup is **case-insensitive** (`OrdinalIgnoreCase`) and accepts kebab-case,
-  `snake_case`, or PascalCase input — normalized internally to kebab-case. Same for variants.
+  `snake_case`, or PascalCase input — normalized internally to kebab-case. Same for variants. The two
+  sets shipped here accept the same spellings, `ADDRESS_BOOK` and `" acorn "` included
+  (`CODE-REVIEW-4D67`).
 - `variant == null` means `DefaultVariant`. A variant the set does not have is a miss, **never** a
   silent fallback to the default — a caller asking for `bold` must not get `regular` back.
 - Repeated calls for the same `(icon, variant)` return a **cached, reference-equal** `IconGlyph`.

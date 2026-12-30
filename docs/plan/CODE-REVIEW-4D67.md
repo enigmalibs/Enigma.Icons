@@ -1,4 +1,4 @@
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-4d67-phosphor-name-normalization`
 **Run:** review/2026-12-30-solution-review-fixes
@@ -20,7 +20,7 @@ Locations at `2d8272e`:
 - `src/Enigma.Icons.Phosphor/PhosphorIconSet.cs:178`
 
 - `" acorn"` and `ADDRESS_BOOK` miss in Phosphor and hit in `SvgIconSet`.
-- Normalizing first, as the review suggests, would break names whose PascalCase form does not split cleanly, such as `LetterCircleHV`.
+- Normalizing first, as the review suggests, would allocate on every lookup, where a kebab-case name is a plain dictionary hit today. (Corrected at build time: this line used to claim it would break `LetterCircleHV`, which is not in the catalog. The normalizer handles all 1,512 names.)
 - SPEC §2 applies in full: zero warnings, explicit usings, nullable, LF, XML docs on public members.
 
 ## Decisions

@@ -23,6 +23,13 @@ Release notes for the three packages of the `Enigma.Icons` umbrella, newest firs
   empty set; it now throws an `ArgumentException` that tells you to pass `variantsFromSubfolders: false`.
   A folder with no icon anywhere still gives an empty set.
 
+## Enigma.Icons.Phosphor (unreleased) Release Notes
+
+### Fixes
+
+- **`PhosphorIconSet` accepts every icon-name spelling `SvgIconSet` does.** `"ADDRESS_BOOK"`, `" acorn "`
+  and `"address book"` were misses. `PhosphorIconNames.TryParse` is unchanged.
+
 ## Enigma.Icons.Avalonia (unreleased) Release Notes
 
 ### Fixes
