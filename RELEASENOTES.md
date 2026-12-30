@@ -2,7 +2,7 @@
 
 Release notes for the three packages of the `Enigma.Icons` umbrella, newest first.
 
-## Enigma.Icons (unreleased) Release Notes
+## Enigma.Icons v1.1.1 Release Notes
 
 ### Breaking Changes
 
@@ -19,7 +19,11 @@ The public API is unchanged from 1.1.0. Target frameworks: **`netstandard2.0`**,
 
 None, as before.
 
-## Enigma.Icons.Phosphor (unreleased) Release Notes
+### Version
+
+1.1.1.
+
+## Enigma.Icons.Phosphor v1.1.1 Release Notes
 
 ### Breaking Changes
 
@@ -39,9 +43,13 @@ values of `PhosphorIcon`. Target frameworks: **`netstandard2.0`**, **`net10.0`**
 
 ### Dependencies
 
-`Enigma.Icons`. No third-party dependency, as before.
+`Enigma.Icons` 1.1.1. No third-party dependency, as before.
 
-## Enigma.Icons.Avalonia (unreleased) Release Notes
+### Version
+
+1.1.1.
+
+## Enigma.Icons.Avalonia v1.1.1 Release Notes
 
 ### Breaking Changes
 
@@ -55,7 +63,11 @@ The public API is unchanged from 1.1.0. Target framework: **`net10.0`**; before,
 
 ### Dependencies
 
-`Enigma.Icons.Phosphor` and `Avalonia` 12.1.0 or later, as before.
+`Enigma.Icons.Phosphor` 1.1.1, and `Avalonia` 12.1.0 or later, as before.
+
+### Version
+
+1.1.1.
 
 ## Enigma.Icons v1.1.0 Release Notes
 

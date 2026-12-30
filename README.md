@@ -9,9 +9,9 @@ at all**, and **`Enigma.Icons.Phosphor` has zero third-party dependencies**: it 
 package dependency, the sibling `Enigma.Icons`. All 1,512 Phosphor icons ship in all six weights,
 duotone included.
 
-> **What's new in 1.1** — bug fixes, with an unchanged API: outline icons drawn with
-> `stroke="currentColor"` render, and `ToDrawingImage` / `{ei:IconImage}` keep the icon's view box, so
-> images may change size. See the [release notes](RELEASENOTES.md).
+> **What's new in 1.1.1** — the `net8.0` builds are gone, because .NET 8 is out of support:
+> **`Enigma.Icons.Avalonia` now needs .NET 10**, and the API is unchanged. Coming from 1.0, 1.1.0 also fixed
+> outline icons and may change the size of your images. See the [release notes](RELEASENOTES.md).
 
 ## Packages
 

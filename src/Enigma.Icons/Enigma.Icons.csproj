@@ -8,11 +8,11 @@
 
     <PackageId>Enigma.Icons</PackageId>
     <Title>Enigma.Icons — icon model, SVG parser and icon-set abstraction</Title>
-    <Version>1.1.0</Version>
+    <Version>1.1.1</Version>
     <Description>Framework-agnostic icon model, hardened SVG icon parser and icon-set abstraction for .NET. Bring your own folder of .svg files, or plug in an icon pack such as Enigma.Icons.Phosphor. Zero dependencies.</Description>
     <PackageTags>enigma icons icon svg vector geometry icon-set parser dotnet netstandard zero-dependencies open-source</PackageTags>
 
-    <PackageReleaseNotes>Enigma.Icons 1.1.0 — bug fixes for your own .svg files; the public API is unchanged. Outline icons drawn with stroke="currentColor" are no longer lost: IconLayer.Stroke now carries "currentColor", so map it to your brush if you read that property yourself. Stroke widths follow transforms, SvgIconSet.FromDirectory ignores folders without icons, and MaxDocumentBytes = int.MaxValue works for streams. See RELEASENOTES.md for the full details.</PackageReleaseNotes>
+    <PackageReleaseNotes>Enigma.Icons 1.1.1 — the net8.0 build is gone, because .NET 8 is out of support. Projects on .NET 8 and .NET 9 now get the netstandard2.0 build, which has the same API and behaviour. The public API is unchanged. See RELEASENOTES.md for the full details.</PackageReleaseNotes>
 
     <PackageIcon>enigma-icons-128.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
