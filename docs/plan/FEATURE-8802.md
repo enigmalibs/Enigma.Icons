@@ -1,4 +1,4 @@
-**Status:** TODO
+**Status:** DONE
 **Type:** FEATURE
 **Branch:** `feature/feature-8802-pack-scripts`
 **Run:** feature/2026-12-30-nuget-packaging-release

@@ -65,6 +65,8 @@ Enigma.Icons/                                  git repo, default branch: main
 ├─ RELEASENOTES.md
 ├─ THIRD-PARTY-NOTICES.md                      Phosphor MIT — §14.2
 ├─ CLAUDE.md
+├─ packaging/                                  pack.sh · pack.ps1 · pack.bat (post-1.0): clean, then pack
+│                                              the three libraries into artifacts/
 ├─ src/
 │   ├─ Enigma.Icons/                           packable
 │   │   ├─ Enigma.Icons.csproj

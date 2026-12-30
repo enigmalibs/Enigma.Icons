@@ -69,14 +69,18 @@ git push origin X.Y.Z
 
 ## 4. Pack
 
-`GeneratePackageOnBuild` is **off** for all three libraries, so no `.nupkg` is produced on an ordinary
-build — pack explicitly in Release to get the artifacts you publish:
+`GeneratePackageOnBuild` is **off** for all three libraries, so an ordinary build produces no `.nupkg`.
+Pack with the script for your system:
 
 ```bash
-dotnet pack src/Enigma.Icons/Enigma.Icons.csproj                   -c Release -o ./artifacts
-dotnet pack src/Enigma.Icons.Phosphor/Enigma.Icons.Phosphor.csproj -c Release -o ./artifacts
-dotnet pack src/Enigma.Icons.Avalonia/Enigma.Icons.Avalonia.csproj -c Release -o ./artifacts
+./packaging/pack.sh          # Linux
+.\packaging\pack.bat         # Windows, cmd
+.\packaging\pack.ps1         # Windows, PowerShell
 ```
+
+**It starts with `git clean -dxf`, which deletes every file git does not track**: build output, IDE
+folders, and new files you have not added yet. It stops before that if the three versions differ. Then it
+runs `dotnet pack -c Release` on each library.
 
 This writes `./artifacts/<PackageId>.X.Y.Z.nupkg` plus a matching `.snupkg` for each. `./artifacts/`
 is git-ignored. Confirm the version in each filename matches the tag, and inspect the contents: each

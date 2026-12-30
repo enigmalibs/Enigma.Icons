@@ -16,6 +16,10 @@ dotnet test --solution Enigma.Icons.slnx
 dotnet pack src/<Project>/<Project>.csproj -c Release
 ```
 
+`packaging/pack.sh` (and `pack.ps1` / `pack.bat` on Windows) packs all three libraries into `artifacts/`.
+It starts with `git clean -dxf`, which deletes **every untracked file**: run it in a scratch clone, never in
+the user's working tree.
+
 Regenerate the Phosphor assets — extract the pinned snapshot first, then run the generator
 (SPEC §8.1):
 
