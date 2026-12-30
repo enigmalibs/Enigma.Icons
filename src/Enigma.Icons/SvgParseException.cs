@@ -9,7 +9,7 @@ namespace Enigma.Icons;
 /// </summary>
 /// <remarks>
 /// There is deliberately no <c>(SerializationInfo, StreamingContext)</c> constructor: binary
-/// serialization of exceptions is obsolete on <c>net8.0</c>/<c>net10.0</c> (SYSLIB0051), and with
+/// serialization of exceptions is obsolete on <c>net10.0</c> (SYSLIB0051), and with
 /// <c>TreatWarningsAsErrors</c> that obsoletion is a build error.
 /// </remarks>
 public sealed class SvgParseException : Exception

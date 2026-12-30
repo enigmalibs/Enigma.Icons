@@ -36,9 +36,9 @@ Run from the repository root, on the branch that will be merged:
       `RELEASENOTES.md`.
 - [ ] The root `README.md` "what's new" callout reflects `X.Y.Z`. (The three packed READMEs carry no
       callout and no badges — that is by design, not an omission.)
-- [ ] `<TargetFrameworks>` reflect the policy — `netstandard2.0;net8.0;net10.0` for `Enigma.Icons`
-      and `Enigma.Icons.Phosphor`, `net8.0;net10.0` for `Enigma.Icons.Avalonia` (Avalonia 12 is
-      net8+). Any change was proposed, confirmed, and logged in `RELEASENOTES.md` *Compatibility* and
+- [ ] The target frameworks reflect the policy — `netstandard2.0;net10.0` for `Enigma.Icons` and
+      `Enigma.Icons.Phosphor`, `net10.0` for `Enigma.Icons.Avalonia` (Avalonia 12 has no .NET Standard
+      build). Any change was proposed, confirmed, and logged in `RELEASENOTES.md` *Compatibility* and
       in the root README's supported-target-frameworks table.
 - [ ] Clean, warning-free build across all TFMs:
       ```bash

@@ -4,7 +4,7 @@
        EnforceCodeStyleInBuild, Authors, Copyright) are inherited from Directory.Build.props — SPEC §3.2. -->
   <PropertyGroup>
     <OutputType>Library</OutputType>
-    <TargetFrameworks>netstandard2.0;net8.0;net10.0</TargetFrameworks>
+    <TargetFrameworks>netstandard2.0;net10.0</TargetFrameworks>
 
     <PackageId>Enigma.Icons</PackageId>
     <Title>Enigma.Icons — icon model, SVG parser and icon-set abstraction</Title>
@@ -25,7 +25,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
 
-  <!-- SPEC §10.4: trim/AOT annotations only on the modern TFMs — netstandard2.0 supports neither. -->
+  <!-- SPEC §10.4: trim/AOT annotations only on net10.0 — netstandard2.0 supports neither. -->
   <PropertyGroup Condition="'$(TargetFramework)' != 'netstandard2.0'">
     <IsTrimmable>true</IsTrimmable>
     <IsAotCompatible>true</IsAotCompatible>

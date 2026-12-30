@@ -1,4 +1,4 @@
-**Status:** TODO
+**Status:** DONE
 **Type:** FEATURE
 **Branch:** `feature/feature-6e04-drop-net8`
 **Run:** feature/2026-12-30-drop-net8-release

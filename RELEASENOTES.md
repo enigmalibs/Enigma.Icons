@@ -2,6 +2,61 @@
 
 Release notes for the three packages of the `Enigma.Icons` umbrella, newest first.
 
+## Enigma.Icons (unreleased) Release Notes
+
+### Breaking Changes
+
+- **The `net8.0` build is gone.** .NET 8 has been out of support since 2026-11-10. Projects on .NET 8 and
+  .NET 9 can still install the package: they now get the `netstandard2.0` build, which has the same API and
+  passes the same tests, but lacks the `IsTrimmable` and `IsAotCompatible` annotations.
+
+### Compatibility
+
+The public API is unchanged from 1.1.0. Target frameworks: **`netstandard2.0`**, **`net10.0`**; before,
+`net8.0` as well.
+
+### Dependencies
+
+None, as before.
+
+## Enigma.Icons.Phosphor (unreleased) Release Notes
+
+### Breaking Changes
+
+- **The `net8.0` build is gone.** .NET 8 has been out of support since 2026-11-10. Projects on .NET 8 and
+  .NET 9 can still install the package: they now get the `netstandard2.0` build, which has the same API and
+  passes the same tests, but lacks the `IsTrimmable` and `IsAotCompatible` annotations.
+
+### Other changes
+
+- **The package is a third smaller**, about 2.5 MB instead of 3.7 MB: every target framework carries its own
+  copy of the artwork, and there is now one fewer.
+
+### Compatibility
+
+The public API is unchanged from 1.1.0, and so are the artwork (**Phosphor Icons 2.1.1**) and the numeric
+values of `PhosphorIcon`. Target frameworks: **`netstandard2.0`**, **`net10.0`**; before, `net8.0` as well.
+
+### Dependencies
+
+`Enigma.Icons`. No third-party dependency, as before.
+
+## Enigma.Icons.Avalonia (unreleased) Release Notes
+
+### Breaking Changes
+
+- **The package needs .NET 10.** The `net8.0` build is gone, because .NET 8 has been out of support since
+  2026-11-10. A project on .NET 8 or .NET 9 **no longer restores** with this version (`NU1202`): move it to
+  .NET 10, or stay on 1.1.0.
+
+### Compatibility
+
+The public API is unchanged from 1.1.0. Target framework: **`net10.0`**; before, `net8.0` as well.
+
+### Dependencies
+
+`Enigma.Icons.Phosphor` and `Avalonia` 12.1.0 or later, as before.
+
 ## Enigma.Icons v1.1.0 Release Notes
 
 ### New Features

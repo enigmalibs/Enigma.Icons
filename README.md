@@ -77,12 +77,13 @@ var geometry = PhosphorIconSet.Instance
 
 | Package | Target frameworks |
 |---|---|
-| `Enigma.Icons` | `netstandard2.0` · `net8.0` · `net10.0` |
-| `Enigma.Icons.Phosphor` | `netstandard2.0` · `net8.0` · `net10.0` |
-| `Enigma.Icons.Avalonia` | `net8.0` · `net10.0` |
+| `Enigma.Icons` | `netstandard2.0` · `net10.0` |
+| `Enigma.Icons.Phosphor` | `netstandard2.0` · `net10.0` |
+| `Enigma.Icons.Avalonia` | `net10.0` |
 
 `Enigma.Icons.Avalonia` has no .NET Standard target because Avalonia 12 ships modern .NET assets
-only.
+only. Its last version for .NET 8 and .NET 9 is 1.1.0; the other two packages support both through
+`netstandard2.0`.
 
 ## Gallery
 
