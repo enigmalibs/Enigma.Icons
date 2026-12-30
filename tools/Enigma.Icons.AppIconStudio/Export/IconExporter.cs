@@ -86,14 +86,14 @@ public sealed class IconExporter
         if (ico is not null)
         {
             icoPath = ResolvePath(root, ExportFileName.Ico(request.BaseName));
-            await File.WriteAllBytesAsync(icoPath, ico, cancellationToken).ConfigureAwait(true);
+            await File.WriteAllBytesAsync(icoPath, ico, cancellationToken);
         }
 
         var pngPaths = new List<string>(pngs.Count);
         for (int i = 0; i < pngs.Count; i++)
         {
             string path = ResolvePath(root, ExportFileName.Png(request.BaseName, request.PngSizes[i]));
-            await File.WriteAllBytesAsync(path, pngs[i], cancellationToken).ConfigureAwait(true);
+            await File.WriteAllBytesAsync(path, pngs[i], cancellationToken);
             pngPaths.Add(path);
         }
 

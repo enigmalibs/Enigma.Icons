@@ -300,7 +300,7 @@ public sealed class OutputViewModel : ObservableObject
     private async Task OnBrowseAsync()
     {
         string? start = string.IsNullOrWhiteSpace(OutputDirectory) ? null : OutputDirectory.Trim();
-        string? chosen = await _folderPicker.PickFolderAsync(start).ConfigureAwait(true);
+        string? chosen = await _folderPicker.PickFolderAsync(start);
 
         // Null is a cancelled dialog, an unavailable picker, or a folder with no local path. In every
         // case the right answer is to leave what the user already had.

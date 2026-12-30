@@ -49,7 +49,7 @@ public sealed class AvaloniaClipboardTextWriter : IClipboardTextWriter
 
         try
         {
-            await clipboard.SetTextAsync(text).ConfigureAwait(true);
+            await clipboard.SetTextAsync(text);
             return true;
         }
         catch (Exception exception)

@@ -68,10 +68,10 @@ public sealed class AvaloniaFolderPicker : IFolderPicker
                 // Null when the path no longer exists, which is exactly the "ignore it" behaviour the
                 // interface promises — SuggestedStartLocation is optional.
                 options.SuggestedStartLocation =
-                    await storage.TryGetFolderFromPathAsync(suggestedStartLocation).ConfigureAwait(true);
+                    await storage.TryGetFolderFromPathAsync(suggestedStartLocation);
             }
 
-            IReadOnlyList<IStorageFolder> picked = await storage.OpenFolderPickerAsync(options).ConfigureAwait(true);
+            IReadOnlyList<IStorageFolder> picked = await storage.OpenFolderPickerAsync(options);
             if (picked.Count == 0)
             {
                 return null;

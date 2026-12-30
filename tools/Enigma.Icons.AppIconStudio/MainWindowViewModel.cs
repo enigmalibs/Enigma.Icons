@@ -493,8 +493,7 @@ public sealed class MainWindowViewModel : ObservableObject
         try
         {
             ExportResult result = await _exporter
-                .ExportAsync(BuildExportRequest(), CancellationToken.None)
-                .ConfigureAwait(true);
+                .ExportAsync(BuildExportRequest(), CancellationToken.None);
 
             StatusText = string.Format(
                 CultureInfo.InvariantCulture,

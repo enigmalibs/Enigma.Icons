@@ -308,7 +308,7 @@ public sealed class MainWindowViewModel : ObservableObject
 
         // Foreground is deliberately absent: the consumer's brush is theirs, and SPEC §10.2 makes it
         // inherit from the enclosing text scope anyway.
-        bool copied = await _clipboard.TryWriteAsync(snippet).ConfigureAwait(true);
+        bool copied = await _clipboard.TryWriteAsync(snippet);
 
         StatusText = copied
             ? string.Format(CultureInfo.InvariantCulture, "Copied {0}", snippet)
