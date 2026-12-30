@@ -2,6 +2,107 @@
 
 Release notes for the three packages of the `Enigma.Icons` umbrella, newest first.
 
+## Enigma.Icons v1.1.0 Release Notes
+
+### New Features
+
+- **The package has an icon**, shown on nuget.org and in package managers.
+
+### Fixes
+
+- **`stroke="currentColor"` is no longer lost.** The parser turned it into a null `IconLayer.Stroke`,
+  which means "not stroked", so outline icons in the style of Lucide, Feather or Tabler rendered as
+  nothing. The layer now carries `Stroke == "currentColor"` and `IsStroked == true`. **If you read
+  `IconLayer.Stroke` yourself**, map that value to your own brush. `fill="currentColor"` still becomes
+  `null`.
+- **`stroke-width` is scaled with the transform.** The transform was baked into the path but not into the
+  width, so an outline under `transform="scale(10)"` came out ten times too thin. Exact for uniform scales
+  and rotations; for non-uniform scales and skews it is an average, because one number cannot describe
+  the result.
+- **`SvgIconParser.MaxDocumentBytes = int.MaxValue` works for streams.** Every stream was reported as an
+  empty document, which also broke icon sets over files and embedded resources.
+- **A rejected `defaultVariant` is reported under that name.** `ArgumentException.ParamName` was
+  `requested`, a name from inside the library.
+- **`SvgIconSet.FromDirectory` no longer treats every subfolder as a variant.** A folder without icons,
+  such as `.git`, was listed and could even become the default variant.
+- **`SvgIconSet.FromDirectory` rejects a flat folder read with the default arguments.** It returned an
+  empty set; it now throws an `ArgumentException` that tells you to pass `variantsFromSubfolders: false`.
+  A folder with no icon anywhere still gives an empty set.
+- **The package's links work.** The repository link on nuget.org led to a page that does not exist.
+
+### Compatibility
+
+The public API is unchanged from 1.0.0. Target frameworks: **`netstandard2.0`**, **`net8.0`**,
+**`net10.0`**, unchanged.
+
+### Dependencies
+
+None, as before.
+
+### Version
+
+1.1.0.
+
+## Enigma.Icons.Phosphor v1.1.0 Release Notes
+
+### New Features
+
+- **The package has an icon**, shown on nuget.org and in package managers.
+
+### Fixes
+
+- **`PhosphorIconSet` accepts every icon-name spelling `SvgIconSet` does.** `"ADDRESS_BOOK"`, `" acorn "`
+  and `"address book"` were misses. `PhosphorIconNames.TryParse` is unchanged.
+- **The package's links work.** The repository links on nuget.org and in the README led to pages that do
+  not exist.
+
+### Compatibility
+
+The public API is unchanged from 1.0.0, and so are the artwork (**Phosphor Icons 2.1.1**) and the numeric
+values of `PhosphorIcon`. Target frameworks: **`netstandard2.0`**, **`net8.0`**, **`net10.0`**, unchanged.
+
+### Dependencies
+
+`Enigma.Icons` 1.1.0. No third-party dependency, as before.
+
+### Version
+
+1.1.0.
+
+## Enigma.Icons.Avalonia v1.1.0 Release Notes
+
+### New Features
+
+- **The package has an icon**, shown on nuget.org and in package managers.
+
+### Fixes
+
+- **Outline icons drawn with `stroke="currentColor"` now render**, in the control's `Foreground` or the
+  brush you pass.
+- **`ToDrawingImage` and `{ei:IconImage}` keep the icon's view box.** The image was the size of its ink,
+  so `Minus` filled a square slot edge to edge as a thin strip. **Existing usages change size**: most
+  icons become slightly smaller in the same slot, and all of them now share one scale. If you set
+  `DrawingImage.Viewbox` yourself to work around this, you can remove that.
+- **An icon's fill rule is applied.** Every path was filled even-odd, Avalonia's default, whatever the SVG
+  said. Artwork whose subpaths overlap is now solid under `nonzero`, the SVG default, and keeps its holes
+  under `fill-rule="evenodd"`.
+- **The package's links work.** The repository links on nuget.org and in the README led to pages that do
+  not exist. The XAML namespace `https://github.com/josueclement/Enigma.Icons` is a name, not a link, and
+  **stays the same**.
+
+### Compatibility
+
+The public API is unchanged from 1.0.0. Target frameworks: **`net8.0`**, **`net10.0`**, unchanged.
+
+### Dependencies
+
+`Enigma.Icons.Phosphor` 1.1.0 and `Avalonia` 12.1.0 or later. The Avalonia minimum is deliberately not
+raised, so that an app on any 12.1 version can update. This release is tested on 12.1.0, 12.1.6 and 12.2.2.
+
+### Version
+
+1.1.0.
+
 ## Enigma.Icons v1.0.0 Release Notes
 
 ### New Features

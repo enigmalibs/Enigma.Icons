@@ -9,6 +9,7 @@
     <Project Path="tests/Enigma.Icons.Phosphor.UnitTests/Enigma.Icons.Phosphor.UnitTests.csproj" />
     <Project Path="tests/Enigma.Icons.Avalonia.UnitTests/Enigma.Icons.Avalonia.UnitTests.csproj" />
     <Project Path="tests/Enigma.Icons.AppIconStudio.UnitTests/Enigma.Icons.AppIconStudio.UnitTests.csproj" />
+    <Project Path="tests/Enigma.Icons.Generator.UnitTests/Enigma.Icons.Generator.UnitTests.csproj" />
   </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/Enigma.Icons.Avalonia.Gallery/Enigma.Icons.Avalonia.Gallery.csproj" />

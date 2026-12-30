@@ -5,10 +5,12 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ei="https://github.com/josueclement/Enigma.Icons"
+        xmlns:ph="using:Enigma.Icons.Phosphor"
         xmlns:vm="using:Enigma.Icons.Avalonia.Gallery"
         x:Class="Enigma.Icons.Avalonia.Gallery.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="Enigma.Icons — Phosphor Gallery"
+        Icon="/Assets/app.ico"
         Width="1220"
         Height="780">
 
@@ -122,33 +124,27 @@
         <StackPanel Orientation="Horizontal" Spacing="18" VerticalAlignment="Center">
           <TextBlock Classes="section" Text="All six weights" />
 
-          <StackPanel Spacing="2">
-            <ei:Icon Kind="Heart" Weight="Thin" Size="40" Foreground="{Binding SelectedColor.Brush}" />
-            <TextBlock Classes="caption" Text="Thin" />
-          </StackPanel>
-          <StackPanel Spacing="2">
-            <ei:Icon Kind="Heart" Weight="Light" Size="40" Foreground="{Binding SelectedColor.Brush}" />
-            <TextBlock Classes="caption" Text="Light" />
-          </StackPanel>
-          <StackPanel Spacing="2">
-            <ei:Icon Kind="Heart" Weight="Regular" Size="40" Foreground="{Binding SelectedColor.Brush}" />
-            <TextBlock Classes="caption" Text="Regular" />
-          </StackPanel>
-          <StackPanel Spacing="2">
-            <ei:Icon Kind="Heart" Weight="Bold" Size="40" Foreground="{Binding SelectedColor.Brush}" />
-            <TextBlock Classes="caption" Text="Bold" />
-          </StackPanel>
-          <StackPanel Spacing="2">
-            <ei:Icon Kind="Heart" Weight="Fill" Size="40" Foreground="{Binding SelectedColor.Brush}" />
-            <TextBlock Classes="caption" Text="Fill" />
-          </StackPanel>
-          <StackPanel Spacing="2">
-            <!-- Duotone is the two-layer weight: a 20 %-opacity backing shape behind the foreground
-                 shape (SPEC §7.4). Both layers paint with the SAME brush — seeing two tones here is
-                 the proof that the layered glyph model reaches the screen. -->
-            <ei:Icon Kind="Heart" Weight="Duotone" Size="40" Foreground="{Binding SelectedColor.Brush}" />
-            <TextBlock Classes="caption" Text="Duotone" />
-          </StackPanel>
+          <!-- Duotone, the last one, is the two-layer weight: a 20 %-opacity backing shape behind the
+               foreground shape (SPEC §7.4). Both layers paint with the SAME brush — seeing two tones
+               there is the proof that the layered glyph model reaches the screen. -->
+          <ItemsControl ItemsSource="{Binding Weights}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal" Spacing="18" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="ph:PhosphorWeight">
+                <StackPanel Spacing="2">
+                  <ei:Icon Kind="Heart"
+                           Weight="{Binding}"
+                           Size="40"
+                           Foreground="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelectedColor.Brush}" />
+                  <TextBlock Classes="caption" Text="{Binding}" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
         </StackPanel>
 
         <!-- Neither icon below sets Foreground. Both must render, in their enclosing scope's brush,

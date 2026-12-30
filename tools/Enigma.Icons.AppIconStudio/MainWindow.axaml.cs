@@ -25,6 +25,9 @@ public partial class MainWindow : Window
 
         // Focusing in the constructor is too early — the window has no visual root yet.
         Opened += OnOpened;
+
+        // The user may come back from a file manager where they have just created the output folder.
+        Activated += (_, _) => viewModel.Output.RecheckFolder();
     }
 
     private void OnOpened(object? sender, EventArgs e)

@@ -19,15 +19,8 @@ public sealed class ExportResult
     /// <paramref name="pngPaths"/> is null.</exception>
     public ExportResult(string outputDirectory, string? icoPath, IReadOnlyList<string> pngPaths)
     {
-        if (outputDirectory is null)
-        {
-            throw new ArgumentNullException(nameof(outputDirectory));
-        }
-
-        if (pngPaths is null)
-        {
-            throw new ArgumentNullException(nameof(pngPaths));
-        }
+        ArgumentNullException.ThrowIfNull(outputDirectory);
+        ArgumentNullException.ThrowIfNull(pngPaths);
 
         OutputDirectory = outputDirectory;
         IcoPath = icoPath;

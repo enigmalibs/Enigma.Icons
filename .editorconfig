@@ -171,6 +171,10 @@ dotnet_naming_symbols.private_instance_fields.applicable_kinds = field
 dotnet_naming_symbols.private_instance_fields.applicable_accessibilities = private
 dotnet_naming_symbols.private_instance_fields.required_modifiers =
 
+dotnet_naming_symbols.private_static_readonly_fields.applicable_kinds = field
+dotnet_naming_symbols.private_static_readonly_fields.applicable_accessibilities = private
+dotnet_naming_symbols.private_static_readonly_fields.required_modifiers = static, readonly
+
 dotnet_naming_symbols.constants.applicable_kinds = field
 dotnet_naming_symbols.constants.applicable_accessibilities = *
 dotnet_naming_symbols.constants.required_modifiers = const
@@ -200,6 +204,10 @@ dotnet_naming_rule.members_are_pascal_case.severity = warning
 dotnet_naming_rule.constants_are_pascal_case.symbols = constants
 dotnet_naming_rule.constants_are_pascal_case.style = pascal_case
 dotnet_naming_rule.constants_are_pascal_case.severity = suggestion
+
+dotnet_naming_rule.private_static_readonly_fields_are_pascal_case.symbols = private_static_readonly_fields
+dotnet_naming_rule.private_static_readonly_fields_are_pascal_case.style = pascal_case
+dotnet_naming_rule.private_static_readonly_fields_are_pascal_case.severity = suggestion
 
 dotnet_naming_rule.private_fields_are_underscore_camel_case.symbols = private_instance_fields
 dotnet_naming_rule.private_fields_are_underscore_camel_case.style = underscore_camel_case

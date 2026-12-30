@@ -28,7 +28,7 @@ public sealed class SvgIconSet : IIconSet
 {
     private const string FallbackSetName = "SvgIcons";
 
-    private static readonly ReadOnlyCollection<string> _noVariants =
+    private static readonly ReadOnlyCollection<string> NoVariants =
         new ReadOnlyCollection<string>(Array.Empty<string>());
 
     private readonly Dictionary<string, Dictionary<string, SvgSource>> _index;
@@ -43,7 +43,7 @@ public sealed class SvgIconSet : IIconSet
     {
         _index = index;
         Name = name;
-        Variants = variants.Count == 0 ? _noVariants : new ReadOnlyCollection<string>(variants);
+        Variants = variants.Count == 0 ? NoVariants : new ReadOnlyCollection<string>(variants);
         DefaultVariant = defaultVariant;
 
         var names = new List<string>();
@@ -85,9 +85,9 @@ public sealed class SvgIconSet : IIconSet
 
     /// <summary>Icons from a directory of .svg files.</summary>
     /// <param name="path">The directory to read. Resolved with <see cref="Path.GetFullPath(string)"/>.</param>
-    /// <param name="variantsFromSubfolders">When true (default) each immediate subdirectory is a
-    /// variant and its .svg files are its icons; when false the directory's own .svg files are
-    /// the icons and the set has no variants.</param>
+    /// <param name="variantsFromSubfolders">When true (default) each immediate subdirectory that holds
+    /// at least one icon is a variant and its .svg files are its icons; when false the directory's own
+    /// .svg files are the icons and the set has no variants.</param>
     /// <param name="defaultVariant">
     /// The variant used when a caller passes null. When omitted, <c>regular</c> is used if it was
     /// discovered, otherwise the first variant in ordinal order.
@@ -112,7 +112,11 @@ public sealed class SvgIconSet : IIconSet
     /// </para>
     /// </remarks>
     /// <exception cref="ArgumentNullException"><paramref name="path"/> is null.</exception>
-    /// <exception cref="ArgumentException"><paramref name="defaultVariant"/> is not one of the discovered variants, or was supplied for a set with no variants.</exception>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="defaultVariant"/> is not one of the discovered variants, or was supplied for a
+    /// set with no variants; or <paramref name="variantsFromSubfolders"/> is true, no subdirectory
+    /// holds an icon, and the directory itself does.
+    /// </exception>
     /// <exception cref="DirectoryNotFoundException">The directory does not exist.</exception>
     public static SvgIconSet FromDirectory(
         string path,
@@ -157,7 +161,33 @@ public sealed class SvgIconSet : IIconSet
                     continue;
                 }
 
-                AddDirectoryFiles(GetBucket(index, variant, variants), root, directory, variant);
+                Dictionary<string, SvgSource> bucket = GetBucket(index, variant, null);
+                AddDirectoryFiles(bucket, root, directory, variant);
+
+                // A folder is a variant because it holds icons, not because it exists. Listing a .git
+                // or docs folder would let it become the default variant, and every lookup that names
+                // no variant would then miss.
+                if (bucket.Count == 0)
+                {
+                    index.Remove(variant);
+                }
+                else if (!variants.Contains(variant))
+                {
+                    variants.Add(variant);
+                }
+            }
+
+            // The result would be an empty set, which looks like missing artwork rather than like the
+            // wrong argument. A root with no icon anywhere is accepted: a user's icon folder may
+            // legitimately still be empty.
+            if (variants.Count == 0 && HoldsIcons(root))
+            {
+                throw new ArgumentException(
+                    string.Format(
+                        CultureInfo.InvariantCulture,
+                        "The directory '{0}' holds .svg files but no subfolder with icons. Pass variantsFromSubfolders: false to read its files directly.",
+                        root),
+                    nameof(variantsFromSubfolders));
             }
         }
         else
@@ -444,10 +474,20 @@ public sealed class SvgIconSet : IIconSet
         {
             // A faulted Lazy caches its exception forever, so a transient I/O failure would
             // otherwise poison the entry for the life of the process.
-            _cache.TryRemove(key, out _);
+            RemoveExact(_cache, key, lazy);
             throw;
         }
     }
+
+    /// <summary>Removes an entry only while it still holds the given value.</summary>
+    /// <remarks>
+    /// Several callers can share one failed parse, and each of them cleans up. By the time the last one
+    /// does, another call may have parsed the icon successfully. Removing by key alone would drop that
+    /// healthy entry, and the next lookup would return a second instance of the same glyph.
+    /// </remarks>
+    internal static void RemoveExact<TKey, TValue>(ConcurrentDictionary<TKey, TValue> cache, TKey key, TValue value)
+        where TKey : notnull
+        => ((ICollection<KeyValuePair<TKey, TValue>>)cache).Remove(new KeyValuePair<TKey, TValue>(key, value));
 
     private static Dictionary<string, Dictionary<string, SvgSource>> NewIndex()
         => new Dictionary<string, Dictionary<string, SvgSource>>(StringComparer.Ordinal);
@@ -471,6 +511,15 @@ public sealed class SvgIconSet : IIconSet
         index.Add(variant, bucket);
         variants?.Add(variant);
         return bucket;
+    }
+
+    /// <summary>True when the directory itself holds at least one file that would become an icon.</summary>
+    private static bool HoldsIcons(string root)
+    {
+        // Through the real discovery, so a symlinked or unnameable file does not count here either.
+        var icons = new Dictionary<string, SvgSource>(StringComparer.Ordinal);
+        AddDirectoryFiles(icons, root, root, string.Empty);
+        return icons.Count != 0;
     }
 
     private static void AddDirectoryFiles(
@@ -530,23 +579,23 @@ public sealed class SvgIconSet : IIconSet
         }
     }
 
-    private static string? ResolveDefaultVariant(string? requested, List<string> variants)
+    private static string? ResolveDefaultVariant(string? defaultVariant, List<string> variants)
     {
         if (variants.Count == 0)
         {
-            if (requested is not null)
+            if (defaultVariant is not null)
             {
                 throw new ArgumentException(
                     "A default variant was supplied but no variants were discovered.",
-                    nameof(requested));
+                    nameof(defaultVariant));
             }
 
             return null;
         }
 
-        if (requested is not null)
+        if (defaultVariant is not null)
         {
-            string normalized = IconNameNormalizer.Normalize(requested, nameof(requested));
+            string normalized = IconNameNormalizer.Normalize(defaultVariant, nameof(defaultVariant));
             if (!variants.Contains(normalized))
             {
                 throw new ArgumentException(
@@ -555,7 +604,7 @@ public sealed class SvgIconSet : IIconSet
                         "The default variant '{0}' is not one of the discovered variants: {1}.",
                         normalized,
                         string.Join(", ", variants.ToArray())),
-                    nameof(requested));
+                    nameof(defaultVariant));
             }
 
             return normalized;

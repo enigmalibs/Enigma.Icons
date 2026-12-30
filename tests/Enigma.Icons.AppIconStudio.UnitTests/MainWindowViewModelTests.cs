@@ -1,11 +1,13 @@
 using System;
 using System.Linq;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Enigma.Icons.AppIconStudio.Design;
 using Enigma.Icons.AppIconStudio.Export;
 using Enigma.Icons.AppIconStudio.Rendering;
+using Enigma.Icons.AppIconStudio.Services;
 using Enigma.Icons.AppIconStudio.UnitTests.TestSupport;
 using Enigma.Icons.Phosphor;
 using Xunit;
@@ -13,8 +15,9 @@ using Xunit;
 namespace Enigma.Icons.AppIconStudio.UnitTests;
 
 /// <summary>
-/// The ViewModel's synchronous behaviour — the catalog filter, the selection rules, and the state the
-/// constructor leaves behind.
+/// The root ViewModel's synchronous behaviour — the state the constructor leaves behind, the design
+/// controls, and how it follows its catalog. The catalog's own rules are in
+/// <see cref="IconCatalogViewModelTests"/>.
 /// </summary>
 /// <remarks>
 /// <c>[AvaloniaFact]</c> throughout: the ViewModel owns a <c>DispatcherTimer</c> and renders its first
@@ -28,9 +31,9 @@ public sealed class MainWindowViewModelTests
     [AvaloniaFact]
     public void Constructor_StartsFromTheReferenceDesign()
     {
-        MainWindowViewModel vm = Create();
+        MainWindowViewModel vm = TestStudio.Create();
 
-        Assert.Equal("markdown-logo", vm.ActiveIcon.Name);
+        Assert.Equal("markdown-logo", vm.Catalog.ActiveIcon.Name);
         Assert.Equal(PhosphorWeight.Fill, vm.SelectedWeight.Weight);
         Assert.Equal(PlateFillMode.Solid, vm.SelectedFillMode.Mode);
         Assert.Equal(Color.FromRgb(0x3B, 0x72, 0xF0), vm.PrimaryColor);
@@ -42,7 +45,7 @@ public sealed class MainWindowViewModelTests
     [AvaloniaFact]
     public void Constructor_RendersThePreviewAndTheThumbnailStrip()
     {
-        MainWindowViewModel vm = Create();
+        MainWindowViewModel vm = TestStudio.Create();
 
         Assert.NotNull(vm.PreviewImage);
         Assert.Equal(
@@ -60,94 +63,30 @@ public sealed class MainWindowViewModelTests
     [AvaloniaFact]
     public void Constructor_ListsTheWholeCatalogAndDescribesTheDesign()
     {
-        MainWindowViewModel vm = Create();
+        MainWindowViewModel vm = TestStudio.Create();
 
-        Assert.Equal(PhosphorIconNames.All.Count, vm.FilteredIcons.Count);
-        Assert.True(vm.HasResults);
+        Assert.Equal(PhosphorIconNames.All.Count, vm.Catalog.FilteredIcons.Count);
+        Assert.True(vm.Catalog.HasResults);
         Assert.Contains("markdown-logo", vm.StatusText, StringComparison.Ordinal);
         Assert.Contains("Fill", vm.StatusText, StringComparison.Ordinal);
     }
 
     [AvaloniaFact]
-    public void SearchText_FiltersTheCatalogCaseInsensitively()
+    public async Task PickingAnIconInTheCatalog_ReachesTheNextExport()
     {
-        MainWindowViewModel vm = Create();
+        using var temp = new TempDirectory();
+        MainWindowViewModel vm = TestStudio.Create();
+        await vm.Output.ChooseFolderAsync(temp.Path);
 
-        vm.SearchText = "MARKDOWN";
+        vm.Catalog.SelectedIcon = vm.Catalog.FilteredIcons.First(e => e.Name == "rocket");
 
-        // NotEmpty first: Assert.All passes vacuously on an empty sequence, and this solution is on
-        // xunit.v3 3.2.2, which has no `throwIfEmpty` overload yet.
-        Assert.NotEmpty(vm.FilteredIcons);
-        Assert.All(
-            vm.FilteredIcons,
-            entry => Assert.Contains("markdown", entry.Name, StringComparison.OrdinalIgnoreCase));
-    }
-
-    [AvaloniaFact]
-    public void SearchText_ReportsAnEmptyResult()
-    {
-        MainWindowViewModel vm = Create();
-
-        vm.SearchText = "no-such-icon-anywhere";
-
-        Assert.Empty(vm.FilteredIcons);
-        Assert.False(vm.HasResults);
-        Assert.Contains("no-such-icon-anywhere", vm.EmptyMessage, StringComparison.Ordinal);
-    }
-
-    [AvaloniaFact]
-    public void AFilterThatHidesTheChosenIconDoesNotChangeTheDesign()
-    {
-        MainWindowViewModel vm = Create();
-        IconEntry chosen = vm.ActiveIcon;
-
-        vm.SearchText = "acorn";
-
-        // The list has no row to highlight, but the design keeps the icon the user picked.
-        Assert.Null(vm.SelectedIcon);
-        Assert.Same(chosen, vm.ActiveIcon);
-    }
-
-    [AvaloniaFact]
-    public void ClearingTheSearchRestoresTheHighlight()
-    {
-        MainWindowViewModel vm = Create();
-        IconEntry chosen = vm.ActiveIcon;
-
-        vm.SearchText = "acorn";
-        vm.SearchText = string.Empty;
-
-        Assert.Same(chosen, vm.SelectedIcon);
-        Assert.Same(chosen, vm.ActiveIcon);
-    }
-
-    [AvaloniaFact]
-    public void SelectingARowChangesTheActiveIcon()
-    {
-        MainWindowViewModel vm = Create();
-        IconEntry rocket = vm.FilteredIcons.First(e => e.Name == "rocket");
-
-        vm.SelectedIcon = rocket;
-
-        Assert.Same(rocket, vm.ActiveIcon);
-    }
-
-    [AvaloniaFact]
-    public void ANullSelectionIsIgnoredByTheDesign()
-    {
-        MainWindowViewModel vm = Create();
-        IconEntry chosen = vm.ActiveIcon;
-
-        vm.SelectedIcon = null;
-
-        Assert.Null(vm.SelectedIcon);
-        Assert.Same(chosen, vm.ActiveIcon);
+        Assert.Equal(PhosphorIcon.Rocket, vm.BuildExportRequest().Design.Icon);
     }
 
     [AvaloniaFact]
     public void IsGradient_FollowsTheFillMode()
     {
-        MainWindowViewModel vm = Create();
+        MainWindowViewModel vm = TestStudio.Create();
 
         Assert.False(vm.IsGradient);
 
@@ -159,7 +98,7 @@ public sealed class MainWindowViewModelTests
     [AvaloniaFact]
     public void Weights_CoverAllSixInDeclarationOrder()
     {
-        MainWindowViewModel vm = Create();
+        MainWindowViewModel vm = TestStudio.Create();
 
         Assert.Equal(
             [
@@ -178,19 +117,22 @@ public sealed class MainWindowViewModelTests
     {
         var rasterizer = new AvaloniaIconRasterizer();
         var exporter = new IconExporter(rasterizer);
+        var catalog = new IconCatalogViewModel();
         var picker = new FakeFolderPicker();
+        var probe = new FakeFolderProbe();
+        var output = new OutputViewModel(picker, probe, TimeProvider.System);
+        var logger = new RecordingLogger<MainWindowViewModel>();
 
         // null! is the point of these: they force the nulls a nullable-aware caller cannot pass, so
         // the runtime guards are exercised rather than only the compiler's (SPEC §2.3).
-        Assert.Throws<ArgumentNullException>(() => new MainWindowViewModel(null!, exporter, picker));
-        Assert.Throws<ArgumentNullException>(() => new MainWindowViewModel(rasterizer, null!, picker));
-        Assert.Throws<ArgumentNullException>(() => new MainWindowViewModel(rasterizer, exporter, null!));
-    }
-
-    private static MainWindowViewModel Create()
-    {
-        var rasterizer = new AvaloniaIconRasterizer();
-
-        return new MainWindowViewModel(rasterizer, new IconExporter(rasterizer), new FakeFolderPicker());
+        Assert.Throws<ArgumentNullException>(() => new MainWindowViewModel(null!, exporter, catalog, output, logger));
+        Assert.Throws<ArgumentNullException>(() => new MainWindowViewModel(rasterizer, null!, catalog, output, logger));
+        Assert.Throws<ArgumentNullException>(() => new MainWindowViewModel(rasterizer, exporter, null!, output, logger));
+        Assert.Throws<ArgumentNullException>(() => new MainWindowViewModel(rasterizer, exporter, catalog, null!, logger));
+        Assert.Throws<ArgumentNullException>(() => new MainWindowViewModel(rasterizer, exporter, catalog, output, null!));
+        Assert.Throws<ArgumentNullException>(() => new OutputViewModel(null!, probe, TimeProvider.System));
+        Assert.Throws<ArgumentNullException>(() => new OutputViewModel(picker, null!, TimeProvider.System));
+        Assert.Throws<ArgumentNullException>(() => new OutputViewModel(picker, probe, null!));
+        Assert.Throws<ArgumentNullException>(() => new AvaloniaFolderPicker(null!));
     }
 }

@@ -100,16 +100,6 @@ public sealed class PhosphorIconSetTests
         Assert.Same(Set.GetGlyph(PhosphorIcon.AddressBook), Set.GetGlyph(name));
     }
 
-    [Fact]
-    public void NameLookup_MissesOnARunOfUpperCaseLetters()
-    {
-        // The known normalization gap of EnumNameTests, seen from the IIconSet surface: SvgIconSet
-        // resolves "ADDRESS_BOOK", this set misses it. Reported in docs/done/FEATURE-3950.md; pinned
-        // here so the divergence is visible rather than a surprise.
-        Assert.False(Set.TryGetGlyph("ADDRESS_BOOK", null, out IconGlyph? glyph));
-        Assert.Null(glyph);
-    }
-
     [Theory]
     [InlineData("thin")]
     [InlineData("THIN")]

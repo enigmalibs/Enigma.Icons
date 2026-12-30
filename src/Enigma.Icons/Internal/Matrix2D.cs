@@ -1,3 +1,5 @@
+using System;
+
 namespace Enigma.Icons.Internal;
 
 /// <summary>
@@ -5,8 +7,6 @@ namespace Enigma.Icons.Internal;
 /// </summary>
 internal readonly struct Matrix2D
 {
-    private static readonly Matrix2D _identity = new Matrix2D(1, 0, 0, 1, 0, 0);
-
     internal Matrix2D(double a, double b, double c, double d, double e, double f)
     {
         A = a;
@@ -36,7 +36,24 @@ internal readonly struct Matrix2D
     internal double F { get; }
 
     /// <summary>The identity transform.</summary>
-    internal static Matrix2D Identity => _identity;
+    internal static Matrix2D Identity { get; } = new Matrix2D(1, 0, 0, 1, 0, 0);
+
+    /// <summary>
+    /// The factor by which this transform scales a length: the square root of the absolute
+    /// determinant. Exact for any mix of uniform scaling, rotation, mirroring and translation; for a
+    /// non-uniform scale or a skew it is the area-preserving average, because no single factor exists.
+    /// </summary>
+    internal double LengthScale
+    {
+        get
+        {
+            double scale = Math.Sqrt(Math.Abs(Determinant));
+
+            // sin² + cos² does not always round to 1. Snapping keeps a purely rotated length exactly
+            // as it was written instead of 1.9999999999999998.
+            return Math.Abs(scale - 1.0) < 1e-12 ? 1.0 : scale;
+        }
+    }
 
     /// <summary>
     /// True when this is exactly the identity. Compared exactly on purpose: the identity always

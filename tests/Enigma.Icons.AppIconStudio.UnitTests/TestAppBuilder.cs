@@ -19,7 +19,8 @@ namespace Enigma.Icons.AppIconStudio.UnitTests;
 /// platform at all.
 /// </para>
 /// <para>
-/// No Fluent theme: nothing under test is templated, so there is no style to load.
+/// No Fluent theme: only <see cref="MainWindowLayoutTests"/> needs templated controls, and it adds the
+/// theme itself.
 /// </para>
 /// </remarks>
 public static class TestAppBuilder

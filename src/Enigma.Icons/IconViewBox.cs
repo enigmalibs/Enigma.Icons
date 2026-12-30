@@ -9,8 +9,6 @@ namespace Enigma.Icons;
 /// </summary>
 public readonly struct IconViewBox : IEquatable<IconViewBox>
 {
-    private static readonly IconViewBox _default = new IconViewBox(0, 0, 256, 256);
-
     /// <summary>Initializes a new view box.</summary>
     /// <param name="x">Left edge of the rectangle.</param>
     /// <param name="y">Top edge of the rectangle.</param>
@@ -53,7 +51,7 @@ public readonly struct IconViewBox : IEquatable<IconViewBox>
     public double Height { get; }
 
     /// <summary>The 0 0 256 256 view box used by every Phosphor icon.</summary>
-    public static IconViewBox Default => _default;
+    public static IconViewBox Default { get; } = new IconViewBox(0, 0, 256, 256);
 
     /// <summary>Determines whether this view box equals <paramref name="other"/>.</summary>
     /// <param name="other">The view box to compare with.</param>

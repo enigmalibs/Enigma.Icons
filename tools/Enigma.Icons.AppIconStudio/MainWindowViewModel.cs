@@ -13,12 +13,15 @@ using CommunityToolkit.Mvvm.Input;
 using Enigma.Icons.AppIconStudio.Design;
 using Enigma.Icons.AppIconStudio.Export;
 using Enigma.Icons.AppIconStudio.Rendering;
-using Enigma.Icons.AppIconStudio.Services;
 using Enigma.Icons.Phosphor;
+using Microsoft.Extensions.Logging;
 
 namespace Enigma.Icons.AppIconStudio;
 
-/// <summary>Drives the studio window: the icon catalog, the design controls, and the live preview.</summary>
+/// <summary>
+/// Drives the studio window: the design controls, the live preview, and the export. The icon list and
+/// the output settings have ViewModels of their own, <see cref="Catalog"/> and <see cref="Output"/>.
+/// </summary>
 /// <remarks>
 /// <para>
 /// Explicit CommunityToolkit.Mvvm style — <c>field</c>-backed properties with <c>SetProperty</c> and
@@ -47,31 +50,9 @@ public sealed class MainWindowViewModel : ObservableObject
     /// </summary>
     private static readonly int[] ThumbnailSizes = [64, 48, 32, 16];
 
-    /// <summary>
-    /// The one-time catalog of all 1,512 icons. <see cref="PhosphorIconNames.All"/> is in enum order
-    /// (SPEC §8.4), so the index <i>is</i> the <see cref="PhosphorIcon"/> value — no
-    /// <c>Enum.Parse</c>, no reflection (SPEC §2.11).
-    /// </summary>
-    private static readonly IconEntry[] Catalog = BuildCatalog();
-
-    /// <summary>
-    /// The frame sizes the icon list offers, all ticked by default — Windows' recommended set, and
-    /// the largest an ICO directory can address is 256.
-    /// </summary>
-    private static readonly int[] OfferedIcoSizes = [16, 24, 32, 48, 64, 128, 256];
-
-    /// <summary>
-    /// The standalone PNG sizes the list offers. Only the three largest start ticked: those are the
-    /// About/splash assets the icon itself cannot serve well, and the small ones are already inside
-    /// the <c>.ico</c>.
-    /// </summary>
-    private static readonly int[] OfferedPngSizes = [16, 32, 64, 128, 256, 512, 1024];
-
-    private static readonly int[] DefaultPngSizes = [256, 512, 1024];
-
     private readonly IIconRasterizer _rasterizer;
     private readonly IconExporter _exporter;
-    private readonly IFolderPicker _folderPicker;
+    private readonly ILogger<MainWindowViewModel> _logger;
 
     /// <summary>Coalesces slider drags and keystrokes into one re-render.</summary>
     private readonly DispatcherTimer _previewDebounce;
@@ -79,112 +60,53 @@ public sealed class MainWindowViewModel : ObservableObject
     /// <summary>Creates the ViewModel and renders the initial preview.</summary>
     /// <param name="rasterizer">Turns the current design into the images on screen.</param>
     /// <param name="exporter">Writes the icon and PNG files.</param>
-    /// <param name="folderPicker">Asks the user where to write them.</param>
+    /// <param name="catalog">The icon list.</param>
+    /// <param name="output">The output settings.</param>
+    /// <param name="logger">Keeps the exception behind a failed preview or export.</param>
     /// <exception cref="ArgumentNullException">Any argument is null.</exception>
-    public MainWindowViewModel(IIconRasterizer rasterizer, IconExporter exporter, IFolderPicker folderPicker)
+    public MainWindowViewModel(
+        IIconRasterizer rasterizer,
+        IconExporter exporter,
+        IconCatalogViewModel catalog,
+        OutputViewModel output,
+        ILogger<MainWindowViewModel> logger)
     {
-        _rasterizer = rasterizer ?? throw new ArgumentNullException(nameof(rasterizer));
-        _exporter = exporter ?? throw new ArgumentNullException(nameof(exporter));
-        _folderPicker = folderPicker ?? throw new ArgumentNullException(nameof(folderPicker));
+        ArgumentNullException.ThrowIfNull(rasterizer);
+        ArgumentNullException.ThrowIfNull(exporter);
+        ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentNullException.ThrowIfNull(output);
+        ArgumentNullException.ThrowIfNull(logger);
+
+        _rasterizer = rasterizer;
+        _exporter = exporter;
+        _logger = logger;
+        Catalog = catalog;
+        Output = output;
 
         _previewDebounce = new DispatcherTimer { Interval = PreviewDelay };
         _previewDebounce.Tick += OnPreviewDebounceTick;
 
-        IcoSizes = BuildSizeOptions(OfferedIcoSizes, OfferedIcoSizes);
-        PngSizes = BuildSizeOptions(OfferedPngSizes, DefaultPngSizes);
-
-        BrowseCommand = new AsyncRelayCommand(OnBrowseAsync);
         GenerateCommand = new AsyncRelayCommand(OnGenerateAsync, CanGenerate);
+        CancelGenerateCommand = new RelayCommand(OnCancelGenerate, () => IsExporting);
         ResetCommand = new RelayCommand(Reset);
 
-        // Assigned here rather than left to Reset(): ActiveIcon and CurrentDesign are non-nullable,
-        // and the compiler's definite-assignment analysis does not see through a method call.
-        ActiveIcon = DefaultIconEntry;
-        SelectedIcon = ActiveIcon;
+        // Never unsubscribed: all three objects live exactly as long as the window.
+        Catalog.PropertyChanged += OnCatalogPropertyChanged;
+        Output.PropertyChanged += OnOutputPropertyChanged;
+
+        // Assigned here as well as in RegeneratePreview(): CurrentDesign is non-nullable, and the
+        // compiler's definite-assignment analysis does not see through a method call.
         CurrentDesign = BuildDesign();
 
-        ApplyFilter();
         RegeneratePreview();
         RefreshGenerateState();
-
-        // ActiveIcon's setter armed the debounce on the way in; the preview is already current, so
-        // there is nothing for that tick to do.
-        _previewDebounce.Stop();
     }
 
-    /// <summary>The search term. Matching is case-insensitive substring over the icon names.</summary>
-    public string SearchText
-    {
-        get;
-        set
-        {
-            if (SetProperty(ref field, value))
-            {
-                ApplyFilter();
-            }
-        }
-    } = StudioDefaults.SearchText;
+    /// <summary>The icon list and its search box.</summary>
+    public IconCatalogViewModel Catalog { get; }
 
-    /// <summary>The catalog rows currently shown, after the search filter.</summary>
-    /// <remarks>
-    /// Replaced wholesale, never mutated: clearing and refilling an <c>ObservableCollection</c> would
-    /// raise 1,512 notifications and defeat the list's virtualization.
-    /// </remarks>
-    public IReadOnlyList<IconEntry> FilteredIcons
-    {
-        get;
-        private set => SetProperty(ref field, value);
-    } = [];
-
-    /// <summary>
-    /// The row highlighted in the list, or null when the filter has hidden the chosen icon.
-    /// </summary>
-    /// <remarks>
-    /// Null is a <i>list</i> state, not a design state — see <see cref="ActiveIcon"/>.
-    /// </remarks>
-    public IconEntry? SelectedIcon
-    {
-        get;
-        set
-        {
-            if (SetProperty(ref field, value) && value is not null)
-            {
-                ActiveIcon = value;
-            }
-        }
-    }
-
-    /// <summary>The icon the design actually uses. Never null.</summary>
-    /// <remarks>
-    /// Separate from <see cref="SelectedIcon"/> because a <c>ListBox</c> pushes null the moment a
-    /// filter hides the selected row, and a keystroke in the search box must not empty the preview.
-    /// The last icon the user actually picked stays the design's until they pick another.
-    /// </remarks>
-    public IconEntry ActiveIcon
-    {
-        get;
-        private set
-        {
-            if (SetProperty(ref field, value))
-            {
-                SchedulePreview();
-            }
-        }
-    }
-
-    /// <summary>The message shown in place of the list when the filter matches nothing.</summary>
-    public string EmptyMessage
-    {
-        get;
-        private set => SetProperty(ref field, value);
-    } = string.Empty;
-
-    /// <summary>False when the filter matched nothing; hides the list and shows <see cref="EmptyMessage"/>.</summary>
-    public bool HasResults
-    {
-        get;
-        private set => SetProperty(ref field, value);
-    } = true;
+    /// <summary>The output folder, base name and sizes.</summary>
+    public OutputViewModel Output { get; }
 
     /// <summary>The weight the glyph is drawn in.</summary>
     public WeightOption SelectedWeight
@@ -331,38 +253,6 @@ public sealed class MainWindowViewModel : ObservableObject
     /// <summary>The two plate fill modes, with their display names.</summary>
     public IReadOnlyList<FillModeOption> FillModes => FillModeOptionList;
 
-    /// <summary>The directory the next export writes into. Must exist before Generate lights up.</summary>
-    public string OutputDirectory
-    {
-        get;
-        set
-        {
-            if (SetProperty(ref field, value))
-            {
-                RefreshGenerateState();
-            }
-        }
-    } = string.Empty;
-
-    /// <summary>The file-name stem: <c>app</c> writes <c>app.ico</c> and <c>app-256.png</c>.</summary>
-    public string BaseName
-    {
-        get;
-        set
-        {
-            if (SetProperty(ref field, value))
-            {
-                RefreshGenerateState();
-            }
-        }
-    } = StudioDefaults.BaseName;
-
-    /// <summary>The frame sizes offered for the <c>.ico</c>.</summary>
-    public IReadOnlyList<SizeOption> IcoSizes { get; }
-
-    /// <summary>The sizes offered for the standalone PNGs.</summary>
-    public IReadOnlyList<SizeOption> PngSizes { get; }
-
     /// <summary>True while an export is running; the button stays disabled until it finishes.</summary>
     public bool IsExporting
     {
@@ -387,11 +277,11 @@ public sealed class MainWindowViewModel : ObservableObject
         private set => SetProperty(ref field, value);
     } = string.Empty;
 
-    /// <summary>Asks for an output directory.</summary>
-    public AsyncRelayCommand BrowseCommand { get; }
-
     /// <summary>Writes the icon and the PNGs.</summary>
     public AsyncRelayCommand GenerateCommand { get; }
+
+    /// <summary>Stops the running export. Files it has already written stay.</summary>
+    public RelayCommand CancelGenerateCommand { get; }
 
     /// <summary>Puts every design and output setting back to the value the window opened with.</summary>
     /// <remarks>
@@ -409,14 +299,9 @@ public sealed class MainWindowViewModel : ObservableObject
     /// </remarks>
     /// <returns>The validated, normalized request.</returns>
     /// <exception cref="ArgumentException">The output directory, base name or size selection is not
-    /// usable — the same rules <see cref="CanGenerate"/> tests before enabling the button.</exception>
+    /// usable — the same rules <see cref="OutputViewModel.Blocker"/> describes.</exception>
     public ExportRequest BuildExportRequest()
-        => new ExportRequest(
-            BuildDesign(),
-            OutputDirectory.Trim(),
-            BaseName,
-            SelectedSizes(IcoSizes),
-            SelectedSizes(PngSizes));
+        => Output.CreateRequest(BuildDesign());
 
     /// <summary>
     /// Restores every design and output setting to its <see cref="StudioDefaults"/> value, and
@@ -424,10 +309,8 @@ public sealed class MainWindowViewModel : ObservableObject
     /// </summary>
     /// <remarks>
     /// <para>
-    /// <b>The output folder is deliberately kept.</b> It is a session destination rather than a
-    /// design value: clearing it would re-disable <see cref="GenerateCommand"/> and send the user
-    /// back through the file dialog, which costs more than the reset saves. The button's tooltip says
-    /// so, so the exception is not a surprise.
+    /// <b>The output folder is deliberately kept</b> — see <see cref="OutputViewModel.Reset"/>. The
+    /// button's tooltip says so, so the exception is not a surprise.
     /// </para>
     /// <para>
     /// The render is synchronous rather than debounced. <see cref="SchedulePreview"/> exists to
@@ -438,9 +321,7 @@ public sealed class MainWindowViewModel : ObservableObject
     /// </remarks>
     public void Reset()
     {
-        // The icon first: ApplyFilter reads ActiveIcon to decide what the list highlights.
-        ActiveIcon = DefaultIconEntry;
-        SearchText = StudioDefaults.SearchText;
+        Catalog.Reset();
 
         SelectedWeight = FindWeight(StudioDefaults.Weight);
         SelectedFillMode = FindFillMode(StudioDefaults.FillMode);
@@ -451,13 +332,7 @@ public sealed class MainWindowViewModel : ObservableObject
         CornerRadiusRatio = StudioDefaults.CornerRadiusRatio;
         GlyphScale = StudioDefaults.GlyphScale;
 
-        BaseName = StudioDefaults.BaseName;
-        RestoreDefaultSizes(IcoSizes);
-        RestoreDefaultSizes(PngSizes);
-
-        // Unconditionally, because SearchText's setter only filters when the text actually changed —
-        // and a reset from an already-empty search box still has to re-highlight the restored icon.
-        ApplyFilter();
+        Output.Reset();
 
         _previewDebounce.Stop();
         RegeneratePreview();
@@ -487,13 +362,6 @@ public sealed class MainWindowViewModel : ObservableObject
         new FillModeOption("Solid", PlateFillMode.Solid),
         new FillModeOption("Gradient", PlateFillMode.LinearGradient),
     ];
-
-    /// <summary>The catalog row a new — or a freshly reset — design starts from.</summary>
-    /// <remarks>
-    /// <see cref="PhosphorIconNames.All"/> is in enum order (SPEC §8.4), so the cast <i>is</i> the
-    /// index — no <c>Enum.Parse</c>, no reflection (SPEC §2.11).
-    /// </remarks>
-    private static IconEntry DefaultIconEntry => Catalog[(int)StudioDefaults.Icon];
 
     /// <summary>Finds the selector entry for a weight.</summary>
     /// <param name="weight">The weight to look up.</param>
@@ -546,7 +414,7 @@ public sealed class MainWindowViewModel : ObservableObject
             : PlateFill.LinearGradient(PrimaryColor, SecondaryColor, GradientAngle);
 
         return new IconDesign(
-            ActiveIcon.Kind,
+            Catalog.ActiveIcon.Kind,
             SelectedWeight.Weight,
             GlyphColor,
             plate,
@@ -589,6 +457,7 @@ public sealed class MainWindowViewModel : ObservableObject
             // Deliberately broad, for the same reason Icon.Render swallows everything (SPEC §10.2,
             // §15): this runs off a dispatcher tick, and an escaping exception takes the window down
             // rather than the one image that failed. The failure is reported, not hidden.
+            _logger.LogError(exception, "The preview of {Icon} could not be rendered", Catalog.ActiveIcon.Name);
             PreviewImage = null;
             Thumbnails = [];
             StatusText = string.Format(
@@ -598,72 +467,39 @@ public sealed class MainWindowViewModel : ObservableObject
         }
     }
 
-    /// <summary>Whether the Generate button should be enabled, and why not when it should not.</summary>
-    /// <remarks>
-    /// The base-name rule is <see cref="ExportRequest.IsValidBaseName"/> — the same predicate the
-    /// request constructor enforces, so the button and the constructor can never disagree, and
-    /// neither has to learn the answer by catching an exception per keystroke.
-    /// </remarks>
-    private bool CanGenerate() => DescribeGenerateBlocker() is null;
-
-    private string? DescribeGenerateBlocker()
-    {
-        if (IsExporting)
-        {
-            return "Writing…";
-        }
-
-        string directory = OutputDirectory.Trim();
-        if (directory.Length == 0)
-        {
-            return "Choose an output folder.";
-        }
-
-        if (!Directory.Exists(directory))
-        {
-            return "That folder does not exist.";
-        }
-
-        if (!ExportRequest.IsValidBaseName(BaseName.Trim()))
-        {
-            return "The base name must be a plain file name.";
-        }
-
-        if (!HasAnySize(IcoSizes) && !HasAnySize(PngSizes))
-        {
-            return "Select at least one size.";
-        }
-
-        return null;
-    }
+    private bool CanGenerate() => !IsExporting && Output.Blocker is null;
 
     private void RefreshGenerateState()
     {
-        GenerateHint = DescribeGenerateBlocker() ?? string.Empty;
+        GenerateHint = IsExporting ? "Writing…" : Output.Blocker ?? string.Empty;
         GenerateCommand.NotifyCanExecuteChanged();
+        CancelGenerateCommand.NotifyCanExecuteChanged();
     }
 
-    private async Task OnBrowseAsync()
+    private void OnCatalogPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        string? start = string.IsNullOrWhiteSpace(OutputDirectory) ? null : OutputDirectory.Trim();
-        string? chosen = await _folderPicker.PickFolderAsync(start).ConfigureAwait(true);
-
-        // Null is a cancelled dialog, an unavailable picker, or a folder with no local path. In every
-        // case the right answer is to leave what the user already had.
-        if (chosen is not null)
+        if (e.PropertyName is null or nameof(IconCatalogViewModel.ActiveIcon))
         {
-            OutputDirectory = chosen;
+            SchedulePreview();
         }
     }
 
-    private async Task OnGenerateAsync()
+    private void OnOutputPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is null or nameof(OutputViewModel.Blocker))
+        {
+            RefreshGenerateState();
+        }
+    }
+
+    private void OnCancelGenerate() => GenerateCommand.Cancel();
+
+    private async Task OnGenerateAsync(CancellationToken cancellationToken)
     {
         IsExporting = true;
         try
         {
-            ExportResult result = await _exporter
-                .ExportAsync(BuildExportRequest(), CancellationToken.None)
-                .ConfigureAwait(true);
+            ExportResult result = await _exporter.ExportAsync(BuildExportRequest(), cancellationToken);
 
             StatusText = string.Format(
                 CultureInfo.InvariantCulture,
@@ -672,100 +508,28 @@ public sealed class MainWindowViewModel : ObservableObject
                 result.WrittenFiles.Count == 1 ? string.Empty : "s",
                 result.OutputDirectory);
         }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            StatusText = "Export cancelled.";
+        }
         catch (Exception exception)
         {
             // Deliberately broad. An export touches the file system and a rendering backend, and this
             // runs inside a command whose task nobody awaits — an escaping exception would be an
             // unobserved crash rather than a message. The failure is reported, not hidden.
+            _logger.LogError(exception, "The export of {Icon} failed", Catalog.ActiveIcon.Name);
             StatusText = string.Format(
                 CultureInfo.InvariantCulture,
                 "Export failed: {0}",
                 exception.Message);
+
+            // The likeliest reason is that the folder is gone. Asking again lets the hint say so.
+            Output.RecheckFolder();
         }
         finally
         {
             IsExporting = false;
         }
-    }
-
-    private SizeOption[] BuildSizeOptions(int[] offered, int[] selected)
-    {
-        var options = new SizeOption[offered.Length];
-
-        for (int i = 0; i < offered.Length; i++)
-        {
-            options[i] = new SizeOption(offered[i], Array.IndexOf(selected, offered[i]) >= 0);
-
-            // The Generate button's CanExecute depends on at least one box being ticked, and a
-            // CheckBox reports that to its own item, not to this ViewModel.
-            options[i].PropertyChanged += OnSizeOptionChanged;
-        }
-
-        return options;
-    }
-
-    private void OnSizeOptionChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName is null or nameof(SizeOption.IsSelected))
-        {
-            RefreshGenerateState();
-        }
-    }
-
-    /// <summary>Re-ticks a size list exactly as the window opened it.</summary>
-    /// <param name="options">The list to restore.</param>
-    /// <remarks>
-    /// Each option knows its own starting state, so this never has to learn which sizes
-    /// <see cref="BuildSizeOptions"/> was handed. Every change routes back through
-    /// <see cref="OnSizeOptionChanged"/>, so <see cref="GenerateCommand"/> re-evaluates on its own.
-    /// </remarks>
-    private static void RestoreDefaultSizes(IReadOnlyList<SizeOption> options)
-    {
-        for (int i = 0; i < options.Count; i++)
-        {
-            options[i].IsSelected = options[i].IsSelectedByDefault;
-        }
-    }
-
-    private static bool HasAnySize(IReadOnlyList<SizeOption> options)
-    {
-        for (int i = 0; i < options.Count; i++)
-        {
-            if (options[i].IsSelected)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static int[] SelectedSizes(IReadOnlyList<SizeOption> options)
-    {
-        var selected = new List<int>(options.Count);
-
-        for (int i = 0; i < options.Count; i++)
-        {
-            if (options[i].IsSelected)
-            {
-                selected.Add(options[i].SizePx);
-            }
-        }
-
-        return selected.ToArray();
-    }
-
-    private static IconEntry[] BuildCatalog()
-    {
-        IReadOnlyList<string> names = PhosphorIconNames.All;
-        var catalog = new IconEntry[names.Count];
-
-        for (int i = 0; i < catalog.Length; i++)
-        {
-            catalog[i] = new IconEntry((PhosphorIcon)i, names[i]);
-        }
-
-        return catalog;
     }
 
     /// <summary>
@@ -792,41 +556,11 @@ public sealed class MainWindowViewModel : ObservableObject
         RegeneratePreview();
     }
 
-    private void ApplyFilter()
-    {
-        string term = SearchText.Trim();
-
-        List<IconEntry> matches;
-        if (term.Length == 0)
-        {
-            matches = new List<IconEntry>(Catalog);
-        }
-        else
-        {
-            matches = [];
-            foreach (IconEntry entry in Catalog)
-            {
-                if (entry.Name.Contains(term, StringComparison.OrdinalIgnoreCase))
-                {
-                    matches.Add(entry);
-                }
-            }
-        }
-
-        FilteredIcons = matches;
-        HasResults = matches.Count > 0;
-        EmptyMessage = string.Format(CultureInfo.InvariantCulture, "No icons match '{0}'", term);
-
-        // Restore the highlight when the chosen icon is back in view, so clearing the search box
-        // leaves the list showing what the preview is showing.
-        SelectedIcon = matches.Contains(ActiveIcon) ? ActiveIcon : null;
-    }
-
     private string DescribeDesign()
         => string.Format(
             CultureInfo.InvariantCulture,
             "{0} · {1} · {2} plate · {3:0}% corner · {4:0}% glyph",
-            ActiveIcon.Name,
+            Catalog.ActiveIcon.Name,
             SelectedWeight.Name,
             SelectedFillMode.Name,
             CornerRadiusRatio * 100,

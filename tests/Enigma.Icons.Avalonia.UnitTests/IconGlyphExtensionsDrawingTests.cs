@@ -1,7 +1,9 @@
 using System;
+using Avalonia;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Enigma.Icons.Avalonia.UnitTests.TestSupport;
+using Enigma.Icons.Phosphor;
 using Xunit;
 
 namespace Enigma.Icons.Avalonia.UnitTests;
@@ -119,6 +121,27 @@ public sealed class IconGlyphExtensionsDrawingTests
     [AvaloniaFact]
     public void ToDrawing_NullBrush_Throws()
         => Assert.Throws<ArgumentNullException>(() => TestGlyphs.SingleFilled().ToDrawing(null!));
+
+    [AvaloniaFact]
+    public void ToDrawingImage_IsTheSizeOfTheViewBox_NotOfTheInk()
+    {
+        // "minus" is a 192x16 bar in a 256x256 view box. Sized by its ink it would fill a 24x24 slot
+        // edge to edge while every other icon was scaled by some other amount.
+        DrawingImage minus = PhosphorIconSet.Instance.GetGlyph(PhosphorIcon.Minus).ToDrawingImage(Brushes.Black);
+        DrawingImage acorn = PhosphorIconSet.Instance.GetGlyph(PhosphorIcon.Acorn).ToDrawingImage(Brushes.Black);
+
+        Assert.Equal(new Size(256, 256), minus.Size);
+        Assert.Equal(minus.Size, acorn.Size);
+    }
+
+    [AvaloniaFact]
+    public void ToDrawingImage_KeepsAViewBoxThatDoesNotStartAtTheOrigin()
+    {
+        DrawingImage image = TestGlyphs.OffsetViewBox().ToDrawingImage(Brushes.Black);
+
+        Assert.Equal(new Rect(10, 20, 100, 50), image.Viewbox);
+        Assert.Equal(new Size(100, 50), image.Size);
+    }
 
     [AvaloniaFact]
     public void ToDrawingImage_NullGlyph_Throws()

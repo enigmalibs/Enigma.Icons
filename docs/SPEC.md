@@ -65,6 +65,9 @@ Enigma.Icons/                                  git repo, default branch: main
 ├─ RELEASENOTES.md
 ├─ THIRD-PARTY-NOTICES.md                      Phosphor MIT — §14.2
 ├─ CLAUDE.md
+├─ packaging/                                  pack.sh · pack.ps1 · pack.bat (post-1.0): clean, then pack
+│                                              the three libraries into artifacts/
+│   └─ icon/enigma-icons-128.png              packed into all three packages — §10.5
 ├─ src/
 │   ├─ Enigma.Icons/                           packable
 │   │   ├─ Enigma.Icons.csproj
@@ -86,28 +89,31 @@ Enigma.Icons/                                  git repo, default branch: main
 │   └─ Enigma.Icons.Avalonia/                  packable
 │       ├─ Enigma.Icons.Avalonia.csproj
 │       ├─ README.md                           packed
-│       ├─ IconGlyphExtensions.cs
+│       ├─ IconGlyphExtensions.cs · LayerGeometry.cs
 │       ├─ Icon.cs
 │       ├─ Properties/AssemblyInfo.cs        XmlnsDefinition attributes — §10.3
 │       └─ Markup/IconGeometryExtension.cs · Markup/IconImageExtension.cs
 ├─ tests/
-│   ├─ Enigma.Icons.UnitTests/                 net10.0 · xunit.v3
-│   ├─ Enigma.Icons.Phosphor.UnitTests/        net10.0 · xunit.v3
-│   ├─ Enigma.Icons.Avalonia.UnitTests/        net10.0 · xunit.v3 + Avalonia.Headless.XUnit
-│   └─ Enigma.Icons.AppIconStudio.UnitTests/   net10.0 · xunit.v3 + Avalonia.Headless.XUnit  (§18)
+│   ├─ Enigma.Icons.UnitTests/                 net8.0;net10.0 · xunit.v3
+│   ├─ Enigma.Icons.Phosphor.UnitTests/        net8.0;net10.0 · xunit.v3
+│   ├─ Enigma.Icons.Avalonia.UnitTests/        net8.0;net10.0 · xunit.v3 + Avalonia.Headless.XUnit
+│   ├─ Enigma.Icons.AppIconStudio.UnitTests/   net10.0 · xunit.v3 + Avalonia.Headless.XUnit  (§18)
+│   └─ Enigma.Icons.Generator.UnitTests/       net10.0 · xunit.v3  (post-1.0)
 ├─ samples/
-│   └─ Enigma.Icons.Avalonia.Gallery/          net10.0 · NOT packable
+│   └─ Enigma.Icons.Avalonia.Gallery/          net10.0 · NOT packable · Assets/app.ico
 ├─ tools/
 │   ├─ Enigma.Icons.Generator/                 net10.0 · NOT packable
 │   └─ Enigma.Icons.AppIconStudio/             net10.0 · NOT packable  (§18, post-1.0)
 │       ├─ Enigma.Icons.AppIconStudio.csproj · README.md · app.manifest · .editorconfig
-│       ├─ Program.cs · App.axaml(.cs) · MainWindow.axaml(.cs) · MainWindowViewModel.cs
+│       ├─ Program.cs · App.axaml(.cs) · MainWindow.axaml(.cs) · Assets/app.ico
+│       ├─ MainWindowViewModel.cs · IconCatalogViewModel.cs · OutputViewModel.cs
 │       ├─ IconEntry.cs · IconThumbnail.cs · WeightOption.cs · FillModeOption.cs · SizeOption.cs
 │       ├─ Design/     PlateFillMode.cs · PlateFill.cs · IconDesign.cs
 │       ├─ Rendering/  IconLayout.cs · IIconRasterizer.cs · AvaloniaIconRasterizer.cs
 │       ├─ Export/     IcoFrameFormat.cs · IcoFrame.cs · IcoWriter.cs ·
-│       │              ExportRequest.cs · ExportResult.cs · IconExporter.cs
-│       └─ Services/   IFolderPicker.cs · AvaloniaFolderPicker.cs
+│       │              ExportRequest.cs · ExportResult.cs · ExportFileName.cs · IconExporter.cs
+│       └─ Services/   IFolderPicker.cs · AvaloniaFolderPicker.cs · IFolderProbe.cs · FolderProbe.cs ·
+│                      UnhandledExceptionLogger.cs
 └─ docs/
     ├─ roadmap.md · SPEC.md · RELEASE.md
     ├─ plan/<ID>.md · done/<ID>.md
@@ -199,6 +205,8 @@ never a subsection.
     <Copyright>Copyright © 2026 Josué Clément</Copyright>
     <LangVersion>14</LangVersion>
     <Nullable>enable</Nullable>
+    <!-- Every file declares its own using directives. -->
+    <ImplicitUsings>disable</ImplicitUsings>
     <!-- Warnings are treated as errors across the whole solution (libraries + tests). -->
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <!-- Enforce the .editorconfig code-style rules (the warning-level subset) at build time. -->
@@ -208,8 +216,8 @@ never a subsection.
 </Project>
 ```
 
-Do not add any property not listed. In particular `ImplicitUsings` is set **per project** (always
-`disable`) so the value is visible in each csproj.
+Do not add any property not listed, and do not repeat one of these in a csproj. `ImplicitUsings` was set per
+project until `CODE-REVIEW-C907` moved it here, so that a new project cannot forget it.
 
 ### 3.3 `Directory.Packages.props` (verbatim)
 
@@ -221,7 +229,7 @@ Do not add any property not listed. In particular `ImplicitUsings` is set **per 
   </PropertyGroup>
 
   <!-- Avalonia ecosystem — version-coupled, ALWAYS bumped together, never individually.
-       Version aligned with /home/jo/Dev/Draw, the house's current Avalonia 12 project.
+       "Avalonia" is the minimum an app needs to install Enigma.Icons.Avalonia: see below.
        AvaloniaUI.DiagnosticsSupport is versioned independently of Avalonia but belongs to the
        same coupled set (dotnet-release). -->
   <ItemGroup>
@@ -231,13 +239,14 @@ Do not add any property not listed. In particular `ImplicitUsings` is set **per 
     <PackageVersion Include="Avalonia.Fonts.Inter" Version="12.1.0" />
     <PackageVersion Include="Avalonia.Headless" Version="12.1.0" />
     <PackageVersion Include="Avalonia.Headless.XUnit" Version="12.1.0" />
+    <PackageVersion Include="Avalonia.Skia" Version="12.1.0" />       <!-- tests only, §12.3 -->
     <PackageVersion Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3" />
   </ItemGroup>
 
   <!-- Gallery sample -->
   <ItemGroup>
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.10" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.16" />
   </ItemGroup>
 
   <!-- Tests -->
@@ -254,8 +263,12 @@ Do not add any property not listed. In particular `ImplicitUsings` is set **per 
 > All were verified by a green Release build and the full 434-test suite at that version.
 >
 > - The Avalonia set **moves as a unit** — never mix versions within it. `Avalonia` is the only id of
->   the group that ships in a package, so bumping it raises the published dependency floor for
->   `Enigma.Icons.Avalonia` consumers: treat it as a compatibility decision, not housekeeping.
+>   the group that ships in a package, and its version is the **minimum** an app needs to install
+>   `Enigma.Icons.Avalonia`. An app on a newer version is unaffected by it; an app pinned to an older one
+>   fails to restore (`NU1605`). **Keep it as low as the library allows**: raise it only when the library
+>   needs a newer API, or when the minimum has a known vulnerability, and record it in `RELEASENOTES.md`.
+>   Reviewed on 2026-12-30 (`FEATURE-8BCE`): 12.1.0 stays although 12.2.2 is out. The packed libraries,
+>   compiled for 12.1.0, pass the Avalonia tests on 12.1.6 and 12.2.2.
 > - `AvaloniaUI.DiagnosticsSupport` belongs to the coupled set but is versioned on its **own** line —
 >   it can never share the Avalonia version number.
 > - `Avalonia.Headless.XUnit` 12.1.0's nuspec declares a dependency on
@@ -264,9 +277,14 @@ Do not add any property not listed. In particular `ImplicitUsings` is set **per 
 >   Avalonia bump**; a v2-based headless package would break the whole Avalonia test project.
 > - **There is no `Avalonia.Diagnostics` for Avalonia 12** — its newest version is 11.3.12. The
 >   Avalonia 12 replacement is `AvaloniaUI.DiagnosticsSupport`. Do not reintroduce the old id.
-> - `/home/jo/Dev/Draw` remains on Avalonia 12.0.4 / DiagnosticsSupport 2.2.1. It is a house
->   reference point, **not** a constraint — this solution is deliberately ahead of it as of 1.0.0.
-> - `CommunityToolkit.Mvvm` 8.4.2 and `xunit.v3` 3.2.2 were already current at the 1.0.0 release.
+> - **`xunit.v3` is held at 3.2.2, although 4.x is out** (4.0.4 on 2026-12-30) and the house rule asks for
+>   it. `Avalonia.Headless.XUnit` requires `xunit.v3.extensibility.core` `[3.2.2, 4.0.0)`, and its newest
+>   version, 12.2.2, still does. When an Avalonia release accepts 4.x, move the Avalonia set first, then
+>   every test project at once: the version is central, and two xUnit generations in one solution are not
+>   worth it (`CODE-REVIEW-E514`).
+> - `CommunityToolkit.Mvvm` 8.4.2 is still the newest version. `Microsoft.Extensions.Hosting` moved to
+>   10.0.16 with `FEATURE-8BCE` and stays on 10.x, the version of .NET the two apps target: 11.x is not an
+>   LTS release. Neither ships in a package.
 >
 > **A known house inconsistency, resolved here:** `Draw` uses the `xunit.v3.mtp-v2` 3.2.2
 > meta-package, while `Enigma.Logging` and the `xunit-v3` skill use `xunit.v3` 3.2.2. This solution
@@ -300,8 +318,8 @@ Do not add any property not listed. In particular `ImplicitUsings` is set **per 
 ```
 
 The 1.0.0 end state has **eight** `<Project>` entries — 3 `src` + 3 `tests` + 1 `samples` +
-1 `tools`. Use that number; do not recount. Post-1.0, `FEATURE-4E1F` appended two more (see the
-table below), so the committed file now holds **ten**.
+1 `tools`. Use that number; do not recount. Post-1.0, `FEATURE-4E1F` appended two more and
+`CODE-REVIEW-52A3` one (see the table below), so the committed file now holds **eleven**.
 
 **Incremental-growth contract.** The slnx must never reference a project that does not exist yet,
 so it must stay buildable at every step. Each work item appends only its own entries:
@@ -316,10 +334,11 @@ so it must stay buildable at every step. Each work item appends only its own ent
 | FEATURE-469B | `samples/Enigma.Icons.Avalonia.Gallery` → reaches the §3.4 end state (8 entries) |
 | FEATURE-718F, FEATURE-74DC | nothing |
 | FEATURE-4E1F (post-1.0) | `tools/Enigma.Icons.AppIconStudio`, `tests/Enigma.Icons.AppIconStudio.UnitTests` → 10 entries |
+| CODE-REVIEW-52A3 (post-1.0) | `tests/Enigma.Icons.Generator.UnitTests` → 11 entries |
 
 The eight-entry end state is final **for the 1.0.0 line**. Post-1.0 growth is expected and is not a
 contradiction of "end state": `FEATURE-4E1F` has already added the two non-packable app-icon-studio
-entries above, and the deferred `FEATURE-6FA1` (WPF) would add `src/Enigma.Icons.Wpf` and
+entries above, `CODE-REVIEW-52A3` the generator's test project, and the deferred `FEATURE-6FA1` (WPF) would add `src/Enigma.Icons.Wpf` and
 `tests/Enigma.Icons.Wpf.UnitTests`.
 
 ### 3.5 `.gitignore` / `.editorconfig`
@@ -327,12 +346,15 @@ entries above, and the deferred `FEATURE-6FA1` (WPF) would add `src/Enigma.Icons
 Copy **byte-identical** from the snapshots:
 
 - `docs/reference/config/gitignore` → `.gitignore` (6,238 bytes)
-- `docs/reference/config/editorconfig` → `.editorconfig` (9,465 bytes)
+- `docs/reference/config/editorconfig` → `.editorconfig` (10,007 bytes)
 
 Verify with `cmp` (exit 0).
 
+The `.editorconfig` naming rules: private `static readonly` fields are PascalCase, like constants; every other
+private field is `_camelCase` (`CODE-REVIEW-8235`). A change goes into both copies.
+
 > **Byte identity wins over §2 rule 7 for these three files.** Measured: `gitattributes` (653 B) and
-> `editorconfig` (9,465 B) both end with `0x0A`, but **`gitignore` (6,238 B) ends with `0x64` (`d`) —
+> `editorconfig` (10,007 B) both end with `0x0A`, but **`gitignore` (6,238 B) ends with `0x64` (`d`) —
 > it has no final newline.** Copy it as-is; do **not** "fix" it to satisfy the final-newline rule, and
 > do not treat the `cmp` result as a defect. §2 rule 7 governs files this solution authors.
 
@@ -431,6 +453,8 @@ public sealed class IconLayer
     /// <summary>Raw SVG paint value, or null when the layer inherits the renderer's brush.
     /// "none" means "do not fill". "currentColor" is normalized to null.</summary>
     public string? Fill { get; }
+    /// <summary>Raw SVG stroke paint value, or null when the layer has no stroke.
+    /// "none" means "do not stroke"; "currentColor" means "stroke with the renderer's brush".</summary>
     public string? Stroke { get; }
     public double? StrokeWidth { get; }
     public IconLineCap? StrokeLineCap { get; }
@@ -452,8 +476,10 @@ public enum IconLineJoin { Miter, Round, Bevel }
 
 **Why paint values are raw strings, not a colour type.** `Enigma.Icons` has zero dependencies and
 no framework colour type. Each renderer interprets `Fill`/`Stroke` in its own terms and, in the
-normal icon case, ignores them entirely in favour of the consumer's brush. `"currentColor"` is
-normalized to `null` by the parser precisely so "inherit the brush" is the default.
+normal icon case, ignores them entirely in favour of the consumer's brush. A `"currentColor"`
+**fill** is normalized to `null` by the parser precisely so "inherit the brush" is the default. A
+`"currentColor"` **stroke** is kept: `null` there means "not stroked", so normalizing it would make an
+outline icon disappear (`CODE-REVIEW-34E3`).
 
 ### 4.3 `IconGlyph`
 
@@ -507,10 +533,10 @@ public static class SvgIconParser
 | `<polyline points>` | Converted to `M … L …` (open). |
 | `<polygon points>` | Converted to `M … L … Z` (closed). |
 | `<g>` | Flattened. Its `transform`, `opacity`, `fill`, `stroke`, `fill-rule`, and stroke properties **inherit** to descendants; a child's own value wins. Nesting to any depth. |
-| `transform="…"` | `translate`, `scale`, `rotate` (with and without a centre), `matrix`, `skewX`, `skewY`, and whitespace/comma-separated lists thereof. Composed with any inherited transform and **baked into the emitted path data** — an `IconLayer` never carries a transform. |
+| `transform="…"` | `translate`, `scale`, `rotate` (with and without a centre), `matrix`, `skewX`, `skewY`, and whitespace/comma-separated lists thereof. Composed with any inherited transform and **baked into the emitted path data** — an `IconLayer` never carries a transform. The stroke width (or its default of 1, when stroked) is multiplied by `sqrt(abs(det))`: exact for uniform scales, an approximation otherwise. |
 | `opacity` | Multiplied down the inheritance chain into `IconLayer.Opacity`. |
-| `fill`, `fill-rule` | Captured. `"currentColor"` → `null`. `fill-rule="evenodd"` → `IconFillRule.EvenOdd`. |
-| `stroke`, `stroke-width`, `stroke-linecap`, `stroke-linejoin` | Captured on the layer. |
+| `fill`, `fill-rule` | Captured. `fill="currentColor"` → `null`. `fill-rule="evenodd"` → `IconFillRule.EvenOdd`. |
+| `stroke`, `stroke-width`, `stroke-linecap`, `stroke-linejoin` | Captured on the layer. `stroke="currentColor"` is kept, in that canonical spelling. |
 | `viewBox` | → `IconGlyph.ViewBox`. Absent → derive from `width`/`height` if present, else `IconViewBox.Default` (0 0 256 256). |
 | `<rect>` covering the whole view box with `fill="none"` | Kept as a normal layer (it is a legitimate transparent spacer). Renderers skip non-filled, non-stroked layers. |
 
@@ -602,7 +628,9 @@ public interface IIconSet
 Contract for implementers:
 
 - Name lookup is **case-insensitive** (`OrdinalIgnoreCase`) and accepts kebab-case,
-  `snake_case`, or PascalCase input — normalized internally to kebab-case. Same for variants.
+  `snake_case`, or PascalCase input — normalized internally to kebab-case. Same for variants. The two
+  sets shipped here accept the same spellings, `ADDRESS_BOOK` and `" acorn "` included
+  (`CODE-REVIEW-4D67`).
 - `variant == null` means `DefaultVariant`. A variant the set does not have is a miss, **never** a
   silent fallback to the default — a caller asking for `bold` must not get `regular` back.
 - Repeated calls for the same `(icon, variant)` return a **cached, reference-equal** `IconGlyph`.
@@ -632,9 +660,9 @@ interface members).
 public sealed class SvgIconSet : IIconSet
 {
     /// <summary>Icons from a directory of .svg files.</summary>
-    /// <param name="variantsFromSubfolders">When true (default) each immediate subdirectory is a
-    /// variant and its .svg files are its icons; when false the directory's own .svg files are
-    /// the icons and the set has no variants.</param>
+    /// <param name="variantsFromSubfolders">When true (default) each immediate subdirectory that holds
+    /// at least one icon is a variant and its .svg files are its icons; when false the directory's own
+    /// .svg files are the icons and the set has no variants.</param>
     public static SvgIconSet FromDirectory(
         string path,
         bool variantsFromSubfolders = true,
@@ -675,6 +703,10 @@ Behaviour:
   file path that does not start with the resolved root — no traversal via a crafted subdirectory name.
   A skipped entry is dropped silently, so one hostile entry cannot deny service on an otherwise valid
   directory.
+- **A subfolder without icons is not a variant** — a `.git` folder must not become the default. When
+  subfolder mode finds no variant but the root itself holds icons, `FromDirectory` throws an
+  `ArgumentException` for `variantsFromSubfolders`; a root with no icon anywhere yields an empty set
+  (`CODE-REVIEW-6E4D`).
 - A directory that does not exist throws `DirectoryNotFoundException` at construction. A file that
   disappears between construction and first parse surfaces as `SvgParseException` wrapping the I/O
   error.
@@ -1016,28 +1048,38 @@ Framework-agnostic in its input — works for **any** `IIconSet`, including `Svg
 ```csharp
 public static class IconGlyphExtensions
 {
-    /// <summary>The glyph as a single geometry. Multi-layer glyphs are combined into a
-    /// GeometryGroup; per-layer opacity is LOST — use ToDrawing for duotone.</summary>
-    public static Geometry ToGeometry(this IconGlyph glyph);
+    extension(IconGlyph glyph)
+    {
+        /// <summary>The glyph as a single geometry. Multi-layer glyphs are combined into a
+        /// GeometryGroup; per-layer opacity is LOST — use ToDrawing for duotone.</summary>
+        public Geometry ToGeometry();
 
-    /// <summary>The glyph as a Drawing, preserving per-layer opacity.</summary>
-    public static Drawing ToDrawing(this IconGlyph glyph, IBrush brush);
+        /// <summary>The glyph as a Drawing, preserving per-layer opacity.</summary>
+        public Drawing ToDrawing(IBrush brush);
 
-    /// <summary>The glyph as a DrawingImage, suitable for Image.Source.</summary>
-    public static DrawingImage ToDrawingImage(this IconGlyph glyph, IBrush brush);
+        /// <summary>The glyph as a DrawingImage, suitable for Image.Source.</summary>
+        public DrawingImage ToDrawingImage(IBrush brush);
+    }
 }
 ```
 
-- `ToGeometry`: single layer → `Geometry.Parse(PathData)`. Multiple layers → a `GeometryGroup` whose
+- A C# 14 extension block. It compiles to the same static methods as the `this IconGlyph` form
+  (`CODE-REVIEW-005B`).
+- **Every conversion parses through one internal helper, `LayerGeometry.Parse`**, which prefixes the
+  path data with `F1` (nonzero) or `F0` (even-odd) from `IconLayer.FillRule`. A bare `Geometry.Parse`
+  fills even-odd, SVG fills nonzero (`CODE-REVIEW-522A`).
+- `ToGeometry`: single layer → the parsed layer. Multiple layers → a `GeometryGroup` whose
   children are the parsed layers, `FillRule` taken from the first layer. The XML-doc **must** state
   the opacity-loss caveat, and the `Enigma.Icons.Avalonia` README must repeat it.
 - `ToDrawing`: a `DrawingGroup`. Each layer becomes a `GeometryDrawing { Geometry, Brush = brush }`;
   a layer with `Opacity < 1` is wrapped in its own `DrawingGroup { Opacity = layer.Opacity }`,
   because `GeometryDrawing` has no opacity of its own. Layers with `IsFilled == false &&
   IsStroked == false` are skipped. A stroked layer gets a `Pen` built from
-  `Stroke`/`StrokeWidth`/`StrokeLineCap`/`StrokeLineJoin`, defaulting to the supplied brush when
-  `Stroke` is `null`.
-- `ToDrawingImage`: `new DrawingImage(glyph.ToDrawing(brush))`.
+  `Stroke`/`StrokeWidth`/`StrokeLineCap`/`StrokeLineJoin`, taking the supplied brush when `Stroke`
+  is `currentColor` (any casing) or names no usable colour.
+- `ToDrawingImage`: `new DrawingImage { Drawing = glyph.ToDrawing(brush), Viewbox = <glyph.ViewBox> }`.
+  The view box is **required**: without it a `DrawingImage` measures the bounds of its ink, so a row
+  of icons in equal slots has no common scale (`CODE-REVIEW-44E1`).
 - All three throw `ArgumentNullException` on a null glyph/brush. A `Geometry.Parse` failure is
   allowed to propagate — malformed path data in a committed asset is a bug, not a runtime condition.
 
@@ -1098,7 +1140,9 @@ Behaviour:
 - `Size` sets the measured size on both axes. An explicit `Width`/`Height` wins over `Size`.
 - `Render` resolves the glyph, then draws each layer scaled from `glyph.ViewBox` into the control's
   bounds per `Stretch`, honouring per-layer opacity — the same layer walk as `ToDrawing`, drawn
-  directly into the `DrawingContext` (no intermediate `DrawingImage` allocation per render).
+  directly into the `DrawingContext` (no intermediate `DrawingImage` allocation per render). Path data and
+  stroke colours are parsed once per glyph and cached (`CODE-REVIEW-473A`). `UniformToFill` is clipped to
+  the bounds; `None` is not, although a 256-unit glyph exceeds them: clipping it is up to the consumer.
 - **Never throws from `Render` or from a property change.** A missing glyph paints nothing. This
   keeps the Avalonia XAML previewer and the designer alive.
 - `Kind`, `Weight`, `IconSet`, `IconName`, `Variant`, `Foreground`, `Size`, `Stretch` are all
@@ -1210,9 +1254,8 @@ Every **packable** project (`Enigma.Icons`, `Enigma.Icons.Phosphor`, `Enigma.Ico
 these *packaging* properties. The gallery, the generator (`IsPackable=false`) and the three test
 projects set **none** of them.
 
-(`ImplicitUsings` is **not** in this table: per §2 rule 2 and §3.2 it is `disable` in **every** csproj
-in the solution, packable or not — including the tests, the gallery and the generator, whose SDK
-templates would otherwise default it to `enable`.)
+(`ImplicitUsings` is **not** in this table: per §2 rule 2 and §3.2 it is `disable` for the whole solution,
+in `Directory.Build.props`. The SDK templates write `enable` into a new csproj, so delete that line there.)
 
 | Property | Value | Why |
 |---|---|---|
@@ -1240,13 +1283,19 @@ Every packable csproj uses these exact values — they are authoritative, not a 
 to re-derive:
 
 ```xml
-<RepositoryUrl>https://github.com/josueclement/Enigma.Icons</RepositoryUrl>
-<PackageProjectUrl>https://github.com/josueclement/Enigma.Icons</PackageProjectUrl>
+<RepositoryUrl>https://github.com/enigmalibs/Enigma.Icons</RepositoryUrl>
+<PackageProjectUrl>https://github.com/enigmalibs/Enigma.Icons</PackageProjectUrl>
 <RepositoryType>git</RepositoryType>
 ```
 
-No `PackageIcon` on any package (matching `Enigma.Logging`). The same URL is the XAML namespace URI
-(§10.3) — one string, three uses.
+**The XAML namespace URI (§10.3) is a different string**: it keeps `josueclement`, the owner the
+repository had been planned under. It is an identifier that every consumer's XAML contains, so changing it
+would be a breaking change. 1.0.0 used it for the links too, which lead to a page that does not exist (`FEATURE-73B3`).
+
+**Every package has the same icon** (`FEATURE-105A`): `packaging/icon/enigma-icons-128.png`, packed at the
+root of the package and named by `<PackageIcon>enigma-icons-128.png</PackageIcon>`. It is a copy of
+`Apps/final3/icons/png/enigma-icons-128.png` from the Branding folder. 128 × 128 is the size NuGet
+recommends. 1.0.0 had no icon.
 
 ---
 
@@ -1256,7 +1305,7 @@ No `PackageIcon` on any package (matching `Enigma.Logging`). The same URL is the
 project. Its job is the visual verification that unit tests cannot do, plus README screenshot
 material.
 
-- Wires `Host.CreateApplicationBuilder`, resolves `MainWindow` and its ViewModel from
+- Wires `Host.CreateApplicationBuilder` with the content root pinned to `AppContext.BaseDirectory`, resolves `MainWindow` and its ViewModel from
   `host.Services`, and runs Avalonia's own lifetime (per the `avalonia` and `dotnet-solution-setup`
   skills). `CommunityToolkit.Mvvm` in the **house explicit style** — `field`-keyword properties with
   `SetProperty`, and get-only `RelayCommand`/`AsyncRelayCommand` properties initialized in the
@@ -1290,7 +1339,9 @@ material.
 
 ## 12. Testing
 
-xUnit v3 (`xunit.v3` 3.2.2), `net10.0`, `OutputType Exe`, MTP runner via `global.json`. **No**
+xUnit v3 (`xunit.v3` 3.2.2), `OutputType Exe`, MTP runner via `global.json`. The three library test projects
+target `net8.0;net10.0`, so that every modern build the packages ship is tested; the others target `net10.0`.
+The `net8.0` tests roll forward to a newer runtime where .NET 8 is not installed (`CODE-REVIEW-EE62`). **No**
 `Microsoft.NET.Test.Sdk`, `xunit.runner.visualstudio`, or coverlet. Test projects are named
 `<ProjectUnderTest>.UnitTests` — a documented deviation from the `xunit-v3` skill's `.Tests`,
 matching the user's instruction and the other Enigma repos.
@@ -1304,7 +1355,8 @@ full-corpus integrity assertions pass.
   `circle`; `ellipse`; `line`; `polyline`; `polygon`; nested `<g>` inheritance and override;
   `transform` — `translate`, `scale`, `rotate` with and without centre, `matrix`, `skewX`, `skewY`,
   and a composed list; `opacity` multiplied down a `<g>` chain; `fill="none"`;
-  `fill="currentColor"` → `null`; `fill-rule="evenodd"`; the stroke attribute quartet.
+  `fill="currentColor"` → `null`; `stroke="currentColor"` kept and stroked; `fill-rule="evenodd"`;
+  the stroke attribute quartet.
 - `viewBox` present / absent-with-width-height / absent entirely (→ `IconViewBox.Default`).
 - Malformed input: not XML; empty string; `<svg>` with no paintable child; a document whose only
   content is an unsupported construct (assert the message names it); input exceeding
@@ -1319,7 +1371,8 @@ full-corpus integrity assertions pass.
   lookup; a variant the set lacks is a **miss, not a fallback**; missing icon → `TryGetGlyph` false
   and `GetGlyph` throws `IconNotFoundException` with the right `IconName`/`Variant`/`SetName`;
   glyph caching returns a reference-equal instance; a path-traversal attempt is rejected;
-  a non-existent directory throws at construction.
+  a non-existent directory throws at construction; a subfolder without icons is no variant; a flat
+  folder read as variants throws.
 
 ### 12.2 `Enigma.Icons.Phosphor.UnitTests`
 
@@ -1353,6 +1406,10 @@ group** (§3.3 — 12.0.4, with 12.0.2 as the documented whole-group fallback), 
 this document and in plans only as dated verification notes — never as the value to write into a
 project file.
 
+The test application runs on the real Skia backend (`UseHeadlessDrawing = false` plus `UseSkia()`, from
+the test-only `Avalonia.Skia` reference). The headless stub ignores fill rules, so it cannot tell a
+solid shape from one with a hole.
+
 > **Attribute names.** Avalonia 12's `Avalonia.Headless.XUnit` exposes `AvaloniaFactAttribute` and
 > `AvaloniaTheoryAttribute`; there is no `AvaloniaTestAttribute` — that was the Avalonia 11 name.
 > Verified against 12.0.4 by FEATURE-3ADD. The rule behind the name is unchanged: **every** test
@@ -1364,7 +1421,8 @@ project file.
 - `ToDrawing`: layer count and nesting; a layer with opacity 0.2 is wrapped in a `DrawingGroup` of
   `Opacity == 0.2`; non-filled non-stroked layers are skipped; a stroked layer produces a `Pen` with
   the expected width/cap/join; null-argument guards.
-- `ToDrawingImage`: returns a `DrawingImage` whose `Drawing` matches `ToDrawing`.
+- `ToDrawingImage`: returns a `DrawingImage` whose `Drawing` matches `ToDrawing` and whose size is the
+  glyph's view box, also when that does not start at the origin.
 - Markup extensions: `ProvideValue` returns `Geometry` / `DrawingImage`; positional constructor
   works; `Weight` defaults to `Regular`; `Brush` defaults to black.
 - `Icon` control: default `Size` is 16; `MeasureOverride` honours `Size` and an explicit
@@ -1372,6 +1430,16 @@ project file.
   duotone renders two layers; `IconSet` + `IconName` path works with a `SvgIconSet` built from
   in-memory sources; **a missing glyph and a null `Foreground` both render without throwing**;
   `Foreground` inherits from an enclosing `TextElement` scope; `Focusable` is false.
+
+### 12.4 `Enigma.Icons.Generator.UnitTests`
+
+Added post-1.0 by `CODE-REVIEW-52A3`. Each test calls the tool's `Main` in process on a two-icon corpus in
+a temporary directory, and asserts the exit code, the message and what is on disk. The assembly runs
+serially, because the captured console is process-wide.
+
+- Exit code 0: the eight artifacts, the `.dat` content, byte-identical repeated runs, the non-fatal warning.
+- Exit code 1: every malformed command line. Exit code 2: every rejection of §8.3, with no output written.
+- Exit code 3: a changed byte, a truncated, a missing and a stale artifact, none of them repaired.
 
 ---
 
@@ -1485,7 +1553,7 @@ notices file.
 | **Performance** | Cold cost of a weight ≈ one resource read plus a TAB split (~600 KB, sub-millisecond order); a warm lookup is a dictionary hit returning a cached instance. No XML parsing at runtime for the built-in set. Design intent, not a contractual SLA — do not add a timing-based test. |
 | **Concurrency** | `IconGlyph`, `IconLayer`, `IconViewBox` immutable. Both caches `ConcurrentDictionary`. `IIconSet` implementations documented thread-safe; asserted by a concurrency test (§12.2). Avalonia's `Icon` is UI-thread-bound like any control. |
 | **Error handling** | `TryGetGlyph` never throws **for a miss** — but a broken source still propagates; see §6.1's precedence table, which governs. `GetGlyph` throws `IconNotFoundException` on a miss. Malformed SVG throws `SvgParseException`. A corrupt/mismatched `.dat` throws `InvalidDataException`. The `Icon` control **never** throws from render or property change. Markup extensions fail fast. |
-| **Observability** | None, deliberately. Logging would breach the zero-dependency constraint (§2.10). Failures surface as typed exceptions with actionable messages. |
+| **Observability** | None in the packages, deliberately. Logging would breach the zero-dependency constraint (§2.10). Failures surface as typed exceptions with actionable messages. The two desktop apps do log the exceptions they turn into a status line, through the host's `ILogger<T>` and its default sinks (`CODE-REVIEW-C682`). Their `UnhandledExceptionLogger` records what nothing else caught, on any thread, and lets the process end (`CODE-REVIEW-84AD`). |
 | **Accessibility** | `Icon` is decorative by default: not focusable, excluded from the automation content view unless `AutomationProperties.Name` is set. Gallery is keyboard-navigable. |
 | **Localization** | Not applicable. No user-facing strings in the libraries; icon names are identifiers and are never localized. Exception messages are English. Gallery is English-only. |
 | **Trim / AOT** | §10.4. |
@@ -1576,6 +1644,10 @@ An app needs two different things, and the `.ico` cannot be both:
 The naming is the contract: `<base>.ico` and `<base>-<size>.png`, so the output drops straight into an
 `Assets/` folder.
 
+The studio and the gallery each carry an `Assets/app.ico` made this way (`CODE-REVIEW-013A`), wired as
+`<ApplicationIcon>` and `Window.Icon`: the studio `PaintBrush` on its default blue plate, the gallery
+`SquaresFour` on a `#2E8B57` one, both in the `Fill` weight with frames from 16 to 256 px.
+
 ### 18.2 The composition model (`Design/`)
 
 - `PlateFillMode` — `Solid` or `LinearGradient`.
@@ -1649,7 +1721,9 @@ Two facts verified against this toolchain, not assumed:
 ICO sizes capped at 256, PNG sizes at 2048, base name required to be a plain file name
 (`IsValidBaseName`, which the UI reuses so the button and the constructor cannot disagree).
 `IconExporter` **renders every frame before opening a file**, so a rendering failure leaves the output
-directory untouched; only the writes are asynchronous, because rasterizing is UI-thread work.
+directory untouched. Rasterizing is UI-thread work, so before each frame it yields to the dispatcher at
+background priority: that is what lets a *Cancel* click through (`CODE-REVIEW-2110`). It checks the token
+between frames and between files, and never abandons a file it has begun to write.
 
 ### 18.5 UI
 
@@ -1658,21 +1732,30 @@ glyph in the currently selected weight. Right, scrolling: the live 256 px previe
 transparency is the part worth seeing before writing — with a 64/48/32/16 strip beside it, over the
 design controls (weight, glyph colour, glyph size, fill mode, two colours, gradient angle, corner
 radius), whose header row carries a right-aligned *Reset*. Right, **pinned below the scroll**: the
-output panel — folder and *Browse…*, base name, the ICO and PNG size check-lists, *Generate*, and a
-hint naming whatever is blocking it. A status line spans the window.
+output panel — folder and *Browse…*, base name with a caption naming the files that will be written,
+the ICO and PNG size check-lists, *Generate*, a hint naming whatever is blocking it, and *Cancel* while
+an export runs. A status line spans the window.
 
 - **The preview is the export.** Every image on screen comes from the same `IIconRasterizer`, at the
   size it will be written; `Generate` rebuilds the design from the **live** control values rather than
   the debounced preview, so pressing it straight after a slider move writes what was just set.
+- **Three ViewModels, one per area**: `IconCatalogViewModel` (search, list, picked icon),
+  `OutputViewModel` (folder, base name, sizes, and what blocks an export) and `MainWindowViewModel`
+  (design, preview, status line, *Generate*), which composes the other two. Each has its own `Reset`;
+  the root's calls the others (`CODE-REVIEW-09C1`).
 - Two selection states: `SelectedIcon` is what the list highlights and goes null when a filter hides
   the row; `ActiveIcon` is what the design uses and never does.
-- **Every startup value lives in `StudioDefaults`**, read by the ViewModel's property initializers
+- **Every startup value lives in `StudioDefaults`**, read by the ViewModels' property initializers
   *and* by `Reset` — a reset that re-stated those literals would be a second source of truth, and the
   two drift the first time a default is tuned. Which sizes start ticked travels with the options
   instead, as `SizeOption.IsSelectedByDefault`. `Reset` restores the design, the base name and both
   size lists, clears the search box, and renders **synchronously** rather than through the debounce;
   it deliberately **keeps the output folder**, which is a session destination rather than a design
   value.
+- **The disk is never asked about the output folder on the UI thread.** A change marks the folder as
+  unchecked ("Checking the folder…") and one `IFolderProbe` check runs 250 ms after the last keystroke,
+  or at once for a folder from the dialog. *Generate* and the hint read the stored answer. The folder is
+  checked again when the window is activated and after a failed export (`CODE-REVIEW-959A`).
 - Preview bitmaps are **not disposed** — an `Image` draws the `Bitmap` it holds on the render thread,
   so disposing the previous one is a race with a native surface, not a tidy-up. The 150 ms debounce
   bounds the churn.
@@ -1693,6 +1776,7 @@ One package pin joins §3.3's version-coupled Avalonia group: **`Avalonia.Contro
 `tests/Enigma.Icons.AppIconStudio.UnitTests` mirrors §12's split: the design model, the layout maths,
 the ICO container and the export orchestration are pure and tested without a platform; the rasterizer
 and the ViewModel run under `Avalonia.Headless` with **`UseHeadlessDrawing = false`** plus
-`.UseSkia()`, which is what makes real pixels available to assert on. The window itself is verified by
-running it, per §11's precedent — and §1's rule stands: `docs/img/gallery.png` remains the only
+`.UseSkia()`, which is what makes real pixels available to assert on. One test lays the real window out
+at its `MinWidth` and at its default width and fails if a control ends outside its pane
+(`CODE-REVIEW-EADD`). How the window looks is still verified by running it, per §11's precedent — and §1's rule stands: `docs/img/gallery.png` remains the only
 screenshot path in the repository.

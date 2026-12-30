@@ -178,6 +178,11 @@ public sealed class Icon : Control
 
     /// <summary>How the glyph's view box is scaled into the control's bounds. Defaults to
     /// <see cref="Stretch.Uniform"/>.</summary>
+    /// <remarks>
+    /// <see cref="Stretch.None"/> draws the glyph at its natural size, 256 units square for a Phosphor
+    /// icon, and is <b>not clipped</b>: it paints over whatever is next to a smaller control. Set
+    /// <see cref="Visual.ClipToBounds"/> on the icon or on its parent to prevent that.
+    /// </remarks>
     public Stretch Stretch
     {
         get => GetValue(StretchProperty);
@@ -273,8 +278,9 @@ public sealed class Icon : Control
 
             if (stretch == Stretch.UniformToFill)
             {
-                // UniformToFill is the only mode whose content can exceed the bounds; clip it, as
-                // Image does, so an overflowing icon cannot paint over its neighbours.
+                // UniformToFill exceeds the bounds by design; clip it, as Image does, so that the icon
+                // cannot paint over its neighbours. None can exceed them too, but it asks for the
+                // glyph's natural size, so clipping is left to the consumer (see Stretch).
                 using (context.PushClip(bounds))
                 {
                     DrawLayers(context, glyph, foreground, transform);
@@ -297,11 +303,11 @@ public sealed class Icon : Control
 
     private static void DrawLayers(DrawingContext context, IconGlyph glyph, IBrush brush, Matrix transform)
     {
-        // One parse per glyph rather than one per render pass. Resolved before anything is pushed, so
+        // One parse of paths and stroke colours per glyph, not one per render pass. Resolved before anything is pushed, so
         // malformed path data cannot leave a half-drawn glyph behind — Render's catch takes it from
         // here. The cache is keyed on the glyph, which is immutable and handed out reference-equal by
         // every icon set, so there is nothing to invalidate; see IconGeometryCache.
-        Geometry[] geometries = IconGeometryCache.GetLayerGeometries(glyph);
+        CachedLayer[] cached = IconGeometryCache.GetLayers(glyph);
 
         using (context.PushTransform(transform))
         {
@@ -311,12 +317,12 @@ public sealed class Icon : Control
 
                 // The SAME helper ToDrawing uses, so the control and the extension methods cannot
                 // drift apart on what a layer paints.
-                if (!IconGlyphExtensions.TryGetLayerPaint(layer, brush, out IBrush? fill, out IPen? pen))
+                if (!IconGlyphExtensions.TryGetLayerPaint(layer, brush, cached[i].StrokeBrush, out IBrush? fill, out IPen? pen))
                 {
                     continue;
                 }
 
-                Geometry geometry = geometries[i];
+                Geometry geometry = cached[i].Geometry;
 
                 if (layer.Opacity < 1.0)
                 {

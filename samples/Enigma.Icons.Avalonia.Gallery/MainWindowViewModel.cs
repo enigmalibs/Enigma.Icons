@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -72,7 +73,8 @@ public sealed class MainWindowViewModel : ObservableObject
     /// <exception cref="ArgumentNullException"><paramref name="clipboard"/> is null.</exception>
     public MainWindowViewModel(IClipboardTextWriter clipboard)
     {
-        _clipboard = clipboard ?? throw new ArgumentNullException(nameof(clipboard));
+        ArgumentNullException.ThrowIfNull(clipboard);
+        _clipboard = clipboard;
 
         _searchDebounce = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(200) };
         _searchDebounce.Tick += OnSearchDebounceTick;
@@ -288,7 +290,7 @@ public sealed class MainWindowViewModel : ObservableObject
             Catalog.Length,
             WeightNames[(int)SelectedWeight]);
 
-    private async Task OnCopyXamlAsync(IconEntry? entry)
+    private async Task OnCopyXamlAsync(IconEntry? entry, CancellationToken cancellationToken)
     {
         if (entry is null)
         {
@@ -307,7 +309,7 @@ public sealed class MainWindowViewModel : ObservableObject
 
         // Foreground is deliberately absent: the consumer's brush is theirs, and SPEC §10.2 makes it
         // inherit from the enclosing text scope anyway.
-        bool copied = await _clipboard.TryWriteAsync(snippet).ConfigureAwait(true);
+        bool copied = await _clipboard.TryWriteAsync(snippet, cancellationToken);
 
         StatusText = copied
             ? string.Format(CultureInfo.InvariantCulture, "Copied {0}", snippet)

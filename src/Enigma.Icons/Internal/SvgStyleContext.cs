@@ -8,15 +8,8 @@ namespace Enigma.Icons.Internal;
 /// </summary>
 internal readonly struct SvgStyleContext
 {
-    private static readonly SvgStyleContext _root = new SvgStyleContext(
-        Matrix2D.Identity,
-        1.0,
-        fill: null,
-        stroke: null,
-        strokeWidth: null,
-        strokeLineCap: null,
-        strokeLineJoin: null,
-        IconFillRule.NonZero);
+    /// <summary>The CSS keyword for "the colour of the surrounding context".</summary>
+    private const string CurrentColor = "currentColor";
 
     private SvgStyleContext(
         Matrix2D transform,
@@ -47,7 +40,10 @@ internal readonly struct SvgStyleContext
     /// <summary>The inherited fill paint, or null for "inherit the renderer's brush".</summary>
     internal string? Fill { get; }
 
-    /// <summary>The inherited stroke paint, or null when unspecified.</summary>
+    /// <summary>
+    /// The inherited stroke paint, or null when there is no stroke. <c>"currentColor"</c> is kept,
+    /// unlike in <see cref="Fill"/>.
+    /// </summary>
     internal string? Stroke { get; }
 
     /// <summary>The inherited stroke width, or null when unspecified.</summary>
@@ -70,7 +66,15 @@ internal readonly struct SvgStyleContext
     /// black. Here "unspecified" means <i>inherit the consumer's brush</i>, which is the behaviour
     /// an icon library wants.
     /// </remarks>
-    internal static SvgStyleContext Root => _root;
+    internal static SvgStyleContext Root { get; } = new SvgStyleContext(
+        Matrix2D.Identity,
+        1.0,
+        fill: null,
+        stroke: null,
+        strokeWidth: null,
+        strokeLineCap: null,
+        strokeLineJoin: null,
+        IconFillRule.NonZero);
 
     /// <summary>
     /// Produces the child context from this one plus a single element's presentation attributes.
@@ -93,8 +97,8 @@ internal readonly struct SvgStyleContext
             opacity *= own;
         }
 
-        string? fill = TryResolvePaint(attributes.Fill, out string? fillValue) ? fillValue : Fill;
-        string? stroke = TryResolvePaint(attributes.Stroke, out string? strokeValue) ? strokeValue : Stroke;
+        string? fill = IsSpecified(attributes.Fill) ? ResolveFill(attributes.Fill!) : Fill;
+        string? stroke = IsSpecified(attributes.Stroke) ? ResolveStroke(attributes.Stroke!) : Stroke;
 
         double? strokeWidth = StrokeWidth;
         if (IsSpecified(attributes.StrokeWidth) && SvgValueParser.TryParseNumber(attributes.StrokeWidth, out double width))
@@ -140,28 +144,29 @@ internal readonly struct SvgStyleContext
     }
 
     /// <summary>
-    /// Resolves a paint attribute. <c>"currentColor"</c> normalizes to <see langword="null"/> —
-    /// an explicit "inherit the renderer's brush" that still overrides an ancestor's paint —
-    /// while <c>"none"</c> is kept verbatim, because <see cref="IconLayer.IsFilled"/> and
-    /// <see cref="IconLayer.IsStroked"/> are defined against it.
+    /// Resolves a specified <c>fill</c>. <c>"currentColor"</c> normalizes to <see langword="null"/> —
+    /// an explicit "inherit the renderer's brush" that still overrides an ancestor's paint — while
+    /// <c>"none"</c> is kept verbatim, because <see cref="IconLayer.IsFilled"/> is defined against it.
     /// </summary>
-    private static bool TryResolvePaint(string? raw, out string? value)
+    private static string? ResolveFill(string raw)
     {
-        value = null;
-        if (!IsSpecified(raw))
-        {
-            return false;
-        }
-
-        string trimmed = raw!.Trim();
-        if (string.Equals(trimmed, "currentColor", StringComparison.OrdinalIgnoreCase))
-        {
-            return true;
-        }
-
-        value = trimmed;
-        return true;
+        string trimmed = raw.Trim();
+        return IsCurrentColor(trimmed) ? null : trimmed;
     }
+
+    /// <summary>
+    /// Resolves a specified <c>stroke</c>. <c>"currentColor"</c> is KEPT here, in its canonical
+    /// spelling: a null stroke means "not stroked" (<see cref="IconLayer.IsStroked"/>), so the
+    /// normalization <see cref="ResolveFill"/> applies would erase every outline-style icon.
+    /// </summary>
+    private static string ResolveStroke(string raw)
+    {
+        string trimmed = raw.Trim();
+        return IsCurrentColor(trimmed) ? CurrentColor : trimmed;
+    }
+
+    private static bool IsCurrentColor(string trimmed)
+        => string.Equals(trimmed, CurrentColor, StringComparison.OrdinalIgnoreCase);
 }
 
 /// <summary>
