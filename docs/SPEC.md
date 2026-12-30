@@ -1723,6 +1723,7 @@ One package pin joins §3.3's version-coupled Avalonia group: **`Avalonia.Contro
 `tests/Enigma.Icons.AppIconStudio.UnitTests` mirrors §12's split: the design model, the layout maths,
 the ICO container and the export orchestration are pure and tested without a platform; the rasterizer
 and the ViewModel run under `Avalonia.Headless` with **`UseHeadlessDrawing = false`** plus
-`.UseSkia()`, which is what makes real pixels available to assert on. The window itself is verified by
-running it, per §11's precedent — and §1's rule stands: `docs/img/gallery.png` remains the only
+`.UseSkia()`, which is what makes real pixels available to assert on. One test lays the real window out
+at its `MinWidth` and at its default width and fails if a control ends outside its pane
+(`CODE-REVIEW-EADD`). How the window looks is still verified by running it, per §11's precedent — and §1's rule stands: `docs/img/gallery.png` remains the only
 screenshot path in the repository.

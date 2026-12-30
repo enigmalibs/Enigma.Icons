@@ -188,7 +188,7 @@
 
               <StackPanel Orientation="Horizontal" Spacing="10">
                 <TextBlock Classes="label" Text="Weight" />
-                <ComboBox Width="150"
+                <ComboBox Width="130"
                           ItemsSource="{Binding Weights}"
                           SelectedItem="{Binding SelectedWeight}">
                   <ComboBox.ItemTemplate>
@@ -198,7 +198,7 @@
                   </ComboBox.ItemTemplate>
                 </ComboBox>
 
-                <TextBlock Classes="label" Text="Colour" MinWidth="52" Margin="14,0,0,0" />
+                <TextBlock Classes="label" Text="Colour" MinWidth="52" Margin="6,0,0,0" />
                 <!-- A real picker, not a preset list: an icon on a pale plate needs a dark glyph, and
                      a fixed palette would make half the plate colours unusable. -->
                 <ColorPicker Color="{Binding GlyphColor}" />
@@ -220,7 +220,7 @@
 
               <StackPanel Orientation="Horizontal" Spacing="10">
                 <TextBlock Classes="label" Text="Fill" />
-                <ComboBox Width="150"
+                <ComboBox Width="130"
                           ItemsSource="{Binding FillModes}"
                           SelectedItem="{Binding SelectedFillMode}">
                   <ComboBox.ItemTemplate>
@@ -230,48 +230,53 @@
                   </ComboBox.ItemTemplate>
                 </ComboBox>
 
-                <TextBlock Classes="label" Text="Colour" MinWidth="52" Margin="14,0,0,0" />
+                <TextBlock Classes="label" Text="Colour" MinWidth="52" Margin="6,0,0,0" />
                 <ColorPicker Color="{Binding PrimaryColor}" />
 
                 <TextBlock Classes="label"
                            Text="Second"
                            MinWidth="52"
-                           Margin="14,0,0,0"
+                           Margin="6,0,0,0"
                            IsEnabled="{Binding IsGradient}" />
                 <ColorPicker Color="{Binding SecondaryColor}" IsEnabled="{Binding IsGradient}" />
               </StackPanel>
 
               <!-- Angle and corners share a row so the whole design pane fits above the pinned
-                   output panel at the window's default height. -->
-              <StackPanel Orientation="Horizontal" Spacing="10">
+                   output panel at the window's default height. Grids, not StackPanels, here and in the
+                   output panel: a horizontal StackPanel gives its children unlimited width, so nothing
+                   in it can shrink or wrap when the window is narrow. -->
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
 
-                <StackPanel Orientation="Horizontal" Spacing="10" IsEnabled="{Binding IsGradient}">
-                  <TextBlock Classes="label" Text="Angle" />
+                <Grid Grid.Column="0"
+                      ColumnDefinitions="Auto,*,Auto"
+                      ColumnSpacing="10"
+                      IsEnabled="{Binding IsGradient}">
+                  <TextBlock Grid.Column="0" Classes="label" Text="Angle" />
                   <!-- 0° runs left to right, 90° top to bottom; 45° is the corner-to-corner default. -->
-                  <Slider Width="190"
+                  <Slider Grid.Column="1"
                           Minimum="0"
                           Maximum="360"
                           TickFrequency="1"
                           IsSnapToTickEnabled="True"
                           VerticalAlignment="Center"
                           Value="{Binding GradientAngle}" />
-                  <TextBlock Classes="value" Text="{Binding GradientAngle, StringFormat='{}{0:0}°'}" />
-                </StackPanel>
+                  <TextBlock Grid.Column="2" Classes="value" Text="{Binding GradientAngle, StringFormat='{}{0:0}°'}" />
+                </Grid>
 
-                <StackPanel Orientation="Horizontal" Spacing="10" Margin="14,0,0,0">
-                  <TextBlock Classes="label" Text="Corners" MinWidth="60" />
+                <Grid Grid.Column="1" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                  <TextBlock Grid.Column="0" Classes="label" Text="Corners" MinWidth="60" />
                   <!-- 0 is a square, 0.5 a circle; 22 % is the radius of the reference plate. -->
-                  <Slider Width="190"
+                  <Slider Grid.Column="1"
                           Minimum="0"
                           Maximum="0.5"
                           TickFrequency="0.01"
                           IsSnapToTickEnabled="True"
                           VerticalAlignment="Center"
                           Value="{Binding CornerRadiusRatio}" />
-                  <TextBlock Classes="value" Text="{Binding CornerRadiusRatio, StringFormat='{}{0:P0}'}" />
-                </StackPanel>
+                  <TextBlock Grid.Column="2" Classes="value" Text="{Binding CornerRadiusRatio, StringFormat='{}{0:P0}'}" />
+                </Grid>
 
-              </StackPanel>
+              </Grid>
 
             </StackPanel>
           </Border>
@@ -285,31 +290,37 @@
       <Border Grid.Row="1" Classes="pane" Margin="0,10,0,0">
         <StackPanel Spacing="6">
 
-          <StackPanel Orientation="Horizontal" Spacing="10">
-            <TextBlock Classes="label" Text="Folder" />
-            <TextBox Width="430"
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+            <TextBlock Grid.Column="0" Classes="label" Text="Folder" />
+            <TextBox Grid.Column="1"
                      VerticalAlignment="Center"
                      PlaceholderText="Pick a folder to write into…"
                      Text="{Binding Output.OutputDirectory}" />
-            <Button Content="Browse…" Command="{Binding Output.BrowseCommand}" VerticalAlignment="Center" />
-          </StackPanel>
+            <Button Grid.Column="2"
+                    Content="Browse…"
+                    Command="{Binding Output.BrowseCommand}"
+                    VerticalAlignment="Center" />
+          </Grid>
 
-          <StackPanel Orientation="Horizontal" Spacing="10">
-            <TextBlock Classes="label" Text="Base name" />
-            <TextBox Width="200" VerticalAlignment="Center" Text="{Binding Output.BaseName}" />
+          <Grid ColumnDefinitions="Auto,200,*" ColumnSpacing="10">
+            <TextBlock Grid.Column="0" Classes="label" Text="Base name" />
+            <TextBox Grid.Column="1" VerticalAlignment="Center" Text="{Binding Output.BaseName}" />
             <!-- Exactly the shape Enigma.MarkdownEditor consumes: app.ico for ApplicationIcon and
                  the window, app-256.png for the About and splash views. -->
-            <TextBlock Classes="caption"
+            <TextBlock Grid.Column="2"
+                       Classes="caption"
+                       HorizontalAlignment="Left"
                        VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis"
                        Text="{Binding Output.BaseName, StringFormat='{}writes {0}.ico and {0}-256.png'}" />
-          </StackPanel>
+          </Grid>
 
-          <StackPanel Orientation="Horizontal" Spacing="10">
-            <TextBlock Classes="label" Text="ICO frames" />
-            <ItemsControl ItemsSource="{Binding Output.IcoSizes}">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+            <TextBlock Grid.Column="0" Classes="label" Text="ICO frames" />
+            <ItemsControl Grid.Column="1" ItemsSource="{Binding Output.IcoSizes}">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
-                  <WrapPanel Orientation="Horizontal" ItemSpacing="14" LineSpacing="4" />
+                  <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="4" />
                 </ItemsPanelTemplate>
               </ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
@@ -319,14 +330,14 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
-          </StackPanel>
+          </Grid>
 
-          <StackPanel Orientation="Horizontal" Spacing="10">
-            <TextBlock Classes="label" Text="PNG sizes" />
-            <ItemsControl ItemsSource="{Binding Output.PngSizes}">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+            <TextBlock Grid.Column="0" Classes="label" Text="PNG sizes" />
+            <ItemsControl Grid.Column="1" ItemsSource="{Binding Output.PngSizes}">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
-                  <WrapPanel Orientation="Horizontal" ItemSpacing="14" LineSpacing="4" />
+                  <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="4" />
                 </ItemsPanelTemplate>
               </ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
@@ -336,7 +347,7 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
-          </StackPanel>
+          </Grid>
 
           <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,4,0,0">
             <Button Content="Generate"
