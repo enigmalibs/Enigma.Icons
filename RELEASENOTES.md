@@ -17,6 +17,8 @@ Release notes for the three packages of the `Enigma.Icons` umbrella, newest firs
   the result.
 - **`SvgIconParser.MaxDocumentBytes = int.MaxValue` works for streams.** Every stream was reported as an
   empty document, which also broke icon sets over files and embedded resources.
+- **A rejected `defaultVariant` is reported under that name.** `ArgumentException.ParamName` was
+  `requested`, a name from inside the library.
 - **`SvgIconSet.FromDirectory` no longer treats every subfolder as a variant.** A folder without icons,
   such as `.git`, was listed and could even become the default variant.
 - **`SvgIconSet.FromDirectory` rejects a flat folder read with the default arguments.** It returned an

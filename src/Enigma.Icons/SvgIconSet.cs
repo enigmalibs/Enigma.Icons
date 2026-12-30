@@ -569,23 +569,23 @@ public sealed class SvgIconSet : IIconSet
         }
     }
 
-    private static string? ResolveDefaultVariant(string? requested, List<string> variants)
+    private static string? ResolveDefaultVariant(string? defaultVariant, List<string> variants)
     {
         if (variants.Count == 0)
         {
-            if (requested is not null)
+            if (defaultVariant is not null)
             {
                 throw new ArgumentException(
                     "A default variant was supplied but no variants were discovered.",
-                    nameof(requested));
+                    nameof(defaultVariant));
             }
 
             return null;
         }
 
-        if (requested is not null)
+        if (defaultVariant is not null)
         {
-            string normalized = IconNameNormalizer.Normalize(requested, nameof(requested));
+            string normalized = IconNameNormalizer.Normalize(defaultVariant, nameof(defaultVariant));
             if (!variants.Contains(normalized))
             {
                 throw new ArgumentException(
@@ -594,7 +594,7 @@ public sealed class SvgIconSet : IIconSet
                         "The default variant '{0}' is not one of the discovered variants: {1}.",
                         normalized,
                         string.Join(", ", variants.ToArray())),
-                    nameof(requested));
+                    nameof(defaultVariant));
             }
 
             return normalized;

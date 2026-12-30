@@ -72,7 +72,19 @@ public sealed class SvgIconSetTests
 
     [Fact]
     public void FromDirectory_RejectsADefaultVariantThatWasNotDiscovered()
-        => Assert.Throws<ArgumentException>(() => SvgIconSet.FromDirectory(AssetRoot, defaultVariant: "duotone"));
+        => Assert.Throws<ArgumentException>(
+            "defaultVariant", () => SvgIconSet.FromDirectory(AssetRoot, defaultVariant: "duotone"));
+
+    [Fact]
+    public void FromDirectory_NamesDefaultVariantWhenItIsBlank()
+        => Assert.Throws<ArgumentException>(
+            "defaultVariant", () => SvgIconSet.FromDirectory(AssetRoot, defaultVariant: "  "));
+
+    [Fact]
+    public void FromAssembly_NamesDefaultVariantWhenItIsUnknown()
+        => Assert.Throws<ArgumentException>(
+            "defaultVariant",
+            () => SvgIconSet.FromAssembly(typeof(SvgIconSetTests).Assembly, ResourcePrefix, defaultVariant: "duotone"));
 
     [Fact]
     public void FromDirectory_WithoutSubfoldersHasNoVariants()
@@ -96,6 +108,7 @@ public sealed class SvgIconSetTests
         temp.WriteFile("acorn.svg", SquareSvg);
 
         Assert.Throws<ArgumentException>(
+            "defaultVariant",
             () => SvgIconSet.FromDirectory(temp.Path, variantsFromSubfolders: false, defaultVariant: "regular"));
     }
 
@@ -147,7 +160,8 @@ public sealed class SvgIconSetTests
         temp.WriteFile(Path.Combine("docs", "readme.txt"), "not an icon");
         temp.WriteFile(Path.Combine("solid", "acorn.svg"), SquareSvg);
 
-        Assert.Throws<ArgumentException>(() => SvgIconSet.FromDirectory(temp.Path, defaultVariant: "docs"));
+        Assert.Throws<ArgumentException>(
+            "defaultVariant", () => SvgIconSet.FromDirectory(temp.Path, defaultVariant: "docs"));
     }
 
     [Fact]

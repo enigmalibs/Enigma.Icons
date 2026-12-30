@@ -48,7 +48,7 @@ Row order is the intended build order — `/build` surfaces the topmost `TODO` f
 | CODE-REVIEW-6696 | [Low] Caption only written files                                                | DONE   | docs/plan/CODE-REVIEW-6696.md |
 | CODE-REVIEW-013A | [Low] Add icons to the desktop apps                                             | DONE   | docs/plan/CODE-REVIEW-013A.md |
 | CODE-REVIEW-C682 | [Low] Log exceptions in desktop apps                                            | DONE   | docs/plan/CODE-REVIEW-C682.md |
-| CODE-REVIEW-B719 | [Low] Fix defaultVariant ParamName                                              | TODO   | docs/plan/CODE-REVIEW-B719.md |
+| CODE-REVIEW-B719 | [Low] Fix defaultVariant ParamName                                              | DONE   | docs/plan/CODE-REVIEW-B719.md |
 | CODE-REVIEW-E4D9 | [Low] Evict only the failed cache entry                                         | TODO   | docs/plan/CODE-REVIEW-E4D9.md |
 | CODE-REVIEW-473A | [Low] Resolve stroke brushes once                                               | TODO   | docs/plan/CODE-REVIEW-473A.md |
 | CODE-REVIEW-84AD | [Low] Add last-resort exception handlers                                        | TODO   | docs/plan/CODE-REVIEW-84AD.md |

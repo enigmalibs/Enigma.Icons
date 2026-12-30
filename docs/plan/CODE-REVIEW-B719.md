@@ -1,4 +1,4 @@
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-b719-default-variant-paramname`
 **Run:** review/2026-12-30-solution-review-fixes
