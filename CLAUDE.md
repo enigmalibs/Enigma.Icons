@@ -47,7 +47,8 @@ The test runner is Microsoft.Testing.Platform, selected by `global.json` (SPEC �
 
 > As of FEATURE-469B the slnx held **all eight** 1.0.0 end-state projects (SPEC §3.4) — every path
 > above exists. `FEATURE-4E1F` has since appended the two **non-packable** app-icon-studio projects
-> (`tools/Enigma.Icons.AppIconStudio` and its `.UnitTests`), so the file now holds **ten**.
+> (`tools/Enigma.Icons.AppIconStudio` and its `.UnitTests`) and `CODE-REVIEW-52A3` has added
+> `tests/Enigma.Icons.Generator.UnitTests`, so the file now holds **eleven**.
 > `dotnet pack` still applies to the same three packable ones: `Enigma.Icons`,
 > `Enigma.Icons.Phosphor` and `Enigma.Icons.Avalonia`. FEATURE-718F has since written the four READMEs to their shipped
 > state, and **FEATURE-74DC has completed 1.0.0 release preparation** — all three packages carry

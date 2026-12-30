@@ -17,4 +17,9 @@
        Enigma.Icons.Phosphor has no csproj yet either (SPEC §16.2) — the generated files are inert
        committed data until FEATURE-3950 packages them. -->
 
+  <!-- Every type in the tool is internal; the tests call Main and nothing else is exposed for them. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Enigma.Icons.Generator.UnitTests" />
+  </ItemGroup>
+
 </Project>

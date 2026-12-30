@@ -94,7 +94,8 @@ Enigma.Icons/                                  git repo, default branch: main
 │   ├─ Enigma.Icons.UnitTests/                 net10.0 · xunit.v3
 │   ├─ Enigma.Icons.Phosphor.UnitTests/        net10.0 · xunit.v3
 │   ├─ Enigma.Icons.Avalonia.UnitTests/        net10.0 · xunit.v3 + Avalonia.Headless.XUnit
-│   └─ Enigma.Icons.AppIconStudio.UnitTests/   net10.0 · xunit.v3 + Avalonia.Headless.XUnit  (§18)
+│   ├─ Enigma.Icons.AppIconStudio.UnitTests/   net10.0 · xunit.v3 + Avalonia.Headless.XUnit  (§18)
+│   └─ Enigma.Icons.Generator.UnitTests/       net10.0 · xunit.v3  (post-1.0)
 ├─ samples/
 │   └─ Enigma.Icons.Avalonia.Gallery/          net10.0 · NOT packable
 ├─ tools/
@@ -302,8 +303,8 @@ Do not add any property not listed. In particular `ImplicitUsings` is set **per 
 ```
 
 The 1.0.0 end state has **eight** `<Project>` entries — 3 `src` + 3 `tests` + 1 `samples` +
-1 `tools`. Use that number; do not recount. Post-1.0, `FEATURE-4E1F` appended two more (see the
-table below), so the committed file now holds **ten**.
+1 `tools`. Use that number; do not recount. Post-1.0, `FEATURE-4E1F` appended two more and
+`CODE-REVIEW-52A3` one (see the table below), so the committed file now holds **eleven**.
 
 **Incremental-growth contract.** The slnx must never reference a project that does not exist yet,
 so it must stay buildable at every step. Each work item appends only its own entries:
@@ -318,10 +319,11 @@ so it must stay buildable at every step. Each work item appends only its own ent
 | FEATURE-469B | `samples/Enigma.Icons.Avalonia.Gallery` → reaches the §3.4 end state (8 entries) |
 | FEATURE-718F, FEATURE-74DC | nothing |
 | FEATURE-4E1F (post-1.0) | `tools/Enigma.Icons.AppIconStudio`, `tests/Enigma.Icons.AppIconStudio.UnitTests` → 10 entries |
+| CODE-REVIEW-52A3 (post-1.0) | `tests/Enigma.Icons.Generator.UnitTests` → 11 entries |
 
 The eight-entry end state is final **for the 1.0.0 line**. Post-1.0 growth is expected and is not a
 contradiction of "end state": `FEATURE-4E1F` has already added the two non-packable app-icon-studio
-entries above, and the deferred `FEATURE-6FA1` (WPF) would add `src/Enigma.Icons.Wpf` and
+entries above, `CODE-REVIEW-52A3` the generator's test project, and the deferred `FEATURE-6FA1` (WPF) would add `src/Enigma.Icons.Wpf` and
 `tests/Enigma.Icons.Wpf.UnitTests`.
 
 ### 3.5 `.gitignore` / `.editorconfig`
@@ -1394,6 +1396,16 @@ solid shape from one with a hole.
   duotone renders two layers; `IconSet` + `IconName` path works with a `SvgIconSet` built from
   in-memory sources; **a missing glyph and a null `Foreground` both render without throwing**;
   `Foreground` inherits from an enclosing `TextElement` scope; `Focusable` is false.
+
+### 12.4 `Enigma.Icons.Generator.UnitTests`
+
+Added post-1.0 by `CODE-REVIEW-52A3`. Each test calls the tool's `Main` in process on a two-icon corpus in
+a temporary directory, and asserts the exit code, the message and what is on disk. The assembly runs
+serially, because the captured console is process-wide.
+
+- Exit code 0: the eight artifacts, the `.dat` content, byte-identical repeated runs, the non-fatal warning.
+- Exit code 1: every malformed command line. Exit code 2: every rejection of §8.3, with no output written.
+- Exit code 3: a changed byte, a truncated, a missing and a stale artifact, none of them repaired.
 
 ---
 
