@@ -151,10 +151,10 @@ A closing section, not a restatement of `docs/SPEC.md`:
 - The three packages and the one-way dependency chain
   `Enigma.Icons ← Enigma.Icons.Phosphor ← Enigma.Icons.Avalonia`, and why the split exists (a future
   WPF renderer, and other artwork families as sibling packs behind `IIconSet`).
-- The TFM sets and what drove them: `netstandard2.0;net8.0;net10.0` on the two lower packages keeps
-  .NET Framework 4.6.2+ reachable; `net8.0;net10.0` on the Avalonia one because Avalonia 12 ships no
+- The TFM sets and what drove them: `netstandard2.0;net10.0` on the two lower packages keeps
+  .NET Framework 4.6.2+ reachable; `net10.0` on the Avalonia one because Avalonia 12 ships no
   `netstandard2.0` asset. Note the consequence — per-TFM assembly duplication makes the Phosphor
-  nupkg ≈3.4-3.5 MB, a known and accepted trade (SPEC §7.3), **not** a defect to optimize away.
+  nupkg ≈2.5 MB, a known and accepted trade (SPEC §7.3), **not** a defect to optimize away.
 - Zero third-party runtime dependencies, and what that rules out (no logging, no caching library, no
   polyfill packages); trim/AOT cleanliness via literal-name resource lookup and generated name
   tables instead of `Enum.ToString`.

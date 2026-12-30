@@ -55,8 +55,9 @@ The test runner is Microsoft.Testing.Platform, selected by `global.json` (SPEC �
 > `tests/Enigma.Icons.Generator.UnitTests`, so the file now holds **eleven**.
 > `dotnet pack` still applies to the same three packable ones: `Enigma.Icons`,
 > `Enigma.Icons.Phosphor` and `Enigma.Icons.Avalonia`. FEATURE-718F has since written the four READMEs to their shipped
-> state. **1.0.0 is published** on nuget.org and tagged, and **`FEATURE-73B3` has prepared 1.1.0** —
-> all three packages carry `<Version>1.1.0</Version>` and `<PackageReleaseNotes>`, and `RELEASENOTES.md`
+> state. **1.1.0 is published** on nuget.org and tagged, and **`FEATURE-1CE2` has prepared 1.1.1**, which
+> drops `net8.0` (`FEATURE-6E04`) —
+> all three packages carry `<Version>1.1.1</Version>` and `<PackageReleaseNotes>`, and `RELEASENOTES.md`
 > is filled. The pack/tag/push runbook, with the rule that picks the next version, lives in
 > **`docs/RELEASE.md`**. A change to a library after that goes under an `(unreleased)` heading in
 > `RELEASENOTES.md`.

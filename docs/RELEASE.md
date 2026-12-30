@@ -28,6 +28,9 @@ Run from the repository root, on the branch that will be merged:
       ```
       It fails on anything removed or changed. Add `-p:EnableStrictModeForBaselineValidation=true` to see
       additions too; that mode also reports the assembly version (`CP0003`), which is expected.
+      A dropped target framework breaks consumers as well, so it calls for a major version unless the owner
+      decides otherwise, as for 1.1.1. It is reported as `PKV006`, or as `CP0008` on every enum when
+      `netstandard2.0` takes over (`System.Enum` implements less there): both are expected then.
 - [ ] `<Version>X.Y.Z</Version>` set in **all three** library csprojs, and identical across them.
 - [ ] `RELEASENOTES.md` has an `X.Y.Z` section for **each** of the three packages
       (`## Enigma.Icons[.X] vX.Y.Z Release Notes`, newest-first; any `(unreleased)` heading renamed
@@ -36,9 +39,9 @@ Run from the repository root, on the branch that will be merged:
       `RELEASENOTES.md`.
 - [ ] The root `README.md` "what's new" callout reflects `X.Y.Z`. (The three packed READMEs carry no
       callout and no badges — that is by design, not an omission.)
-- [ ] `<TargetFrameworks>` reflect the policy — `netstandard2.0;net8.0;net10.0` for `Enigma.Icons`
-      and `Enigma.Icons.Phosphor`, `net8.0;net10.0` for `Enigma.Icons.Avalonia` (Avalonia 12 is
-      net8+). Any change was proposed, confirmed, and logged in `RELEASENOTES.md` *Compatibility* and
+- [ ] The target frameworks reflect the policy — `netstandard2.0;net10.0` for `Enigma.Icons` and
+      `Enigma.Icons.Phosphor`, `net10.0` for `Enigma.Icons.Avalonia` (Avalonia 12 has no .NET Standard
+      build). Any change was proposed, confirmed, and logged in `RELEASENOTES.md` *Compatibility* and
       in the root README's supported-target-frameworks table.
 - [ ] Clean, warning-free build across all TFMs:
       ```bash

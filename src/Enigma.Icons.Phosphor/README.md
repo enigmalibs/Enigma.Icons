@@ -24,7 +24,7 @@ version pinned here is Phosphor **2.1.1**.
 dotnet add package Enigma.Icons.Phosphor
 ```
 
-Target frameworks: `netstandard2.0`, `net8.0`, `net10.0`.
+Target frameworks: `netstandard2.0`, `net10.0`.
 
 ## The six weights
 

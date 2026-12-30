@@ -4,18 +4,18 @@
        EnforceCodeStyleInBuild, Authors, Copyright) are inherited from Directory.Build.props — SPEC §3.2. -->
   <PropertyGroup>
     <OutputType>Library</OutputType>
-    <!-- SPEC §0/§10: net8.0;net10.0 only — NOT the netstandard2.0;net8.0;net10.0 of the two sibling
-         packages. Avalonia 12.0.4 ships lib/net8.0 and lib/net10.0 assets and nothing else, so a
-         netstandard2.0 TFM could not resolve the dependency at all. -->
-    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <!-- SPEC §0/§10: net10.0 only — NOT the netstandard2.0;net10.0 of the two sibling packages.
+         Avalonia 12 ships lib/net8.0 and lib/net10.0 assets and nothing else, so a netstandard2.0 TFM
+         could not resolve the dependency at all, and .NET 8 is out of support. -->
+    <TargetFramework>net10.0</TargetFramework>
 
     <PackageId>Enigma.Icons.Avalonia</PackageId>
     <Title>Enigma.Icons.Avalonia — icons for Avalonia</Title>
-    <Version>1.1.0</Version>
+    <Version>1.1.1</Version>
     <Description>Avalonia rendering for Enigma.Icons: IconGlyph to Geometry/Drawing/DrawingImage conversion, the Icon control whose Foreground inherits from its TextElement scope, and the IconGeometry/IconImage markup extensions. Works with any IIconSet, Phosphor included.</Description>
     <PackageTags>enigma icons icon avalonia avaloniaui phosphor svg vector geometry xaml markup-extension icon-set dotnet open-source</PackageTags>
 
-    <PackageReleaseNotes>Enigma.Icons.Avalonia 1.1.0 — rendering fixes; the public API is unchanged. ToDrawingImage and {ei:IconImage} keep the icon's view box, so most icons become slightly smaller in the same slot and all share one scale. Outline icons drawn with stroke="currentColor" render, and an icon's fill rule is applied. The minimum Avalonia version stays 12.1.0. See RELEASENOTES.md for the full details.</PackageReleaseNotes>
+    <PackageReleaseNotes>Enigma.Icons.Avalonia 1.1.1 — BREAKING: this version needs .NET 10. The net8.0 build is gone, because .NET 8 is out of support, so projects on .NET 8 or .NET 9 can no longer install the package: stay on 1.1.0 there. The public API is unchanged, and the minimum Avalonia version stays 12.1.0. See RELEASENOTES.md for the full details.</PackageReleaseNotes>
 
     <PackageIcon>enigma-icons-128.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
@@ -29,7 +29,7 @@
 
     <!-- SPEC §10.4: unconditional here, unlike the two multi-targeting packages, which condition the
          same pair on '$(TargetFramework)' != 'netstandard2.0'. That condition is vacuous for this
-         TFM set. The asymmetry is intentional and SPEC-sanctioned — a release audit must not flag it
+         TFM. The asymmetry is intentional and SPEC-sanctioned — a release audit must not flag it
          as a deviation nor "fix" it by adding a no-op condition. -->
     <IsTrimmable>true</IsTrimmable>
     <IsAotCompatible>true</IsAotCompatible>

@@ -21,7 +21,7 @@ ship separately; for Avalonia that is
 dotnet add package Enigma.Icons
 ```
 
-Target frameworks: `netstandard2.0`, `net8.0`, `net10.0`.
+Target frameworks: `netstandard2.0`, `net10.0`.
 
 ## The model
 
