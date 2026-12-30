@@ -62,7 +62,7 @@ Row order is the intended build order — `/build` surfaces the topmost `TODO` f
 | CODE-REVIEW-8235 | [Low] Unify static field naming                                                 | DONE   | docs/plan/CODE-REVIEW-8235.md |
 | CODE-REVIEW-C907 | [Low] Centralize ImplicitUsings                                                 | DONE   | docs/plan/CODE-REVIEW-C907.md |
 | CODE-REVIEW-CA3A | [Low] Document Stretch=None overflow                                            | DONE   | docs/plan/CODE-REVIEW-CA3A.md |
-| FEATURE-8BCE     | Review the NuGet package versions                                               | TODO   | docs/plan/FEATURE-8BCE.md     |
+| FEATURE-8BCE     | Review the NuGet package versions                                               | DONE   | docs/plan/FEATURE-8BCE.md     |
 | FEATURE-8802     | NuGet packaging scripts                                                         | TODO   | docs/plan/FEATURE-8802.md     |
 | FEATURE-73B3     | Release 1.1.0                                                                   | TODO   | docs/plan/FEATURE-73B3.md     |
 
