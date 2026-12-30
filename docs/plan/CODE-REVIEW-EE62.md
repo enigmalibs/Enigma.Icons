@@ -1,15 +1,19 @@
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
-**Branch:** `review/code-review-ee62-drop-net8`
+**Branch:** `review/code-review-ee62-test-net8`
 **Run:** review/2026-12-30-solution-review-fixes
 
-# CODE-REVIEW-EE62 — [Low] Drop the net8.0 target
+# CODE-REVIEW-EE62 — [Low] Test the net8.0 builds
 
 Finding **STYLE-01** (Low) of [`docs/review/2026-12-30-solution.md`](../review/2026-12-30-solution.md).
 
+> **Changed at build time (2026-12-30).** This plan first said to drop `net8.0`. SPEC §7.3 forbids a builder to
+> change the target frameworks and `docs/RELEASE.md` wants such a change confirmed by the owner, so the SPEC
+> wins. The finding offers a second fix, testing the `net8.0` builds, and that is what this item does.
+
 ## Objective
 
-Stop shipping `net8.0` builds, which are out of support and untested.
+Stop shipping `net8.0` builds that no test has ever run.
 
 ## Context & constraints
 
@@ -26,19 +30,19 @@ Locations at `2d8272e`:
 
 ## Decisions
 
-- Drop `net8.0` from the three packages, in a commit of its own so that it can be reverted alone.
-- Mark it as breaking in `RELEASENOTES.md`; the version number is the maintainer's decision.
+- Keep the published target frameworks. Add `net8.0` to the three library test projects.
+- Roll forward to a newer runtime where .NET 8 is not installed: the `net8.0` assemblies still run.
+- Leave dropping `net8.0` to the owner, as a breaking change of its own.
 
 ## Steps
 
-1. Change the three csproj files and remove conditions that only served `net8.0`.
-2. Update SPEC §7.3 and the related sections, `docs/RELEASE.md`, the READMEs and `RELEASENOTES.md`.
-3. Pack the three packages to a scratch folder and list their `lib/` folders.
+1. Multi-target the three test projects.
+2. Update SPEC §3.4 and §12.
+3. Run the suites once on a real .NET 8 runtime.
 
 ## Acceptance criteria
 
-- The packages hold `netstandard2.0` + `net10.0`, `netstandard2.0` + `net10.0`, and `net10.0`.
-- No document still promises `net8.0`.
+- Every library test runs against the `net8.0` and the `net10.0` build.
 - The solution builds with 0 warnings (`AVLN*` included) and the whole suite passes.
 
 ## Out of scope
@@ -49,5 +53,4 @@ Locations at `2d8272e`:
 
 | Question | Chosen | Why | Alternatives rejected |
 |---|---|---|---|
-| Drop it, or keep it and test it? | Drop | Out-of-support runtimes get no fixes, the house rules exclude them, and the suite cannot run on this machine's runtimes | Keep and add `net8.0` test targets |
-| Does the SPEC's owner decision block this? | No, but the report flags it | It predates the end of support, and the review asks for exactly this decision | Skipping the item |
+| Drop it, or keep it and test it? | Keep and test | The SPEC and the release runbook reserve the target frameworks for the owner, and 1.0.0 is published with `net8.0` | Dropping it: breaks `net8.0` users of `Enigma.Icons.Avalonia` |

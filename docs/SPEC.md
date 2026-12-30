@@ -91,9 +91,9 @@ Enigma.Icons/                                  git repo, default branch: main
 │       ├─ Properties/AssemblyInfo.cs        XmlnsDefinition attributes — §10.3
 │       └─ Markup/IconGeometryExtension.cs · Markup/IconImageExtension.cs
 ├─ tests/
-│   ├─ Enigma.Icons.UnitTests/                 net10.0 · xunit.v3
-│   ├─ Enigma.Icons.Phosphor.UnitTests/        net10.0 · xunit.v3
-│   ├─ Enigma.Icons.Avalonia.UnitTests/        net10.0 · xunit.v3 + Avalonia.Headless.XUnit
+│   ├─ Enigma.Icons.UnitTests/                 net8.0;net10.0 · xunit.v3
+│   ├─ Enigma.Icons.Phosphor.UnitTests/        net8.0;net10.0 · xunit.v3
+│   ├─ Enigma.Icons.Avalonia.UnitTests/        net8.0;net10.0 · xunit.v3 + Avalonia.Headless.XUnit
 │   ├─ Enigma.Icons.AppIconStudio.UnitTests/   net10.0 · xunit.v3 + Avalonia.Headless.XUnit  (§18)
 │   └─ Enigma.Icons.Generator.UnitTests/       net10.0 · xunit.v3  (post-1.0)
 ├─ samples/
@@ -1321,7 +1321,9 @@ material.
 
 ## 12. Testing
 
-xUnit v3 (`xunit.v3` 3.2.2), `net10.0`, `OutputType Exe`, MTP runner via `global.json`. **No**
+xUnit v3 (`xunit.v3` 3.2.2), `OutputType Exe`, MTP runner via `global.json`. The three library test projects
+target `net8.0;net10.0`, so that every modern build the packages ship is tested; the others target `net10.0`.
+The `net8.0` tests roll forward to a newer runtime where .NET 8 is not installed (`CODE-REVIEW-EE62`). **No**
 `Microsoft.NET.Test.Sdk`, `xunit.runner.visualstudio`, or coverlet. Test projects are named
 `<ProjectUnderTest>.UnitTests` — a documented deviation from the `xunit-v3` skill's `.Tests`,
 matching the user's instruction and the other Enigma repos.
