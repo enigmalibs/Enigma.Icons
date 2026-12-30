@@ -11,16 +11,6 @@ internal readonly struct SvgStyleContext
     /// <summary>The CSS keyword for "the colour of the surrounding context".</summary>
     private const string CurrentColor = "currentColor";
 
-    private static readonly SvgStyleContext _root = new SvgStyleContext(
-        Matrix2D.Identity,
-        1.0,
-        fill: null,
-        stroke: null,
-        strokeWidth: null,
-        strokeLineCap: null,
-        strokeLineJoin: null,
-        IconFillRule.NonZero);
-
     private SvgStyleContext(
         Matrix2D transform,
         double opacity,
@@ -76,7 +66,15 @@ internal readonly struct SvgStyleContext
     /// black. Here "unspecified" means <i>inherit the consumer's brush</i>, which is the behaviour
     /// an icon library wants.
     /// </remarks>
-    internal static SvgStyleContext Root => _root;
+    internal static SvgStyleContext Root { get; } = new SvgStyleContext(
+        Matrix2D.Identity,
+        1.0,
+        fill: null,
+        stroke: null,
+        strokeWidth: null,
+        strokeLineCap: null,
+        strokeLineJoin: null,
+        IconFillRule.NonZero);
 
     /// <summary>
     /// Produces the child context from this one plus a single element's presentation attributes.

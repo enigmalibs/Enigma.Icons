@@ -7,8 +7,6 @@ namespace Enigma.Icons.Internal;
 /// </summary>
 internal readonly struct Matrix2D
 {
-    private static readonly Matrix2D _identity = new Matrix2D(1, 0, 0, 1, 0, 0);
-
     internal Matrix2D(double a, double b, double c, double d, double e, double f)
     {
         A = a;
@@ -38,7 +36,7 @@ internal readonly struct Matrix2D
     internal double F { get; }
 
     /// <summary>The identity transform.</summary>
-    internal static Matrix2D Identity => _identity;
+    internal static Matrix2D Identity { get; } = new Matrix2D(1, 0, 0, 1, 0, 0);
 
     /// <summary>
     /// The factor by which this transform scales a length: the square root of the absolute

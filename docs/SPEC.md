@@ -337,12 +337,15 @@ entries above, `CODE-REVIEW-52A3` the generator's test project, and the deferred
 Copy **byte-identical** from the snapshots:
 
 - `docs/reference/config/gitignore` → `.gitignore` (6,238 bytes)
-- `docs/reference/config/editorconfig` → `.editorconfig` (9,465 bytes)
+- `docs/reference/config/editorconfig` → `.editorconfig` (10,007 bytes)
 
 Verify with `cmp` (exit 0).
 
+The `.editorconfig` naming rules: private `static readonly` fields are PascalCase, like constants; every other
+private field is `_camelCase` (`CODE-REVIEW-8235`). A change goes into both copies.
+
 > **Byte identity wins over §2 rule 7 for these three files.** Measured: `gitattributes` (653 B) and
-> `editorconfig` (9,465 B) both end with `0x0A`, but **`gitignore` (6,238 B) ends with `0x64` (`d`) —
+> `editorconfig` (10,007 B) both end with `0x0A`, but **`gitignore` (6,238 B) ends with `0x64` (`d`) —
 > it has no final newline.** Copy it as-is; do **not** "fix" it to satisfy the final-newline rule, and
 > do not treat the `cmp` result as a defect. §2 rule 7 governs files this solution authors.
 

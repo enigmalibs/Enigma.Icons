@@ -28,7 +28,7 @@ public sealed class SvgIconSet : IIconSet
 {
     private const string FallbackSetName = "SvgIcons";
 
-    private static readonly ReadOnlyCollection<string> _noVariants =
+    private static readonly ReadOnlyCollection<string> NoVariants =
         new ReadOnlyCollection<string>(Array.Empty<string>());
 
     private readonly Dictionary<string, Dictionary<string, SvgSource>> _index;
@@ -43,7 +43,7 @@ public sealed class SvgIconSet : IIconSet
     {
         _index = index;
         Name = name;
-        Variants = variants.Count == 0 ? _noVariants : new ReadOnlyCollection<string>(variants);
+        Variants = variants.Count == 0 ? NoVariants : new ReadOnlyCollection<string>(variants);
         DefaultVariant = defaultVariant;
 
         var names = new List<string>();
