@@ -37,7 +37,9 @@
     <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.10" />
   </ItemGroup>
 
-  <!-- Tests -->
+  <!-- Tests. xunit.v3 stays on 3.x although 4.x is out: Avalonia.Headless.XUnit requires
+       xunit.v3.extensibility.core [3.2.2, 4.0.0), still so in its newest version, 12.2.2 (checked on
+       2026-12-30). Move every test project to 4.x once an Avalonia release accepts it (SPEC §3.3). -->
   <ItemGroup>
     <PackageVersion Include="xunit.v3" Version="3.2.2" />
   </ItemGroup>

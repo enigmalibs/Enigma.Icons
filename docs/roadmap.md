@@ -57,7 +57,7 @@ Row order is the intended build order — `/build` surfaces the topmost `TODO` f
 | CODE-REVIEW-2110 | [Low] Make async app calls cancellable                                          | DONE   | docs/plan/CODE-REVIEW-2110.md |
 | CODE-REVIEW-318C | [Low] Pin the host content root                                                 | DONE   | docs/plan/CODE-REVIEW-318C.md |
 | CODE-REVIEW-61AC | [Low] Assert exact exception types                                              | DONE   | docs/plan/CODE-REVIEW-61AC.md |
-| CODE-REVIEW-E514 | [Low] Document the xunit.v3 3.2.2 pin                                           | TODO   | docs/plan/CODE-REVIEW-E514.md |
+| CODE-REVIEW-E514 | [Low] Document the xunit.v3 3.2.2 pin                                           | DONE   | docs/plan/CODE-REVIEW-E514.md |
 | CODE-REVIEW-EE62 | [Low] Drop the net8.0 target                                                    | TODO   | docs/plan/CODE-REVIEW-EE62.md |
 | CODE-REVIEW-8235 | [Low] Unify static field naming                                                 | TODO   | docs/plan/CODE-REVIEW-8235.md |
 | CODE-REVIEW-C907 | [Low] Centralize ImplicitUsings                                                 | TODO   | docs/plan/CODE-REVIEW-C907.md |

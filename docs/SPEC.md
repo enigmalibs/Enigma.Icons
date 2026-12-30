@@ -270,7 +270,12 @@ Do not add any property not listed. In particular `ImplicitUsings` is set **per 
 >   Avalonia 12 replacement is `AvaloniaUI.DiagnosticsSupport`. Do not reintroduce the old id.
 > - `/home/jo/Dev/Draw` remains on Avalonia 12.0.4 / DiagnosticsSupport 2.2.1. It is a house
 >   reference point, **not** a constraint — this solution is deliberately ahead of it as of 1.0.0.
-> - `CommunityToolkit.Mvvm` 8.4.2 and `xunit.v3` 3.2.2 were already current at the 1.0.0 release.
+> - **`xunit.v3` is held at 3.2.2, although 4.x is out** (4.0.4 on 2026-12-30) and the house rule asks for
+>   it. `Avalonia.Headless.XUnit` requires `xunit.v3.extensibility.core` `[3.2.2, 4.0.0)`, and its newest
+>   version, 12.2.2, still does. When an Avalonia release accepts 4.x, move the Avalonia set first, then
+>   every test project at once: the version is central, and two xUnit generations in one solution are not
+>   worth it (`CODE-REVIEW-E514`).
+> - `CommunityToolkit.Mvvm` 8.4.2 was already current at the 1.0.0 release.
 >
 > **A known house inconsistency, resolved here:** `Draw` uses the `xunit.v3.mtp-v2` 3.2.2
 > meta-package, while `Enigma.Logging` and the `xunit-v3` skill use `xunit.v3` 3.2.2. This solution
