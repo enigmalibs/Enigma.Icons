@@ -34,13 +34,53 @@ public sealed class SvgIconParserPaintTests
         Assert.Null(glyph.Layers[0].Fill);
     }
 
-    [Fact]
-    public void StrokeCurrentColor_NormalizesToNull()
+    [Theory]
+    [InlineData("currentColor")]
+    [InlineData("currentcolor")]
+    [InlineData(" CURRENTCOLOR ")]
+    public void StrokeCurrentColor_IsKeptInItsCanonicalSpelling(string paint)
     {
-        IconLayer layer = SingleLayer("stroke=\"currentColor\"");
+        // Unlike a fill, a null stroke means "not stroked": normalizing it away would erase the shape.
+        IconLayer layer = SingleLayer("fill=\"none\" stroke=\"" + paint + "\"");
 
-        Assert.Null(layer.Stroke);
-        Assert.False(layer.IsStroked);
+        Assert.Equal("currentColor", layer.Stroke);
+        Assert.True(layer.IsStroked);
+        Assert.False(layer.IsFilled);
+    }
+
+    [Fact]
+    public void StrokeCurrentColor_OnTheRoot_ReachesEveryShape()
+    {
+        // The way Lucide, Feather and Tabler are authored: the paint sits on <svg>, not on the shapes.
+        IconGlyph glyph = SvgIconParser.Parse(
+            "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\">"
+            + "<path d=\"M 4,12 L 20,12\" /><circle cx=\"12\" cy=\"12\" r=\"9\" /></svg>");
+
+        Assert.Equal(2, glyph.Layers.Count);
+        Assert.All(glyph.Layers, layer =>
+        {
+            Assert.True(layer.IsStroked);
+            Assert.False(layer.IsFilled);
+            Assert.Equal(2.0, layer.StrokeWidth);
+        });
+    }
+
+    [Fact]
+    public void StrokeCurrentColor_OverridesAnInheritedPaint()
+    {
+        IconGlyph glyph = SvgIconParser.Parse(
+            "<svg><g stroke=\"red\"><path stroke=\"currentColor\" d=\"M 0,0\" /></g></svg>");
+
+        Assert.Equal("currentColor", glyph.Layers[0].Stroke);
+    }
+
+    [Fact]
+    public void StrokeNone_OverridesAnInheritedCurrentColor()
+    {
+        IconGlyph glyph = SvgIconParser.Parse(
+            "<svg><g stroke=\"currentColor\"><path stroke=\"none\" d=\"M 0,0\" /></g></svg>");
+
+        Assert.False(glyph.Layers[0].IsStroked);
     }
 
     [Fact]

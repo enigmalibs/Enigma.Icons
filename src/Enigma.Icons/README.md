@@ -55,7 +55,9 @@ and, in the normal icon case, ignores them in favour of the consumer's brush:
 
 | Value | Meaning |
 |---|---|
-| `null` | Inherit the renderer's brush. This is what `"currentColor"` normalizes to, which is what makes "use the consumer's brush" the default. |
+| `Fill` is `null` | Inherit the renderer's brush. This is what `fill="currentColor"` normalizes to, which is what makes "use the consumer's brush" the default. |
+| `Stroke` is `null` | No stroke. `IsStroked` is false. |
+| `Stroke` is `"currentColor"` | Stroke with the renderer's brush. Outline icon sets such as Lucide, Feather and Tabler are drawn this way. |
 | `"none"` | Do not paint. `IsFilled` / `IsStroked` are false. |
 | anything else | The raw SVG paint value, verbatim — `"#112233"`, `"red"`, … |
 
@@ -116,8 +118,8 @@ IconGlyph fromStream = SvgIconParser.Parse(file);   // encoding and BOM detectio
 | `<g>` | Flattened. Its `transform`, `opacity`, `fill`, `stroke`, `fill-rule` and stroke properties inherit to descendants; a child's own value wins. Nests to any depth. |
 | `transform="…"` | `translate`, `scale`, `rotate` (with and without a centre), `matrix`, `skewX`, `skewY`, and lists thereof — composed with any inherited transform and **baked into the emitted path data**. |
 | `opacity` | Multiplied down the inheritance chain into `IconLayer.Opacity`. |
-| `fill`, `fill-rule` | Captured. `"currentColor"` → `null`. `fill-rule="evenodd"` → `IconFillRule.EvenOdd`. |
-| `stroke`, `stroke-width`, `stroke-linecap`, `stroke-linejoin` | Captured on the layer. |
+| `fill`, `fill-rule` | Captured. `fill="currentColor"` → `null`. `fill-rule="evenodd"` → `IconFillRule.EvenOdd`. |
+| `stroke`, `stroke-width`, `stroke-linecap`, `stroke-linejoin` | Captured on the layer. `stroke="currentColor"` stays `"currentColor"`, because a `null` stroke means "not stroked". |
 | `viewBox` | → `IconGlyph.ViewBox`. Absent → derived from `width`/`height` if usable, else `0 0 256 256`. |
 
 When a document carries no `transform`, its `<path d>` reaches you **byte-identical** to the source —

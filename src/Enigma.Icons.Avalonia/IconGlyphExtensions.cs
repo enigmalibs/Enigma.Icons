@@ -169,8 +169,8 @@ public static class IconGlyphExtensions
     }
 
     /// <summary>
-    /// Resolves a layer's stroke paint. A named paint is honoured; anything unparseable — and a null
-    /// <see cref="IconLayer.Stroke"/> — falls back to the supplied brush.
+    /// Resolves a layer's stroke paint. A named paint is honoured; <c>currentColor</c>, anything
+    /// unparseable and a null <see cref="IconLayer.Stroke"/> all take the supplied brush.
     /// </summary>
     /// <remarks>
     /// This is the deliberate asymmetry with fills, where the supplied brush always wins: a
@@ -182,7 +182,9 @@ public static class IconGlyphExtensions
     {
         // Defensive rather than dead: IconLayer.IsStroked already implies a non-null Stroke today,
         // but the SPEC states the null case explicitly and this keeps the two in agreement.
-        if (layer.Stroke is null)
+        // currentColor IS the supplied brush, so it must not reach Brush.Parse, which rejects it.
+        // Any casing: a hand-built layer stores what it was given, where the parser canonicalizes.
+        if (layer.Stroke is null || string.Equals(layer.Stroke, "currentColor", StringComparison.OrdinalIgnoreCase))
         {
             return brush;
         }

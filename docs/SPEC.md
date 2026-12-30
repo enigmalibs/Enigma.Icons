@@ -431,6 +431,8 @@ public sealed class IconLayer
     /// <summary>Raw SVG paint value, or null when the layer inherits the renderer's brush.
     /// "none" means "do not fill". "currentColor" is normalized to null.</summary>
     public string? Fill { get; }
+    /// <summary>Raw SVG stroke paint value, or null when the layer has no stroke.
+    /// "none" means "do not stroke"; "currentColor" means "stroke with the renderer's brush".</summary>
     public string? Stroke { get; }
     public double? StrokeWidth { get; }
     public IconLineCap? StrokeLineCap { get; }
@@ -452,8 +454,10 @@ public enum IconLineJoin { Miter, Round, Bevel }
 
 **Why paint values are raw strings, not a colour type.** `Enigma.Icons` has zero dependencies and
 no framework colour type. Each renderer interprets `Fill`/`Stroke` in its own terms and, in the
-normal icon case, ignores them entirely in favour of the consumer's brush. `"currentColor"` is
-normalized to `null` by the parser precisely so "inherit the brush" is the default.
+normal icon case, ignores them entirely in favour of the consumer's brush. A `"currentColor"`
+**fill** is normalized to `null` by the parser precisely so "inherit the brush" is the default. A
+`"currentColor"` **stroke** is kept: `null` there means "not stroked", so normalizing it would make an
+outline icon disappear (`CODE-REVIEW-34E3`).
 
 ### 4.3 `IconGlyph`
 
@@ -509,8 +513,8 @@ public static class SvgIconParser
 | `<g>` | Flattened. Its `transform`, `opacity`, `fill`, `stroke`, `fill-rule`, and stroke properties **inherit** to descendants; a child's own value wins. Nesting to any depth. |
 | `transform="…"` | `translate`, `scale`, `rotate` (with and without a centre), `matrix`, `skewX`, `skewY`, and whitespace/comma-separated lists thereof. Composed with any inherited transform and **baked into the emitted path data** — an `IconLayer` never carries a transform. |
 | `opacity` | Multiplied down the inheritance chain into `IconLayer.Opacity`. |
-| `fill`, `fill-rule` | Captured. `"currentColor"` → `null`. `fill-rule="evenodd"` → `IconFillRule.EvenOdd`. |
-| `stroke`, `stroke-width`, `stroke-linecap`, `stroke-linejoin` | Captured on the layer. |
+| `fill`, `fill-rule` | Captured. `fill="currentColor"` → `null`. `fill-rule="evenodd"` → `IconFillRule.EvenOdd`. |
+| `stroke`, `stroke-width`, `stroke-linecap`, `stroke-linejoin` | Captured on the layer. `stroke="currentColor"` is kept, in that canonical spelling. |
 | `viewBox` | → `IconGlyph.ViewBox`. Absent → derive from `width`/`height` if present, else `IconViewBox.Default` (0 0 256 256). |
 | `<rect>` covering the whole view box with `fill="none"` | Kept as a normal layer (it is a legitimate transparent spacer). Renderers skip non-filled, non-stroked layers. |
 
@@ -1035,8 +1039,8 @@ public static class IconGlyphExtensions
   a layer with `Opacity < 1` is wrapped in its own `DrawingGroup { Opacity = layer.Opacity }`,
   because `GeometryDrawing` has no opacity of its own. Layers with `IsFilled == false &&
   IsStroked == false` are skipped. A stroked layer gets a `Pen` built from
-  `Stroke`/`StrokeWidth`/`StrokeLineCap`/`StrokeLineJoin`, defaulting to the supplied brush when
-  `Stroke` is `null`.
+  `Stroke`/`StrokeWidth`/`StrokeLineCap`/`StrokeLineJoin`, taking the supplied brush when `Stroke`
+  is `currentColor` (any casing) or names no usable colour.
 - `ToDrawingImage`: `new DrawingImage(glyph.ToDrawing(brush))`.
 - All three throw `ArgumentNullException` on a null glyph/brush. A `Geometry.Parse` failure is
   allowed to propagate — malformed path data in a committed asset is a bug, not a runtime condition.
@@ -1304,7 +1308,8 @@ full-corpus integrity assertions pass.
   `circle`; `ellipse`; `line`; `polyline`; `polygon`; nested `<g>` inheritance and override;
   `transform` — `translate`, `scale`, `rotate` with and without centre, `matrix`, `skewX`, `skewY`,
   and a composed list; `opacity` multiplied down a `<g>` chain; `fill="none"`;
-  `fill="currentColor"` → `null`; `fill-rule="evenodd"`; the stroke attribute quartet.
+  `fill="currentColor"` → `null`; `stroke="currentColor"` kept and stroked; `fill-rule="evenodd"`;
+  the stroke attribute quartet.
 - `viewBox` present / absent-with-width-height / absent entirely (→ `IconViewBox.Default`).
 - Malformed input: not XML; empty string; `<svg>` with no paintable child; a document whose only
   content is an unsupported construct (assert the message names it); input exceeding

@@ -11,8 +11,10 @@ namespace Enigma.Icons;
 /// <b>Why the paint values are raw strings and not a colour type.</b> <c>Enigma.Icons</c> has zero
 /// dependencies and therefore no framework colour type. Each renderer interprets
 /// <see cref="Fill"/> and <see cref="Stroke"/> in its own terms and, in the normal icon case,
-/// ignores them entirely in favour of the consumer's brush. <see langword="null"/> — the normalized
-/// form of <c>"currentColor"</c> — is what makes "inherit the renderer's brush" the default.
+/// ignores them entirely in favour of the consumer's brush. For a fill, <see langword="null"/> — the
+/// normalized form of <c>"currentColor"</c> — is what makes "inherit the renderer's brush" the
+/// default. For a stroke, <see langword="null"/> means "no stroke", so <c>"currentColor"</c> is kept as
+/// a value and a renderer maps it to the consumer's brush.
 /// </para>
 /// <para>
 /// A layer never carries a transform: <see cref="SvgIconParser"/> bakes every SVG transform into
@@ -31,7 +33,11 @@ public sealed class IconLayer
     /// <see cref="SvgIconParser"/>, not by this constructor, so a hand-built layer keeps exactly the
     /// value it was given.
     /// </param>
-    /// <param name="stroke">Raw SVG stroke paint value, or <see langword="null"/>. Stored verbatim, as <paramref name="fill"/> is.</param>
+    /// <param name="stroke">
+    /// Raw SVG stroke paint value, or <see langword="null"/> when the layer has no stroke.
+    /// <c>"currentColor"</c> strokes with the renderer's brush. Stored verbatim, as
+    /// <paramref name="fill"/> is.
+    /// </param>
     /// <param name="strokeWidth">Stroke width in view-box units, or <see langword="null"/> when unspecified.</param>
     /// <param name="strokeLineCap">Stroke line cap, or <see langword="null"/> when unspecified.</param>
     /// <param name="strokeLineJoin">Stroke line join, or <see langword="null"/> when unspecified.</param>
@@ -87,7 +93,10 @@ public sealed class IconLayer
     /// </summary>
     public string? Fill { get; }
 
-    /// <summary>Raw SVG stroke paint value, or null when the layer inherits the renderer's brush.</summary>
+    /// <summary>
+    /// Raw SVG stroke paint value, or null when the layer has no stroke. "none" means "do not
+    /// stroke"; "currentColor" means "stroke with the renderer's brush".
+    /// </summary>
     public string? Stroke { get; }
 
     /// <summary>Stroke width in view-box units, or null when unspecified.</summary>
@@ -99,7 +108,10 @@ public sealed class IconLayer
     /// <summary>Stroke line join, or null when unspecified.</summary>
     public IconLineJoin? StrokeLineJoin { get; }
 
-    /// <summary>True when this layer should be stroked rather than (or as well as) filled.</summary>
+    /// <summary>
+    /// True when this layer should be stroked rather than (or as well as) filled: its
+    /// <see cref="Stroke"/> is neither <see langword="null"/> nor the literal <c>"none"</c>.
+    /// </summary>
     public bool IsStroked { get; }
 
     /// <summary>

@@ -169,7 +169,8 @@ IIconSet mine = SvgIconSet.FromDirectory("Assets/Icons", name: "House");
 ```
 
 Stroked and translucent layers survive the trip: `ToDrawing` and the control build a `Pen` from the
-layer's stroke width, cap and join, and honour a layer's own stroke colour when it names one. See
+layer's stroke width, cap and join, and honour a layer's own stroke colour when it names one. A
+`stroke="currentColor"` outline takes your brush. See
 [`Enigma.Icons`](https://www.nuget.org/packages/Enigma.Icons) for the set factories and the parser's
 supported subset.
 

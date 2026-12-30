@@ -2,6 +2,23 @@
 
 Release notes for the three packages of the `Enigma.Icons` umbrella, newest first.
 
+## Enigma.Icons (unreleased) Release Notes
+
+### Fixes
+
+- **`stroke="currentColor"` is no longer lost.** The parser turned it into a null `IconLayer.Stroke`,
+  which means "not stroked", so outline icons in the style of Lucide, Feather or Tabler rendered as
+  nothing. The layer now carries `Stroke == "currentColor"` and `IsStroked == true`. **If you read
+  `IconLayer.Stroke` yourself**, map that value to your own brush. `fill="currentColor"` still becomes
+  `null`.
+
+## Enigma.Icons.Avalonia (unreleased) Release Notes
+
+### Fixes
+
+- **Outline icons drawn with `stroke="currentColor"` now render**, in the control's `Foreground` or the
+  brush you pass.
+
 ## Enigma.Icons v1.0.0 Release Notes
 
 ### New Features
