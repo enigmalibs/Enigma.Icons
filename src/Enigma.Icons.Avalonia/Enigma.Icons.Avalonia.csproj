@@ -1,14 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Shared settings (LangVersion, Nullable, TreatWarningsAsErrors, EnforceCodeStyleInBuild,
-       Authors, Copyright) are inherited from Directory.Build.props — SPEC §3.2. -->
+  <!-- Shared settings (LangVersion, Nullable, ImplicitUsings, TreatWarningsAsErrors,
+       EnforceCodeStyleInBuild, Authors, Copyright) are inherited from Directory.Build.props — SPEC §3.2. -->
   <PropertyGroup>
     <OutputType>Library</OutputType>
     <!-- SPEC §0/§10: net8.0;net10.0 only — NOT the netstandard2.0;net8.0;net10.0 of the two sibling
          packages. Avalonia 12.0.4 ships lib/net8.0 and lib/net10.0 assets and nothing else, so a
          netstandard2.0 TFM could not resolve the dependency at all. -->
     <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
-    <ImplicitUsings>disable</ImplicitUsings>
 
     <PackageId>Enigma.Icons.Avalonia</PackageId>
     <Title>Enigma.Icons.Avalonia — icons for Avalonia</Title>

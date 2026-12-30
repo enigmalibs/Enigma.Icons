@@ -72,7 +72,7 @@ Geometry geometry = PhosphorIconSet.Instance
 | `Size` | `16` | The measured size on both axes |
 | `Stretch` | `Uniform` | `None`, `Uniform`, `UniformToFill`, `Fill` |
 
-Four behaviours are worth stating outright:
+Five behaviours are worth stating outright:
 
 - **`Foreground` inherits.** It re-owns `TextElement.ForegroundProperty`, which is an inheriting
   property, so an icon inside a `Button`, a `MenuItem`, a `TextBlock` — any text scope — picks up
@@ -80,6 +80,9 @@ Four behaviours are worth stating outright:
   resolves to `null` the control paints nothing; it does not fall back to black.
 - **An explicit `Width`/`Height` wins over `Size`.** `Size` is the measured square; the framework's
   own explicit-size coercion takes precedence over it.
+- **`Stretch="None"` is not clipped.** It draws the glyph at its natural size, which is 256 × 256 for a
+  Phosphor icon, so in a 16-pixel control it paints over its neighbours. Set `ClipToBounds="True"` on
+  the icon or on its parent. `UniformToFill` is clipped for you; the other two modes always fit.
 - **`Render` never throws.** A missing glyph, an unresolvable name, or a misbehaving third-party icon
   set all paint nothing — a throwing render pass would take down the XAML previewer's surface for the
   whole window, not just the icon.
@@ -130,12 +133,17 @@ Both take the icon as a positional argument and default `Weight` to `Regular`; `
 a `Brush`, defaulting to black. It is called `IconImage` rather than `IconSource` because it returns
 a `DrawingImage` and Avalonia already has an `IconSource` concept of its own.
 
+`IconImage` is the size of the icon's **view box** (256 × 256 for Phosphor), so icons in equal `Image`
+slots share one scale. `IconGeometry` cannot carry a view box: a `Path` with `Stretch="Uniform"` scales
+the ink itself, so a flat icon such as `Minus` fills the width. Use `ei:Icon` or `IconImage` where icons
+must line up.
+
 ## The extension methods
 
 ```csharp
-Geometry      ToGeometry(this IconGlyph glyph);
-Drawing       ToDrawing(this IconGlyph glyph, IBrush brush);
-DrawingImage  ToDrawingImage(this IconGlyph glyph, IBrush brush);
+Geometry      glyph.ToGeometry();
+Drawing       glyph.ToDrawing(IBrush brush);
+DrawingImage  glyph.ToDrawingImage(IBrush brush);
 ```
 
 They take an `IconGlyph` — from **any** `IIconSet` — so nothing here is Phosphor-specific.
@@ -169,7 +177,8 @@ IIconSet mine = SvgIconSet.FromDirectory("Assets/Icons", name: "House");
 ```
 
 Stroked and translucent layers survive the trip: `ToDrawing` and the control build a `Pen` from the
-layer's stroke width, cap and join, and honour a layer's own stroke colour when it names one. See
+layer's stroke width, cap and join, and honour a layer's own stroke colour when it names one. A
+`stroke="currentColor"` outline takes your brush. See
 [`Enigma.Icons`](https://www.nuget.org/packages/Enigma.Icons) for the set factories and the parser's
 supported subset.
 

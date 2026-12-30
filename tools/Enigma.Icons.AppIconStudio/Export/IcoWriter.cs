@@ -76,10 +76,7 @@ public static class IcoWriter
     /// entries, or holds two frames of the same size.</exception>
     public static byte[] Write(IReadOnlyList<IcoFrame> frames)
     {
-        if (frames is null)
-        {
-            throw new ArgumentNullException(nameof(frames));
-        }
+        ArgumentNullException.ThrowIfNull(frames);
 
         if (frames.Count == 0)
         {

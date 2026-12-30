@@ -1,11 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Shared settings (LangVersion, Nullable, TreatWarningsAsErrors, EnforceCodeStyleInBuild,
-       Authors, Copyright) are inherited from Directory.Build.props — SPEC §3.2. -->
+  <!-- Shared settings (LangVersion, Nullable, ImplicitUsings, TreatWarningsAsErrors,
+       EnforceCodeStyleInBuild, Authors, Copyright) are inherited from Directory.Build.props — SPEC §3.2. -->
   <PropertyGroup>
     <OutputType>Library</OutputType>
     <TargetFrameworks>netstandard2.0;net8.0;net10.0</TargetFrameworks>
-    <ImplicitUsings>disable</ImplicitUsings>
 
     <PackageId>Enigma.Icons.Phosphor</PackageId>
     <Title>Enigma.Icons.Phosphor — the Phosphor artwork as an asset pack</Title>

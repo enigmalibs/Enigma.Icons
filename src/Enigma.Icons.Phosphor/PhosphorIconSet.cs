@@ -136,7 +136,7 @@ public sealed class PhosphorIconSet : IIconSet
     }
 
     /// <summary>Non-throwing lookup by name.</summary>
-    /// <param name="icon">The icon name, in kebab-case, <c>snake_case</c> or PascalCase, case-insensitively.</param>
+    /// <param name="icon">The icon name, in kebab-case, <c>snake_case</c> or PascalCase, case-insensitively and with surrounding whitespace trimmed.</param>
     /// <param name="variant">One of the six weight names, normalized exactly as an icon name is — case-insensitively, with surrounding whitespace trimmed and <c>_</c>, space and tab read as <c>-</c> — or null for <see cref="DefaultVariant"/>.</param>
     /// <param name="glyph">The resolved glyph, or null on a miss.</param>
     /// <returns><see langword="true"/> when the icon was found.</returns>
@@ -163,9 +163,8 @@ public sealed class PhosphorIconSet : IIconSet
             return false;
         }
 
-        // TryParse treats null and empty as a miss, so the null guard sits ahead of normalization
-        // and a null never reaches it — the IIconSet rule SvgIconSet already establishes.
-        if (!PhosphorIconNames.TryParse(icon, out PhosphorIcon parsed))
+        // A null name is a miss for both steps — the IIconSet rule SvgIconSet already establishes.
+        if (!TryResolveIcon(icon, out PhosphorIcon parsed))
         {
             return false;
         }
@@ -174,7 +173,7 @@ public sealed class PhosphorIconSet : IIconSet
     }
 
     /// <summary>Throwing lookup by name.</summary>
-    /// <param name="icon">The icon name, in kebab-case, <c>snake_case</c> or PascalCase, case-insensitively.</param>
+    /// <param name="icon">The icon name, in kebab-case, <c>snake_case</c> or PascalCase, case-insensitively and with surrounding whitespace trimmed.</param>
     /// <param name="variant">One of the six weight names, normalized exactly as an icon name is — case-insensitively, with surrounding whitespace trimmed and <c>_</c>, space and tab read as <c>-</c> — or null for <see cref="DefaultVariant"/>.</param>
     /// <returns>The resolved glyph. Repeated calls for the same pair return the same instance.</returns>
     /// <remarks>
@@ -235,6 +234,23 @@ public sealed class PhosphorIconSet : IIconSet
                 weight,
                 "The value is not a defined PhosphorWeight member.");
         }
+    }
+
+    /// <summary>Finds the icon a name stands for, in any spelling <see cref="IIconSet"/> promises to accept.</summary>
+    private static bool TryResolveIcon(string icon, out PhosphorIcon parsed)
+    {
+        // The generated lookup comes first, on the name as given: a kebab-case name in any casing is
+        // a plain dictionary hit there, with nothing allocated.
+        if (PhosphorIconNames.TryParse(icon, out parsed))
+        {
+            return true;
+        }
+
+        // Then the normalizer SvgIconSet uses, for what that lookup misses: "ADDRESS_BOOK", " acorn ",
+        // "address book". Whatever finds an icon in an SvgIconSet has to find it here too.
+        string? normalized = IconNameNormalizer.TryNormalize(icon);
+
+        return normalized is not null && PhosphorIconNames.TryParse(normalized, out parsed);
     }
 
     private static bool TryResolveWeight(string? variant, out PhosphorWeight weight)

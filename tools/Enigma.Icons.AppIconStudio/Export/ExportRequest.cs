@@ -41,30 +41,11 @@ public sealed class ExportRequest
         IReadOnlyList<int> icoSizes,
         IReadOnlyList<int> pngSizes)
     {
-        if (design is null)
-        {
-            throw new ArgumentNullException(nameof(design));
-        }
-
-        if (outputDirectory is null)
-        {
-            throw new ArgumentNullException(nameof(outputDirectory));
-        }
-
-        if (baseName is null)
-        {
-            throw new ArgumentNullException(nameof(baseName));
-        }
-
-        if (icoSizes is null)
-        {
-            throw new ArgumentNullException(nameof(icoSizes));
-        }
-
-        if (pngSizes is null)
-        {
-            throw new ArgumentNullException(nameof(pngSizes));
-        }
+        ArgumentNullException.ThrowIfNull(design);
+        ArgumentNullException.ThrowIfNull(outputDirectory);
+        ArgumentNullException.ThrowIfNull(baseName);
+        ArgumentNullException.ThrowIfNull(icoSizes);
+        ArgumentNullException.ThrowIfNull(pngSizes);
 
         if (string.IsNullOrWhiteSpace(outputDirectory))
         {

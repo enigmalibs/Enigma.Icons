@@ -55,7 +55,9 @@ and, in the normal icon case, ignores them in favour of the consumer's brush:
 
 | Value | Meaning |
 |---|---|
-| `null` | Inherit the renderer's brush. This is what `"currentColor"` normalizes to, which is what makes "use the consumer's brush" the default. |
+| `Fill` is `null` | Inherit the renderer's brush. This is what `fill="currentColor"` normalizes to, which is what makes "use the consumer's brush" the default. |
+| `Stroke` is `null` | No stroke. `IsStroked` is false. |
+| `Stroke` is `"currentColor"` | Stroke with the renderer's brush. Outline icon sets such as Lucide, Feather and Tabler are drawn this way. |
 | `"none"` | Do not paint. `IsFilled` / `IsStroked` are false. |
 | anything else | The raw SVG paint value, verbatim — `"#112233"`, `"red"`, … |
 
@@ -114,10 +116,10 @@ IconGlyph fromStream = SvgIconParser.Parse(file);   // encoding and BOM detectio
 | `<polyline points>` | Converted to `M … L …` (open). |
 | `<polygon points>` | Converted to `M … L … Z` (closed). |
 | `<g>` | Flattened. Its `transform`, `opacity`, `fill`, `stroke`, `fill-rule` and stroke properties inherit to descendants; a child's own value wins. Nests to any depth. |
-| `transform="…"` | `translate`, `scale`, `rotate` (with and without a centre), `matrix`, `skewX`, `skewY`, and lists thereof — composed with any inherited transform and **baked into the emitted path data**. |
+| `transform="…"` | `translate`, `scale`, `rotate` (with and without a centre), `matrix`, `skewX`, `skewY`, and lists thereof — composed with any inherited transform and **baked into the emitted path data**. `stroke-width` is scaled with it: exactly for uniform scales and rotations, approximately for non-uniform scales and skews. |
 | `opacity` | Multiplied down the inheritance chain into `IconLayer.Opacity`. |
-| `fill`, `fill-rule` | Captured. `"currentColor"` → `null`. `fill-rule="evenodd"` → `IconFillRule.EvenOdd`. |
-| `stroke`, `stroke-width`, `stroke-linecap`, `stroke-linejoin` | Captured on the layer. |
+| `fill`, `fill-rule` | Captured. `fill="currentColor"` → `null`. `fill-rule="evenodd"` → `IconFillRule.EvenOdd`. |
+| `stroke`, `stroke-width`, `stroke-linecap`, `stroke-linejoin` | Captured on the layer. `stroke="currentColor"` stays `"currentColor"`, because a `null` stroke means "not stroked". |
 | `viewBox` | → `IconGlyph.ViewBox`. Absent → derived from `width`/`height` if usable, else `0 0 256 256`. |
 
 When a document carries no `transform`, its `<path d>` reaches you **byte-identical** to the source —
@@ -191,7 +193,8 @@ if (icons.TryGetGlyph("no-such-icon", null, out IconGlyph? missing))
 }
 ```
 
-Two behaviours make an existing icon tree work unchanged: **each subfolder is a variant**, and a
+Two behaviours make an existing icon tree work unchanged: **each subfolder that holds an icon is a
+variant** (a `.git` or `docs` folder is ignored), and a
 `-<variant>` **filename suffix is stripped**, so `bold/acorn-bold.svg` and `bold/acorn.svg` both
 yield `acorn` in variant `bold`. An extracted Phosphor tree needs no renaming at all.
 
@@ -231,6 +234,7 @@ complete immediately and a miss is a dictionary miss rather than an I/O probe �
 | The icon or variant is not in the set — an ordinary **miss** | `TryGetGlyph` returns `false` with a null glyph; `GetGlyph` throws `IconNotFoundException`, whose message names the icon, the variant and the set |
 | The source is present but **broken** — malformed SVG, an unreadable or vanished file, a missing embedded resource | **Both** methods throw: `SvgParseException` (or `InvalidDataException` for a corrupt binary resource) |
 | The directory handed to `FromDirectory` does not exist | `DirectoryNotFoundException`, at construction — discovery is eager |
+| `FromDirectory` looks for variant subfolders but the `.svg` files sit in the directory itself | `ArgumentException` for `variantsFromSubfolders`: pass `false` |
 
 The `Try` prefix governs *absence*, not *corruption*. A miss is a normal outcome you branch on; a
 broken source is a defect, and reporting it as "icon not found" would turn a fixable bug into an

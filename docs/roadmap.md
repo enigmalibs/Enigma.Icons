@@ -32,6 +32,36 @@ Row order is the intended build order — `/build` surfaces the topmost `TODO` f
 | - PHASE05        | Output panel & Generate command                                                 | DONE   | (in FEATURE-4E1F.md)          |
 | - PHASE06        | Documentation (SPEC §18, READMEs, CLAUDE.md)                                    | DONE   | (in FEATURE-4E1F.md)          |
 | FEATURE-0DD4     | Reset button in the app icon studio                                             | DONE   | docs/plan/FEATURE-0DD4.md     |
+| CODE-REVIEW-34E3 | [High] Render currentColor strokes                                              | DONE   | docs/plan/CODE-REVIEW-34E3.md |
+| CODE-REVIEW-44E1 | [High] Keep view box in drawing images                                          | DONE   | docs/plan/CODE-REVIEW-44E1.md |
+| CODE-REVIEW-522A | [Medium] Apply the parsed fill rule                                             | DONE   | docs/plan/CODE-REVIEW-522A.md |
+| CODE-REVIEW-14ED | [Medium] Scale strokes with transforms                                          | DONE   | docs/plan/CODE-REVIEW-14ED.md |
+| CODE-REVIEW-6E4D | [Medium] Reject folders without icons                                           | DONE   | docs/plan/CODE-REVIEW-6E4D.md |
+| CODE-REVIEW-09C1 | [Medium] Split the studio ViewModel                                             | DONE   | docs/plan/CODE-REVIEW-09C1.md |
+| CODE-REVIEW-959A | [Medium] Probe folders off the UI thread                                        | DONE   | docs/plan/CODE-REVIEW-959A.md |
+| CODE-REVIEW-EADD | [Medium] Fix studio layout at 900 px                                            | DONE   | docs/plan/CODE-REVIEW-EADD.md |
+| CODE-REVIEW-246E | [Medium] Fix size-limit overflow                                                | DONE   | docs/plan/CODE-REVIEW-246E.md |
+| CODE-REVIEW-52A3 | [Medium] Test the asset generator                                               | DONE   | docs/plan/CODE-REVIEW-52A3.md |
+| CODE-REVIEW-005B | [Low] Use C# 14 extension blocks                                                | DONE   | docs/plan/CODE-REVIEW-005B.md |
+| CODE-REVIEW-4D67 | [Low] Normalize Phosphor icon names                                             | DONE   | docs/plan/CODE-REVIEW-4D67.md |
+| CODE-REVIEW-A26F | [Low] Share repeated XAML templates                                             | DONE   | docs/plan/CODE-REVIEW-A26F.md |
+| CODE-REVIEW-6696 | [Low] Caption only written files                                                | DONE   | docs/plan/CODE-REVIEW-6696.md |
+| CODE-REVIEW-013A | [Low] Add icons to the desktop apps                                             | DONE   | docs/plan/CODE-REVIEW-013A.md |
+| CODE-REVIEW-C682 | [Low] Log exceptions in desktop apps                                            | DONE   | docs/plan/CODE-REVIEW-C682.md |
+| CODE-REVIEW-B719 | [Low] Fix defaultVariant ParamName                                              | DONE   | docs/plan/CODE-REVIEW-B719.md |
+| CODE-REVIEW-E4D9 | [Low] Evict only the failed cache entry                                         | DONE   | docs/plan/CODE-REVIEW-E4D9.md |
+| CODE-REVIEW-473A | [Low] Resolve stroke brushes once                                               | DONE   | docs/plan/CODE-REVIEW-473A.md |
+| CODE-REVIEW-84AD | [Low] Add last-resort exception handlers                                        | DONE   | docs/plan/CODE-REVIEW-84AD.md |
+| CODE-REVIEW-F677 | [Low] Use ThrowIfNull in the studio                                             | DONE   | docs/plan/CODE-REVIEW-F677.md |
+| CODE-REVIEW-5928 | [Low] Drop ConfigureAwait(true)                                                 | DONE   | docs/plan/CODE-REVIEW-5928.md |
+| CODE-REVIEW-2110 | [Low] Make async app calls cancellable                                          | DONE   | docs/plan/CODE-REVIEW-2110.md |
+| CODE-REVIEW-318C | [Low] Pin the host content root                                                 | DONE   | docs/plan/CODE-REVIEW-318C.md |
+| CODE-REVIEW-61AC | [Low] Assert exact exception types                                              | DONE   | docs/plan/CODE-REVIEW-61AC.md |
+| CODE-REVIEW-E514 | [Low] Document the xunit.v3 3.2.2 pin                                           | DONE   | docs/plan/CODE-REVIEW-E514.md |
+| CODE-REVIEW-EE62 | [Low] Test the net8.0 builds                                                    | DONE   | docs/plan/CODE-REVIEW-EE62.md |
+| CODE-REVIEW-8235 | [Low] Unify static field naming                                                 | DONE   | docs/plan/CODE-REVIEW-8235.md |
+| CODE-REVIEW-C907 | [Low] Centralize ImplicitUsings                                                 | DONE   | docs/plan/CODE-REVIEW-C907.md |
+| CODE-REVIEW-CA3A | [Low] Document Stretch=None overflow                                            | DONE   | docs/plan/CODE-REVIEW-CA3A.md |
 
 `FEATURE-21C4` … `FEATURE-1608` and `FEATURE-0DD4` are single-phase `FEATURE`s — no phase rows.
 `CODE-REVIEW-1FD4` is multi-phase: one phase per accepted review finding, ordered highest-severity

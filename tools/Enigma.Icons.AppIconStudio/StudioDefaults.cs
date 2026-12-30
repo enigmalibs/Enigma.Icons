@@ -9,9 +9,9 @@ namespace Enigma.Icons.AppIconStudio;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <b>Read twice, written once.</b> <see cref="MainWindowViewModel"/>'s property initializers and its
-/// <see cref="MainWindowViewModel.Reset"/> both take their values from here, so the two can never
-/// disagree. Re-stating these literals inside a reset is how a reset button quietly stops restoring
+/// <b>Read twice, written once.</b> The property initializers of <see cref="MainWindowViewModel"/>,
+/// <see cref="IconCatalogViewModel"/> and <see cref="OutputViewModel"/> and their <c>Reset</c> methods
+/// all take their values from here, so the two can never disagree. Re-stating these literals inside a reset is how a reset button quietly stops restoring
 /// the actual defaults the first time one of them is tuned.
 /// </para>
 /// <para>

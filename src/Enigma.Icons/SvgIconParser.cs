@@ -126,14 +126,15 @@ public static class SvgIconParser
     private static MemoryStream ReadBounded(Stream stream, int limit)
     {
         // Never trust stream.Length: the stream may be non-seekable. Read at most limit + 1 bytes;
-        // if the extra byte materializes the document is over the limit.
+        // if the extra byte materializes the document is over the limit. Counted in long, because
+        // limit + 1 overflows an int when the caller lifts the limit with int.MaxValue.
         var buffer = new MemoryStream();
         byte[] chunk = new byte[8192];
-        int total = 0;
+        long total = 0;
 
         while (true)
         {
-            int wanted = Math.Min(chunk.Length, (limit + 1) - total);
+            int wanted = (int)Math.Min(chunk.Length, limit + 1L - total);
             if (wanted <= 0)
             {
                 break;
@@ -175,7 +176,7 @@ public static class SvgIconParser
         return buffer;
     }
 
-    private static SvgParseException TooLarge(int size, int limit)
+    private static SvgParseException TooLarge(long size, int limit)
         => new SvgParseException(
             string.Format(
                 CultureInfo.InvariantCulture,
@@ -396,9 +397,34 @@ public static class SvgIconParser
             context.FillRule,
             context.Fill,
             context.Stroke,
-            context.StrokeWidth,
+            BakeStrokeWidth(context),
             context.StrokeLineCap,
             context.StrokeLineJoin);
+    }
+
+    /// <summary>
+    /// The stroke width in view-box units. The transform is baked into the path data, so the width —
+    /// which SVG measures in the shape's own, untransformed space — has to be scaled along with it.
+    /// </summary>
+    private static double? BakeStrokeWidth(in SvgStyleContext context)
+    {
+        double scale = context.Transform.LengthScale;
+        if (scale == 1.0)
+        {
+            return context.StrokeWidth;
+        }
+
+        if (context.StrokeWidth is double width)
+        {
+            return width * scale;
+        }
+
+        // No width given: SVG's default of 1 is measured in the same untransformed space. A layer that
+        // is not stroked keeps "unspecified", which is what it is.
+        bool isStroked = context.Stroke is not null
+            && !string.Equals(context.Stroke, "none", StringComparison.Ordinal);
+
+        return isStroked ? scale : null;
     }
 
     private static SvgPresentationAttributes ReadPresentation(XmlReader reader)

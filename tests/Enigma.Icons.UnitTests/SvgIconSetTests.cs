@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -72,7 +73,19 @@ public sealed class SvgIconSetTests
 
     [Fact]
     public void FromDirectory_RejectsADefaultVariantThatWasNotDiscovered()
-        => Assert.Throws<ArgumentException>(() => SvgIconSet.FromDirectory(AssetRoot, defaultVariant: "duotone"));
+        => Assert.Throws<ArgumentException>(
+            "defaultVariant", () => SvgIconSet.FromDirectory(AssetRoot, defaultVariant: "duotone"));
+
+    [Fact]
+    public void FromDirectory_NamesDefaultVariantWhenItIsBlank()
+        => Assert.Throws<ArgumentException>(
+            "defaultVariant", () => SvgIconSet.FromDirectory(AssetRoot, defaultVariant: "  "));
+
+    [Fact]
+    public void FromAssembly_NamesDefaultVariantWhenItIsUnknown()
+        => Assert.Throws<ArgumentException>(
+            "defaultVariant",
+            () => SvgIconSet.FromAssembly(typeof(SvgIconSetTests).Assembly, ResourcePrefix, defaultVariant: "duotone"));
 
     [Fact]
     public void FromDirectory_WithoutSubfoldersHasNoVariants()
@@ -96,6 +109,7 @@ public sealed class SvgIconSetTests
         temp.WriteFile("acorn.svg", SquareSvg);
 
         Assert.Throws<ArgumentException>(
+            "defaultVariant",
             () => SvgIconSet.FromDirectory(temp.Path, variantsFromSubfolders: false, defaultVariant: "regular"));
     }
 
@@ -120,6 +134,61 @@ public sealed class SvgIconSetTests
         SvgIconSet set = SvgIconSet.FromDirectory(temp.Path);
 
         Assert.Equal(new[] { "acorn" }, set.IconNames.ToArray());
+    }
+
+    [Fact]
+    public void FromDirectory_IgnoresASubfolderWithoutIcons()
+    {
+        // ".git" sorts before "outline", so it used to become the default variant and every lookup
+        // that named no variant missed.
+        using var temp = new TempDirectory();
+        temp.WriteFile(Path.Combine(".git", "HEAD"), "ref: refs/heads/main");
+        temp.WriteFile(Path.Combine("outline", "acorn.svg"), SquareSvg);
+        temp.WriteFile(Path.Combine("solid", "acorn.svg"), SquareSvg);
+
+        SvgIconSet set = SvgIconSet.FromDirectory(temp.Path);
+
+        Assert.Equal(new[] { "outline", "solid" }, set.Variants);
+        Assert.Equal("outline", set.DefaultVariant);
+        Assert.True(set.TryGetGlyph("acorn", null, out _));
+        Assert.False(set.TryGetGlyph("acorn", "git", out _));
+    }
+
+    [Fact]
+    public void FromDirectory_RejectsADefaultVariantWhoseFolderHoldsNoIcon()
+    {
+        using var temp = new TempDirectory();
+        temp.WriteFile(Path.Combine("docs", "readme.txt"), "not an icon");
+        temp.WriteFile(Path.Combine("solid", "acorn.svg"), SquareSvg);
+
+        Assert.Throws<ArgumentException>(
+            "defaultVariant", () => SvgIconSet.FromDirectory(temp.Path, defaultVariant: "docs"));
+    }
+
+    [Fact]
+    public void FromDirectory_RejectsAFlatFolderReadAsVariants()
+    {
+        using var temp = new TempDirectory();
+        temp.WriteFile("acorn.svg", SquareSvg);
+        temp.WriteFile(Path.Combine("docs", "readme.txt"), "not an icon");
+
+        ArgumentException ex = Assert.Throws<ArgumentException>(() => SvgIconSet.FromDirectory(temp.Path));
+
+        Assert.Equal("variantsFromSubfolders", ex.ParamName);
+        Assert.Single(SvgIconSet.FromDirectory(temp.Path, variantsFromSubfolders: false).IconNames);
+    }
+
+    [Fact]
+    public void FromDirectory_AcceptsARootWithNoIconAnywhere()
+    {
+        // An icon folder the user has not filled yet is a legitimate state, not a wrong argument.
+        using var temp = new TempDirectory();
+
+        SvgIconSet set = SvgIconSet.FromDirectory(temp.Path);
+
+        Assert.Empty(set.Variants);
+        Assert.Empty(set.IconNames);
+        Assert.Null(set.DefaultVariant);
     }
 
     [Fact]
@@ -341,6 +410,37 @@ public sealed class SvgIconSetTests
         IconGlyph second = set.GetGlyph("Acorn", "THIN");
 
         Assert.Same(first, second);
+    }
+
+    [Fact]
+    public void AFailedParse_IsRetriedOnTheNextLookup()
+    {
+        using var temp = new TempDirectory();
+        temp.WriteFile("acorn.svg", "<svg");
+        SvgIconSet set = SvgIconSet.FromDirectory(temp.Path, variantsFromSubfolders: false);
+        Assert.Throws<SvgParseException>(() => set.GetGlyph("acorn"));
+
+        temp.WriteFile("acorn.svg", SquareSvg);
+
+        Assert.Same(set.GetGlyph("acorn"), set.GetGlyph("acorn"));
+    }
+
+    [Fact]
+    public void RemoveExact_KeepsAnEntryThatReplacedTheFailedOne()
+    {
+        // The interleaving, step by step: A and B share a failed entry, A cleans up, C succeeds, and
+        // only then does B clean up.
+        var cache = new ConcurrentDictionary<string, Lazy<object>>();
+        var failed = new Lazy<object>(() => throw new IOException());
+        var healthy = new Lazy<object>(() => new object());
+        cache["acorn"] = failed;
+
+        SvgIconSet.RemoveExact(cache, "acorn", failed);
+        Assert.Empty(cache);
+
+        cache["acorn"] = healthy;
+        SvgIconSet.RemoveExact(cache, "acorn", failed);
+        Assert.Same(healthy, cache["acorn"]);
     }
 
     [Fact]

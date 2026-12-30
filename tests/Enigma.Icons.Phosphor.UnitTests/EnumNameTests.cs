@@ -107,13 +107,10 @@ public sealed class EnumNameTests
     [InlineData("ADDRESSBOOK")]
     public void TryParse_DoesNotAcceptARunOfUpperCaseLetters(string input)
     {
-        // KNOWN GAP, pinned deliberately rather than patched here — see docs/done/FEATURE-3950.md.
-        // The generated normalizer (FEATURE-2DDE, SPEC §8.4) inserts a separator before *every*
-        // upper-case letter, so two upper-case letters in a row never reconstruct the kebab name.
-        // Enigma.Icons' own IconNameNormalizer uses a word-boundary rule and does accept
-        // "ADDRESS_BOOK", so the two IIconSet implementations differ on this one input class.
-        // Fixing it means changing the generator's emitted template and regenerating, which is
-        // FEATURE-2DDE's to own. This test fails the day it is fixed — update it then.
+        // The generated lookup inserts a separator before *every* upper-case letter, so two in a row
+        // never reconstruct the kebab name. PhosphorIconSet does accept "ADDRESS_BOOK": it tries
+        // Enigma.Icons' own normalizer next (CODE-REVIEW-4D67, IconNameParityTests). This lower-level
+        // method documents kebab, snake and Pascal case only.
         Assert.False(PhosphorIconNames.TryParse(input, out PhosphorIcon _));
     }
 

@@ -2,6 +2,50 @@
 
 Release notes for the three packages of the `Enigma.Icons` umbrella, newest first.
 
+## Enigma.Icons (unreleased) Release Notes
+
+### Fixes
+
+- **`stroke="currentColor"` is no longer lost.** The parser turned it into a null `IconLayer.Stroke`,
+  which means "not stroked", so outline icons in the style of Lucide, Feather or Tabler rendered as
+  nothing. The layer now carries `Stroke == "currentColor"` and `IsStroked == true`. **If you read
+  `IconLayer.Stroke` yourself**, map that value to your own brush. `fill="currentColor"` still becomes
+  `null`.
+- **`stroke-width` is scaled with the transform.** The transform was baked into the path but not into the
+  width, so an outline under `transform="scale(10)"` came out ten times too thin. Exact for uniform scales
+  and rotations; for non-uniform scales and skews it is an average, because one number cannot describe
+  the result.
+- **`SvgIconParser.MaxDocumentBytes = int.MaxValue` works for streams.** Every stream was reported as an
+  empty document, which also broke icon sets over files and embedded resources.
+- **A rejected `defaultVariant` is reported under that name.** `ArgumentException.ParamName` was
+  `requested`, a name from inside the library.
+- **`SvgIconSet.FromDirectory` no longer treats every subfolder as a variant.** A folder without icons,
+  such as `.git`, was listed and could even become the default variant.
+- **`SvgIconSet.FromDirectory` rejects a flat folder read with the default arguments.** It returned an
+  empty set; it now throws an `ArgumentException` that tells you to pass `variantsFromSubfolders: false`.
+  A folder with no icon anywhere still gives an empty set.
+
+## Enigma.Icons.Phosphor (unreleased) Release Notes
+
+### Fixes
+
+- **`PhosphorIconSet` accepts every icon-name spelling `SvgIconSet` does.** `"ADDRESS_BOOK"`, `" acorn "`
+  and `"address book"` were misses. `PhosphorIconNames.TryParse` is unchanged.
+
+## Enigma.Icons.Avalonia (unreleased) Release Notes
+
+### Fixes
+
+- **Outline icons drawn with `stroke="currentColor"` now render**, in the control's `Foreground` or the
+  brush you pass.
+- **`ToDrawingImage` and `{ei:IconImage}` keep the icon's view box.** The image was the size of its ink,
+  so `Minus` filled a square slot edge to edge as a thin strip. **Existing usages change size**: most
+  icons become slightly smaller in the same slot, and all of them now share one scale. If you set
+  `DrawingImage.Viewbox` yourself to work around this, you can remove that.
+- **An icon's fill rule is applied.** Every path was filled even-odd, Avalonia's default, whatever the SVG
+  said. Artwork whose subpaths overlap is now solid under `nonzero`, the SVG default, and keeps its holes
+  under `fill-rule="evenodd"`.
+
 ## Enigma.Icons v1.0.0 Release Notes
 
 ### New Features

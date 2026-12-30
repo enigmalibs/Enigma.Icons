@@ -1,4 +1,5 @@
 using System;
+using Avalonia;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Enigma.Icons.Avalonia.Markup;
@@ -52,6 +53,14 @@ public sealed class MarkupExtensionTests
         var extension = new IconImageExtension(PhosphorIcon.Acorn);
 
         Assert.IsType<DrawingImage>(extension.ProvideValue(null!));
+    }
+
+    [AvaloniaFact]
+    public void IconImage_IsTheSizeOfTheViewBox()
+    {
+        var image = Assert.IsType<DrawingImage>(new IconImageExtension(PhosphorIcon.Minus).ProvideValue(null!));
+
+        Assert.Equal(new Size(256, 256), image.Size);
     }
 
     [AvaloniaFact]

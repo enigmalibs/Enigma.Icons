@@ -7,6 +7,8 @@
     <Copyright>Copyright © 2026 Josué Clément</Copyright>
     <LangVersion>14</LangVersion>
     <Nullable>enable</Nullable>
+    <!-- Every file declares its own using directives. -->
+    <ImplicitUsings>disable</ImplicitUsings>
     <!-- Warnings are treated as errors across the whole solution (libraries + tests). -->
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <!-- Enforce the .editorconfig code-style rules (the warning-level subset) at build time. -->

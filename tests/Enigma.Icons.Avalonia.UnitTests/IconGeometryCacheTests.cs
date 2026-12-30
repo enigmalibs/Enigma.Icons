@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Runtime.CompilerServices;
+using System.Runtime.ExceptionServices;
 using Avalonia;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
@@ -27,36 +29,33 @@ public sealed class IconGeometryCacheTests
     private const double MarkOffset = 1000.0;
 
     [AvaloniaFact]
-    public void GetLayerGeometries_ReturnsTheSameArrayForTheSameGlyph()
+    public void GetLayers_ReturnsTheSameArrayForTheSameGlyph()
     {
         IconGlyph glyph = TestGlyphs.Duotone();
 
-        Geometry[] first = IconGeometryCache.GetLayerGeometries(glyph);
-        Geometry[] second = IconGeometryCache.GetLayerGeometries(glyph);
+        CachedLayer[] first = IconGeometryCache.GetLayers(glyph);
+        CachedLayer[] second = IconGeometryCache.GetLayers(glyph);
 
         Assert.Same(first, second);
         Assert.Equal(2, first.Length);
-        Assert.Same(first[0], second[0]);
-        Assert.Same(first[1], second[1]);
     }
 
     [AvaloniaFact]
-    public void GetLayerGeometries_IsIndexAlignedWithTheLayers_SpacersIncluded()
+    public void GetLayers_IsIndexAlignedWithTheLayers_SpacersIncluded()
     {
         // The paint pass skips the fill="none" spacer, but the array must stay index-aligned with
         // IconGlyph.Layers or Icon.DrawLayers would draw the wrong shape for the wrong layer.
         IconGlyph glyph = TestGlyphs.WithSpacer();
 
-        Geometry[] geometries = IconGeometryCache.GetLayerGeometries(glyph);
+        CachedLayer[] layers = IconGeometryCache.GetLayers(glyph);
 
-        Assert.Equal(glyph.Layers.Count, geometries.Length);
-        Assert.All(geometries, Assert.NotNull);
-        Assert.Equal(new Rect(0, 0, 128, 128), geometries[0].Bounds);
-        Assert.Equal(new Rect(0, 0, 64, 64), geometries[1].Bounds);
+        Assert.Equal(glyph.Layers.Count, layers.Length);
+        Assert.Equal(new Rect(0, 0, 128, 128), layers[0].Geometry.Bounds);
+        Assert.Equal(new Rect(0, 0, 64, 64), layers[1].Geometry.Bounds);
     }
 
     [AvaloniaFact]
-    public void GetLayerGeometries_KeysOnTheGlyph_NotOnItsPathString()
+    public void GetLayers_KeysOnTheGlyph_NotOnItsPathString()
     {
         // Two distinct glyph instances that happen to carry identical path data are two keys. Keying
         // on the string is the cache the old comment rejected, and rightly so.
@@ -64,19 +63,19 @@ public sealed class IconGeometryCacheTests
         IconGlyph other = TestGlyphs.SingleFilled();
 
         Assert.NotSame(
-            IconGeometryCache.GetLayerGeometries(one)[0],
-            IconGeometryCache.GetLayerGeometries(other)[0]);
+            IconGeometryCache.GetLayers(one)[0].Geometry,
+            IconGeometryCache.GetLayers(other)[0].Geometry);
     }
 
     [AvaloniaFact]
-    public void GetLayerGeometries_MalformedPathData_ThrowsAndCachesNothing()
+    public void GetLayers_MalformedPathData_ThrowsAndCachesNothing()
     {
         IconGlyph glyph = new IconGlyph(IconViewBox.Default, [new IconLayer("not a path")]);
 
-        Assert.ThrowsAny<Exception>(() => IconGeometryCache.GetLayerGeometries(glyph));
+        Assert.Throws<InvalidDataException>(() => IconGeometryCache.GetLayers(glyph));
 
         // A failed parse must not leave a poisoned entry behind — the next call re-attempts it.
-        Assert.ThrowsAny<Exception>(() => IconGeometryCache.GetLayerGeometries(glyph));
+        Assert.Throws<InvalidDataException>(() => IconGeometryCache.GetLayers(glyph));
     }
 
     [AvaloniaFact]
@@ -134,6 +133,57 @@ public sealed class IconGeometryCacheTests
     }
 
     [AvaloniaFact]
+    public void Render_ResolvesAStrokeColourOnce()
+    {
+        var icon = new Icon
+        {
+            IconSet = new SingleGlyphIconSet(Stroked("#123456")),
+            IconName = "only",
+            Foreground = Brushes.Black,
+        };
+
+        var first = Assert.IsAssignableFrom<IImmutableSolidColorBrush>(StrokeBrushOf(icon));
+
+        Assert.Equal(Color.FromRgb(0x12, 0x34, 0x56), first.Color);
+        Assert.Same(first, StrokeBrushOf(icon));
+    }
+
+    [AvaloniaTheory]
+    [InlineData("currentColor")]
+    [InlineData("url(#gradient)")]
+    [InlineData("nonsense")]
+    public void Render_WithoutAUsableStrokeColour_FollowsTheForegroundAndThrowsNothing(string stroke)
+    {
+        var icon = new Icon
+        {
+            IconSet = new SingleGlyphIconSet(Stroked(stroke)),
+            IconName = "only",
+            Foreground = Brushes.Teal,
+        };
+
+        // First-chance, because the exceptions this is about were caught again on every frame. Other
+        // threads may throw what they like meanwhile.
+        int renderThread = Environment.CurrentManagedThreadId;
+        int thrown = 0;
+        void OnFirstChance(object? sender, FirstChanceExceptionEventArgs e)
+            => thrown += Environment.CurrentManagedThreadId == renderThread ? 1 : 0;
+
+        AppDomain.CurrentDomain.FirstChanceException += OnFirstChance;
+        try
+        {
+            Assert.Equal(Colors.Teal, Assert.IsAssignableFrom<ISolidColorBrush>(StrokeBrushOf(icon)).Color);
+            icon.Foreground = Brushes.Red;
+            Assert.Equal(Colors.Red, Assert.IsAssignableFrom<ISolidColorBrush>(StrokeBrushOf(icon)).Color);
+        }
+        finally
+        {
+            AppDomain.CurrentDomain.FirstChanceException -= OnFirstChance;
+        }
+
+        Assert.Equal(0, thrown);
+    }
+
+    [AvaloniaFact]
     public void Render_MalformedPathData_PaintsNothingRatherThanThrowing()
     {
         var icon = new Icon
@@ -156,7 +206,7 @@ public sealed class IconGeometryCacheTests
         Geometry second = glyph.ToGeometry();
 
         Assert.NotSame(first, second);
-        Assert.NotSame(IconGeometryCache.GetLayerGeometries(glyph)[0], first);
+        Assert.NotSame(IconGeometryCache.GetLayers(glyph)[0].Geometry, first);
     }
 
     [AvaloniaFact]
@@ -171,8 +221,14 @@ public sealed class IconGeometryCacheTests
         var secondLeaf = (GeometryDrawing)second.Children[0];
 
         Assert.NotSame(firstLeaf.Geometry, secondLeaf.Geometry);
-        Assert.NotSame(IconGeometryCache.GetLayerGeometries(glyph)[0], firstLeaf.Geometry);
+        Assert.NotSame(IconGeometryCache.GetLayers(glyph)[0].Geometry, firstLeaf.Geometry);
     }
+
+    private static IconGlyph Stroked(string stroke)
+        => new(IconViewBox.Default, [new IconLayer(TestGlyphs.SquarePath, stroke: stroke)]);
+
+    private static IBrush? StrokeBrushOf(Icon icon)
+        => Assert.Single(RenderRecorder.Leaves(RenderRecorder.Record(icon, 64, 64))).Pen?.Brush;
 
     /// <summary>The recorded bounds of each painted layer, in glyph coordinates.</summary>
     /// <remarks>
@@ -198,9 +254,9 @@ public sealed class IconGeometryCacheTests
     /// <summary>Translates every cached layer of the glyph, so a later render betrays where it read from.</summary>
     private static void MarkEveryCachedLayer(IconGlyph glyph)
     {
-        foreach (Geometry geometry in IconGeometryCache.GetLayerGeometries(glyph))
+        foreach (CachedLayer layer in IconGeometryCache.GetLayers(glyph))
         {
-            geometry.Transform = new TranslateTransform(MarkOffset, 0);
+            layer.Geometry.Transform = new TranslateTransform(MarkOffset, 0);
         }
     }
 
@@ -212,7 +268,7 @@ public sealed class IconGeometryCacheTests
     private static WeakReference CacheAGlyphAndForgetIt()
     {
         IconGlyph glyph = TestGlyphs.SingleFilled();
-        Assert.Single(IconGeometryCache.GetLayerGeometries(glyph));
+        Assert.Single(IconGeometryCache.GetLayers(glyph));
         return new WeakReference(glyph);
     }
 

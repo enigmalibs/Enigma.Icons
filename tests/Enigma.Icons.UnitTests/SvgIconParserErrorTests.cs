@@ -182,6 +182,54 @@ public sealed class SvgIconParserErrorTests
     }
 
     [Fact]
+    public void Parse_AcceptsAStreamWhenTheLimitIsLifted()
+    {
+        // int.MaxValue is how a caller says "no limit". The read used to compute limit + 1 in int
+        // arithmetic, overflow, read nothing, and call the document empty.
+        const string Svg = "<svg><path d=\"M 0,0\" /></svg>";
+        int original = SvgIconParser.MaxDocumentBytes;
+        try
+        {
+            SvgIconParser.MaxDocumentBytes = int.MaxValue;
+            using var stream = new MemoryStream(Encoding.UTF8.GetBytes(Svg));
+
+            Assert.Single(SvgIconParser.Parse(stream).Layers);
+        }
+        finally
+        {
+            SvgIconParser.MaxDocumentBytes = original;
+        }
+    }
+
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(-1, false)]
+    public void Parse_HoldsAStreamToTheExactLimit(int slack, bool accepted)
+    {
+        const string Svg = "<svg><path d=\"M 0,0\" /></svg>";
+        byte[] bytes = Encoding.UTF8.GetBytes(Svg);
+        int original = SvgIconParser.MaxDocumentBytes;
+        try
+        {
+            SvgIconParser.MaxDocumentBytes = bytes.Length + slack;
+            using var stream = new MemoryStream(bytes);
+
+            if (accepted)
+            {
+                Assert.Single(SvgIconParser.Parse(stream).Layers);
+            }
+            else
+            {
+                Assert.Throws<SvgParseException>(() => SvgIconParser.Parse(stream));
+            }
+        }
+        finally
+        {
+            SvgIconParser.MaxDocumentBytes = original;
+        }
+    }
+
+    [Fact]
     public void MaxDocumentBytes_RejectsANonPositiveLimit()
     {
         int original = SvgIconParser.MaxDocumentBytes;

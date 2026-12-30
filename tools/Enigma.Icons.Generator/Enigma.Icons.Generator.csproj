@@ -1,11 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Shared settings (LangVersion, Nullable, TreatWarningsAsErrors, EnforceCodeStyleInBuild,
-       Authors, Copyright) are inherited from Directory.Build.props — SPEC §3.2. -->
+  <!-- Shared settings (LangVersion, Nullable, ImplicitUsings, TreatWarningsAsErrors,
+       EnforceCodeStyleInBuild, Authors, Copyright) are inherited from Directory.Build.props — SPEC §3.2. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
-    <ImplicitUsings>disable</ImplicitUsings>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
@@ -16,5 +15,10 @@
        library would buy it nothing while coupling asset regeneration to the library's build state.
        Enigma.Icons.Phosphor has no csproj yet either (SPEC §16.2) — the generated files are inert
        committed data until FEATURE-3950 packages them. -->
+
+  <!-- Every type in the tool is internal; the tests call Main and nothing else is exposed for them. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Enigma.Icons.Generator.UnitTests" />
+  </ItemGroup>
 
 </Project>

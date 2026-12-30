@@ -47,7 +47,8 @@ The test runner is Microsoft.Testing.Platform, selected by `global.json` (SPEC �
 
 > As of FEATURE-469B the slnx held **all eight** 1.0.0 end-state projects (SPEC §3.4) — every path
 > above exists. `FEATURE-4E1F` has since appended the two **non-packable** app-icon-studio projects
-> (`tools/Enigma.Icons.AppIconStudio` and its `.UnitTests`), so the file now holds **ten**.
+> (`tools/Enigma.Icons.AppIconStudio` and its `.UnitTests`) and `CODE-REVIEW-52A3` has added
+> `tests/Enigma.Icons.Generator.UnitTests`, so the file now holds **eleven**.
 > `dotnet pack` still applies to the same three packable ones: `Enigma.Icons`,
 > `Enigma.Icons.Phosphor` and `Enigma.Icons.Avalonia`. FEATURE-718F has since written the four READMEs to their shipped
 > state, and **FEATURE-74DC has completed 1.0.0 release preparation** — all three packages carry
@@ -105,7 +106,7 @@ still applies to exactly `Enigma.Icons`, `Enigma.Icons.Phosphor` and `Enigma.Ico
 ## Hard rules (SPEC §2)
 
 1. **Zero-warning builds.** `TreatWarningsAsErrors` and `EnforceCodeStyleInBuild` are on solution-wide — a warning is a build failure. **Exception to watch:** Avalonia's XAML compiler logs its `AVLN*` diagnostics from an MSBuild task, and `TreatWarningsAsErrors` does **not** promote those — the build reports `Build succeeded` with warnings. Read the warning count on any project that compiles `.axaml`; do not trust the exit code alone.
-2. **`ImplicitUsings` is `disable`** in every csproj; every file declares its own `using` directives.
+2. **`ImplicitUsings` is `disable`**, set once in `Directory.Build.props` and never in a csproj; every file declares its own `using` directives.
 3. **`Nullable` enable** everywhere; no `!` without a commented justification.
 4. **`LangVersion 14`.**
 5. **Central Package Management** — versions live only in `Directory.Packages.props`; a `<PackageReference>` never carries `Version=`.

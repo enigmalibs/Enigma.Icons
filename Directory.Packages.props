@@ -19,6 +19,9 @@
     <PackageVersion Include="Avalonia.Fonts.Inter" Version="12.1.0" />
     <PackageVersion Include="Avalonia.Headless" Version="12.1.0" />
     <PackageVersion Include="Avalonia.Headless.XUnit" Version="12.1.0" />
+    <!-- The real render backend, for Enigma.Icons.Avalonia.UnitTests only. Every desktop app already
+         resolves it through Avalonia.Desktop; the package itself does not reference it. -->
+    <PackageVersion Include="Avalonia.Skia" Version="12.1.0" />
     <!-- Part of the same coupled set: it ships lock-step with Avalonia and must carry the identical
          version. Referenced by exactly one project — tools/Enigma.Icons.AppIconStudio, which is NOT
          packable (FEATURE-4E1F) — so it never enters a .nupkg dependency graph and SPEC §2.10 is
@@ -34,7 +37,9 @@
     <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.10" />
   </ItemGroup>
 
-  <!-- Tests -->
+  <!-- Tests. xunit.v3 stays on 3.x although 4.x is out: Avalonia.Headless.XUnit requires
+       xunit.v3.extensibility.core [3.2.2, 4.0.0), still so in its newest version, 12.2.2 (checked on
+       2026-12-30). Move every test project to 4.x once an Avalonia release accepts it (SPEC §3.3). -->
   <ItemGroup>
     <PackageVersion Include="xunit.v3" Version="3.2.2" />
   </ItemGroup>
