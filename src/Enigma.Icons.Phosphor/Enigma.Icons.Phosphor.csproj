@@ -14,6 +14,7 @@
 
     <PackageReleaseNotes>Enigma.Icons.Phosphor 1.1.0 — PhosphorIconSet accepts every icon-name spelling SvgIconSet does, such as "ADDRESS_BOOK" or "address book". The public API and the artwork (Phosphor Icons 2.1.1) are unchanged. See RELEASENOTES.md for the full details.</PackageReleaseNotes>
 
+    <PackageIcon>enigma-icons-128.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageLicenseFile>LICENSE.md</PackageLicenseFile>
     <RepositoryUrl>https://github.com/enigmalibs/Enigma.Icons</RepositoryUrl>
@@ -43,6 +44,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="..\..\packaging\icon\enigma-icons-128.png" Pack="true" PackagePath="\" />
     <None Include="README.md" Pack="true" PackagePath="\" />
     <None Include="..\..\LICENSE.md" Pack="true" PackagePath="\" />
     <!-- A licence obligation, not a courtesy, and the reason this file is packed HERE and nowhere

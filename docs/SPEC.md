@@ -67,6 +67,7 @@ Enigma.Icons/                                  git repo, default branch: main
 ├─ CLAUDE.md
 ├─ packaging/                                  pack.sh · pack.ps1 · pack.bat (post-1.0): clean, then pack
 │                                              the three libraries into artifacts/
+│   └─ icon/enigma-icons-128.png              packed into all three packages — §10.5
 ├─ src/
 │   ├─ Enigma.Icons/                           packable
 │   │   ├─ Enigma.Icons.csproj
@@ -1291,7 +1292,10 @@ to re-derive:
 repository had been planned under. It is an identifier that every consumer's XAML contains, so changing it
 would be a breaking change. 1.0.0 used it for the links too, which lead to a page that does not exist (`FEATURE-73B3`).
 
-No `PackageIcon` on any package (matching `Enigma.Logging`).
+**Every package has the same icon** (`FEATURE-105A`): `packaging/icon/enigma-icons-128.png`, packed at the
+root of the package and named by `<PackageIcon>enigma-icons-128.png</PackageIcon>`. It is a copy of
+`Apps/final3/icons/png/enigma-icons-128.png` from the Branding folder. 128 × 128 is the size NuGet
+recommends. 1.0.0 had no icon.
 
 ---
 

@@ -17,6 +17,7 @@
 
     <PackageReleaseNotes>Enigma.Icons.Avalonia 1.1.0 — rendering fixes; the public API is unchanged. ToDrawingImage and {ei:IconImage} keep the icon's view box, so most icons become slightly smaller in the same slot and all share one scale. Outline icons drawn with stroke="currentColor" render, and an icon's fill rule is applied. The minimum Avalonia version stays 12.1.0. See RELEASENOTES.md for the full details.</PackageReleaseNotes>
 
+    <PackageIcon>enigma-icons-128.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageLicenseFile>LICENSE.md</PackageLicenseFile>
     <RepositoryUrl>https://github.com/enigmalibs/Enigma.Icons</RepositoryUrl>
@@ -46,6 +47,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="..\..\packaging\icon\enigma-icons-128.png" Pack="true" PackagePath="\" />
     <None Include="README.md" Pack="true" PackagePath="\" />
     <None Include="..\..\LICENSE.md" Pack="true" PackagePath="\" />
     <!-- THIRD-PARTY-NOTICES.md is deliberately NOT packed here (SPEC §14.2). Phosphor's MIT

@@ -4,6 +4,10 @@ Release notes for the three packages of the `Enigma.Icons` umbrella, newest firs
 
 ## Enigma.Icons v1.1.0 Release Notes
 
+### New Features
+
+- **The package has an icon**, shown on nuget.org and in package managers.
+
 ### Fixes
 
 - **`stroke="currentColor"` is no longer lost.** The parser turned it into a null `IconLayer.Stroke`,
@@ -41,6 +45,10 @@ None, as before.
 
 ## Enigma.Icons.Phosphor v1.1.0 Release Notes
 
+### New Features
+
+- **The package has an icon**, shown on nuget.org and in package managers.
+
 ### Fixes
 
 - **`PhosphorIconSet` accepts every icon-name spelling `SvgIconSet` does.** `"ADDRESS_BOOK"`, `" acorn "`
@@ -62,6 +70,10 @@ values of `PhosphorIcon`. Target frameworks: **`netstandard2.0`**, **`net8.0`**,
 1.1.0.
 
 ## Enigma.Icons.Avalonia v1.1.0 Release Notes
+
+### New Features
+
+- **The package has an icon**, shown on nuget.org and in package managers.
 
 ### Fixes
 

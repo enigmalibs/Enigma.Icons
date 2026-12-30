@@ -92,8 +92,8 @@ runs `dotnet pack -c Release` on each library.
 
 This writes `./artifacts/<PackageId>.X.Y.Z.nupkg` plus a matching `.snupkg` for each. `./artifacts/`
 is git-ignored. Confirm the version in each filename matches the tag, and inspect the contents: each
-package bundles `README.md` and `LICENSE.md`, `Enigma.Icons.Phosphor` **also** bundles
-`THIRD-PARTY-NOTICES.md` (a licence obligation — the other two must not), and the dependency groups
+package bundles `README.md`, `LICENSE.md` and the icon `enigma-icons-128.png`, `Enigma.Icons.Phosphor`
+**also** bundles `THIRD-PARTY-NOTICES.md` (a licence obligation — the other two must not), and the dependency groups
 read as expected: `Enigma.Icons` with no dependencies, `Enigma.Icons.Phosphor` on `Enigma.Icons`
 X.Y.Z, `Enigma.Icons.Avalonia` on `Enigma.Icons.Phosphor` X.Y.Z plus `Avalonia`.
 

@@ -14,6 +14,7 @@
 
     <PackageReleaseNotes>Enigma.Icons 1.1.0 — bug fixes for your own .svg files; the public API is unchanged. Outline icons drawn with stroke="currentColor" are no longer lost: IconLayer.Stroke now carries "currentColor", so map it to your brush if you read that property yourself. Stroke widths follow transforms, SvgIconSet.FromDirectory ignores folders without icons, and MaxDocumentBytes = int.MaxValue works for streams. See RELEASENOTES.md for the full details.</PackageReleaseNotes>
 
+    <PackageIcon>enigma-icons-128.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageLicenseFile>LICENSE.md</PackageLicenseFile>
     <RepositoryUrl>https://github.com/enigmalibs/Enigma.Icons</RepositoryUrl>
@@ -31,6 +32,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Include="..\..\packaging\icon\enigma-icons-128.png" Pack="true" PackagePath="\" />
     <None Include="README.md" Pack="true" PackagePath="\" />
     <None Include="..\..\LICENSE.md" Pack="true" PackagePath="\" />
   </ItemGroup>

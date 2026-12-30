@@ -1,4 +1,4 @@
-**Status:** TODO
+**Status:** DONE
 **Type:** FEATURE
 **Branch:** `feature/feature-105a-package-icon`
 **Run:** feature/2026-12-30-package-icon
