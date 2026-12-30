@@ -5,10 +5,11 @@
   </PropertyGroup>
 
   <!-- Avalonia ecosystem — version-coupled, ALWAYS bumped together, never individually.
-       Bumped 12.0.4 -> 12.1.0 for the 1.0.0 release (FEATURE-74DC). This is the published dependency
-       floor for Enigma.Icons.Avalonia consumers, so a bump here is a compatibility decision, not
-       housekeeping. Note the set no longer matches /home/jo/Dev/Draw, which is still on 12.0.4 —
-       Draw is a reference point, not a constraint.
+       "Avalonia" is the one entry here that ships: its version is the MINIMUM an app needs to install
+       Enigma.Icons.Avalonia. An app on a newer version is unaffected by it; an app pinned to an older one
+       fails to restore (NU1605). So it stays at 12.1.0 although 12.2.2 is out (checked on 2026-12-30, the
+       tests pass on both). Raise it only when the library needs a newer API, or when the minimum has a
+       known vulnerability, and say so in RELEASENOTES.md (SPEC §3.3).
        AvaloniaUI.DiagnosticsSupport is versioned independently of Avalonia but belongs to the
        same coupled set (dotnet-release). There is no Avalonia.Diagnostics for Avalonia 12; never
        reintroduce that id. -->
@@ -31,10 +32,11 @@
     <PackageVersion Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3" />
   </ItemGroup>
 
-  <!-- Gallery sample and the app-icon studio tool -->
+  <!-- Gallery sample and the app-icon studio tool: neither ships. Microsoft.Extensions.Hosting stays on
+       10.x, the version of .NET both apps target; 11.x is not an LTS release. -->
   <ItemGroup>
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.10" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.16" />
   </ItemGroup>
 
   <!-- Tests. xunit.v3 stays on 3.x although 4.x is out: Avalonia.Headless.XUnit requires

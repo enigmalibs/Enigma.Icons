@@ -65,6 +65,9 @@ Enigma.Icons/                                  git repo, default branch: main
 ├─ RELEASENOTES.md
 ├─ THIRD-PARTY-NOTICES.md                      Phosphor MIT — §14.2
 ├─ CLAUDE.md
+├─ packaging/                                  pack.sh · pack.ps1 · pack.bat (post-1.0): clean, then pack
+│                                              the three libraries into artifacts/
+│   └─ icon/enigma-icons-128.png              packed into all three packages — §10.5
 ├─ src/
 │   ├─ Enigma.Icons/                           packable
 │   │   ├─ Enigma.Icons.csproj
@@ -226,7 +229,7 @@ project until `CODE-REVIEW-C907` moved it here, so that a new project cannot for
   </PropertyGroup>
 
   <!-- Avalonia ecosystem — version-coupled, ALWAYS bumped together, never individually.
-       Version aligned with /home/jo/Dev/Draw, the house's current Avalonia 12 project.
+       "Avalonia" is the minimum an app needs to install Enigma.Icons.Avalonia: see below.
        AvaloniaUI.DiagnosticsSupport is versioned independently of Avalonia but belongs to the
        same coupled set (dotnet-release). -->
   <ItemGroup>
@@ -243,7 +246,7 @@ project until `CODE-REVIEW-C907` moved it here, so that a new project cannot for
   <!-- Gallery sample -->
   <ItemGroup>
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.10" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.16" />
   </ItemGroup>
 
   <!-- Tests -->
@@ -260,8 +263,12 @@ project until `CODE-REVIEW-C907` moved it here, so that a new project cannot for
 > All were verified by a green Release build and the full 434-test suite at that version.
 >
 > - The Avalonia set **moves as a unit** — never mix versions within it. `Avalonia` is the only id of
->   the group that ships in a package, so bumping it raises the published dependency floor for
->   `Enigma.Icons.Avalonia` consumers: treat it as a compatibility decision, not housekeeping.
+>   the group that ships in a package, and its version is the **minimum** an app needs to install
+>   `Enigma.Icons.Avalonia`. An app on a newer version is unaffected by it; an app pinned to an older one
+>   fails to restore (`NU1605`). **Keep it as low as the library allows**: raise it only when the library
+>   needs a newer API, or when the minimum has a known vulnerability, and record it in `RELEASENOTES.md`.
+>   Reviewed on 2026-12-30 (`FEATURE-8BCE`): 12.1.0 stays although 12.2.2 is out. The packed libraries,
+>   compiled for 12.1.0, pass the Avalonia tests on 12.1.6 and 12.2.2.
 > - `AvaloniaUI.DiagnosticsSupport` belongs to the coupled set but is versioned on its **own** line —
 >   it can never share the Avalonia version number.
 > - `Avalonia.Headless.XUnit` 12.1.0's nuspec declares a dependency on
@@ -270,14 +277,14 @@ project until `CODE-REVIEW-C907` moved it here, so that a new project cannot for
 >   Avalonia bump**; a v2-based headless package would break the whole Avalonia test project.
 > - **There is no `Avalonia.Diagnostics` for Avalonia 12** — its newest version is 11.3.12. The
 >   Avalonia 12 replacement is `AvaloniaUI.DiagnosticsSupport`. Do not reintroduce the old id.
-> - `/home/jo/Dev/Draw` remains on Avalonia 12.0.4 / DiagnosticsSupport 2.2.1. It is a house
->   reference point, **not** a constraint — this solution is deliberately ahead of it as of 1.0.0.
 > - **`xunit.v3` is held at 3.2.2, although 4.x is out** (4.0.4 on 2026-12-30) and the house rule asks for
 >   it. `Avalonia.Headless.XUnit` requires `xunit.v3.extensibility.core` `[3.2.2, 4.0.0)`, and its newest
 >   version, 12.2.2, still does. When an Avalonia release accepts 4.x, move the Avalonia set first, then
 >   every test project at once: the version is central, and two xUnit generations in one solution are not
 >   worth it (`CODE-REVIEW-E514`).
-> - `CommunityToolkit.Mvvm` 8.4.2 was already current at the 1.0.0 release.
+> - `CommunityToolkit.Mvvm` 8.4.2 is still the newest version. `Microsoft.Extensions.Hosting` moved to
+>   10.0.16 with `FEATURE-8BCE` and stays on 10.x, the version of .NET the two apps target: 11.x is not an
+>   LTS release. Neither ships in a package.
 >
 > **A known house inconsistency, resolved here:** `Draw` uses the `xunit.v3.mtp-v2` 3.2.2
 > meta-package, while `Enigma.Logging` and the `xunit-v3` skill use `xunit.v3` 3.2.2. This solution
@@ -1276,13 +1283,19 @@ Every packable csproj uses these exact values — they are authoritative, not a 
 to re-derive:
 
 ```xml
-<RepositoryUrl>https://github.com/josueclement/Enigma.Icons</RepositoryUrl>
-<PackageProjectUrl>https://github.com/josueclement/Enigma.Icons</PackageProjectUrl>
+<RepositoryUrl>https://github.com/enigmalibs/Enigma.Icons</RepositoryUrl>
+<PackageProjectUrl>https://github.com/enigmalibs/Enigma.Icons</PackageProjectUrl>
 <RepositoryType>git</RepositoryType>
 ```
 
-No `PackageIcon` on any package (matching `Enigma.Logging`). The same URL is the XAML namespace URI
-(§10.3) — one string, three uses.
+**The XAML namespace URI (§10.3) is a different string**: it keeps `josueclement`, the owner the
+repository had been planned under. It is an identifier that every consumer's XAML contains, so changing it
+would be a breaking change. 1.0.0 used it for the links too, which lead to a page that does not exist (`FEATURE-73B3`).
+
+**Every package has the same icon** (`FEATURE-105A`): `packaging/icon/enigma-icons-128.png`, packed at the
+root of the package and named by `<PackageIcon>enigma-icons-128.png</PackageIcon>`. It is a copy of
+`Apps/final3/icons/png/enigma-icons-128.png` from the Branding folder. 128 × 128 is the size NuGet
+recommends. 1.0.0 had no icon.
 
 ---
 

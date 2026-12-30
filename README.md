@@ -9,9 +9,9 @@ at all**, and **`Enigma.Icons.Phosphor` has zero third-party dependencies**: it 
 package dependency, the sibling `Enigma.Icons`. All 1,512 Phosphor icons ship in all six weights,
 duotone included.
 
-> **What's new in 1.0** — first release of the Enigma.Icons umbrella — three sibling packages: the
-> framework-agnostic core, the Phosphor asset pack, and the Avalonia renderer. See the
-> [release notes](RELEASENOTES.md).
+> **What's new in 1.1** — bug fixes, with an unchanged API: outline icons drawn with
+> `stroke="currentColor"` render, and `ToDrawingImage` / `{ei:IconImage}` keep the icon's view box, so
+> images may change size. See the [release notes](RELEASENOTES.md).
 
 ## Packages
 

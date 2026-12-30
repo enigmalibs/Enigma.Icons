@@ -16,6 +16,10 @@ dotnet test --solution Enigma.Icons.slnx
 dotnet pack src/<Project>/<Project>.csproj -c Release
 ```
 
+`packaging/pack.sh` (and `pack.ps1` / `pack.bat` on Windows) packs all three libraries into `artifacts/`.
+It starts with `git clean -dxf`, which deletes **every untracked file**: run it in a scratch clone, never in
+the user's working tree.
+
 Regenerate the Phosphor assets — extract the pinned snapshot first, then run the generator
 (SPEC §8.1):
 
@@ -51,10 +55,11 @@ The test runner is Microsoft.Testing.Platform, selected by `global.json` (SPEC �
 > `tests/Enigma.Icons.Generator.UnitTests`, so the file now holds **eleven**.
 > `dotnet pack` still applies to the same three packable ones: `Enigma.Icons`,
 > `Enigma.Icons.Phosphor` and `Enigma.Icons.Avalonia`. FEATURE-718F has since written the four READMEs to their shipped
-> state, and **FEATURE-74DC has completed 1.0.0 release preparation** — all three packages carry
-> `<Version>1.0.0</Version>` and `<PackageReleaseNotes>`, `RELEASENOTES.md` is filled, and the
-> pack/tag/push runbook lives in **`docs/RELEASE.md`**. The 1.0.0 line is therefore feature-complete.
-> **No post-1.0 item bumps a version** — 1.0.0 was never published, so they all fold into it.
+> state. **1.0.0 is published** on nuget.org and tagged, and **`FEATURE-73B3` has prepared 1.1.0** —
+> all three packages carry `<Version>1.1.0</Version>` and `<PackageReleaseNotes>`, and `RELEASENOTES.md`
+> is filled. The pack/tag/push runbook, with the rule that picks the next version, lives in
+> **`docs/RELEASE.md`**. A change to a library after that goes under an `(unreleased)` heading in
+> `RELEASENOTES.md`.
 > **`CODE-REVIEW-1FD4` (review fixes) is `DONE`** — all four phases landed, and its completion docs
 > record the two findings deliberately left as-is, so do not re-raise them. **`FEATURE-4E1F` (the
 > app-icon studio, SPEC §18) is `DONE`** — six phases, two new non-packable projects, nothing under
@@ -68,8 +73,7 @@ The test runner is Microsoft.Testing.Platform, selected by `global.json` (SPEC �
 **Releasing is the user's job, never the agent's.** `docs/RELEASE.md` is a runbook to *print and
 follow*, not to execute: the merge to `main`, `git tag`, the publish `dotnet pack` and
 `dotnet nuget push` are all outward-facing and belong to the user. The NuGet API key is a secret —
-never store, commit, or echo it. Note the repo currently has **no `git remote`**, so the publish path
-cannot run until one is added.
+never store, commit, or echo it.
 
 Run the two desktop apps — the gallery is how rendering is verified by eye, the studio is how an
 application icon gets made:

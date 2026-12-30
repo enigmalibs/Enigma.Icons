@@ -13,13 +13,21 @@ Three libraries publish **together, at the same version, under one tag**:
 Everything under `samples/` (the gallery) and `tools/` (the asset generator) is `IsPackable=false`
 and ships as source only — it is never published.
 
-Replace `X.Y.Z` with the version being released (e.g. `1.0.0`) throughout. The version lives in each
+Replace `X.Y.Z` with the version being released (e.g. `1.1.0`) throughout. The version lives in each
 of the three library csprojs (`<Version>`), and all three must agree.
 
 ## 1. Pre-release checks
 
 Run from the repository root, on the branch that will be merged:
 
+- [ ] The version follows from the public API, compared with the last published version (`A.B.C`):
+      unchanged → next minor version, changed → next major version. For each library:
+      ```bash
+      dotnet pack src/<Project>/<Project>.csproj -c Release -o ./artifacts/api \
+        -p:EnablePackageValidation=true -p:PackageValidationBaselineVersion=A.B.C
+      ```
+      It fails on anything removed or changed. Add `-p:EnableStrictModeForBaselineValidation=true` to see
+      additions too; that mode also reports the assembly version (`CP0003`), which is expected.
 - [ ] `<Version>X.Y.Z</Version>` set in **all three** library csprojs, and identical across them.
 - [ ] `RELEASENOTES.md` has an `X.Y.Z` section for **each** of the three packages
       (`## Enigma.Icons[.X] vX.Y.Z Release Notes`, newest-first; any `(unreleased)` heading renamed
@@ -59,8 +67,8 @@ git pull
 ## 3. Tag the release
 
 All three packages ship under a **single shared tag**. Match the repo's existing tag convention — run
-`git tag` to see how prior releases were tagged (bare `X.Y.Z` vs. `vX.Y.Z`). The repo had no tags at
-1.0.0, so the convention is a **bare** `X.Y.Z` tag. Tag the merge commit and push the tag:
+`git tag` to see how prior releases were tagged (bare `X.Y.Z` vs. `vX.Y.Z`). The convention is
+a **bare** `X.Y.Z` tag, as for `1.0.0`. Tag the merge commit and push the tag:
 
 ```bash
 git tag X.Y.Z
@@ -69,19 +77,23 @@ git push origin X.Y.Z
 
 ## 4. Pack
 
-`GeneratePackageOnBuild` is **off** for all three libraries, so no `.nupkg` is produced on an ordinary
-build — pack explicitly in Release to get the artifacts you publish:
+`GeneratePackageOnBuild` is **off** for all three libraries, so an ordinary build produces no `.nupkg`.
+Pack with the script for your system:
 
 ```bash
-dotnet pack src/Enigma.Icons/Enigma.Icons.csproj                   -c Release -o ./artifacts
-dotnet pack src/Enigma.Icons.Phosphor/Enigma.Icons.Phosphor.csproj -c Release -o ./artifacts
-dotnet pack src/Enigma.Icons.Avalonia/Enigma.Icons.Avalonia.csproj -c Release -o ./artifacts
+./packaging/pack.sh          # Linux
+.\packaging\pack.bat         # Windows, cmd
+.\packaging\pack.ps1         # Windows, PowerShell
 ```
+
+**It starts with `git clean -dxf`, which deletes every file git does not track**: build output, IDE
+folders, and new files you have not added yet. It stops before that if the three versions differ. Then it
+runs `dotnet pack -c Release` on each library.
 
 This writes `./artifacts/<PackageId>.X.Y.Z.nupkg` plus a matching `.snupkg` for each. `./artifacts/`
 is git-ignored. Confirm the version in each filename matches the tag, and inspect the contents: each
-package bundles `README.md` and `LICENSE.md`, `Enigma.Icons.Phosphor` **also** bundles
-`THIRD-PARTY-NOTICES.md` (a licence obligation — the other two must not), and the dependency groups
+package bundles `README.md`, `LICENSE.md` and the icon `enigma-icons-128.png`, `Enigma.Icons.Phosphor`
+**also** bundles `THIRD-PARTY-NOTICES.md` (a licence obligation — the other two must not), and the dependency groups
 read as expected: `Enigma.Icons` with no dependencies, `Enigma.Icons.Phosphor` on `Enigma.Icons`
 X.Y.Z, `Enigma.Icons.Avalonia` on `Enigma.Icons.Phosphor` X.Y.Z plus `Avalonia`.
 
