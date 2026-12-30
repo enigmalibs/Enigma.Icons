@@ -65,6 +65,7 @@ Row order is the intended build order — `/build` surfaces the topmost `TODO` f
 | FEATURE-8BCE     | Review the NuGet package versions                                               | DONE   | docs/plan/FEATURE-8BCE.md     |
 | FEATURE-8802     | NuGet packaging scripts                                                         | DONE   | docs/plan/FEATURE-8802.md     |
 | FEATURE-73B3     | Release 1.1.0                                                                   | DONE   | docs/plan/FEATURE-73B3.md     |
+| FEATURE-105A     | Icon for the NuGet packages                                                     | TODO   | docs/plan/FEATURE-105A.md     |
 
 `FEATURE-21C4` … `FEATURE-1608` and `FEATURE-0DD4` are single-phase `FEATURE`s — no phase rows.
 `CODE-REVIEW-1FD4` is multi-phase: one phase per accepted review finding, ordered highest-severity
