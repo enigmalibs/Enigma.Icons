@@ -97,12 +97,12 @@ Enigma.Icons/                                  git repo, default branch: main
 │   ├─ Enigma.Icons.AppIconStudio.UnitTests/   net10.0 · xunit.v3 + Avalonia.Headless.XUnit  (§18)
 │   └─ Enigma.Icons.Generator.UnitTests/       net10.0 · xunit.v3  (post-1.0)
 ├─ samples/
-│   └─ Enigma.Icons.Avalonia.Gallery/          net10.0 · NOT packable
+│   └─ Enigma.Icons.Avalonia.Gallery/          net10.0 · NOT packable · Assets/app.ico
 ├─ tools/
 │   ├─ Enigma.Icons.Generator/                 net10.0 · NOT packable
 │   └─ Enigma.Icons.AppIconStudio/             net10.0 · NOT packable  (§18, post-1.0)
 │       ├─ Enigma.Icons.AppIconStudio.csproj · README.md · app.manifest · .editorconfig
-│       ├─ Program.cs · App.axaml(.cs) · MainWindow.axaml(.cs)
+│       ├─ Program.cs · App.axaml(.cs) · MainWindow.axaml(.cs) · Assets/app.ico
 │       ├─ MainWindowViewModel.cs · IconCatalogViewModel.cs · OutputViewModel.cs
 │       ├─ IconEntry.cs · IconThumbnail.cs · WeightOption.cs · FillModeOption.cs · SizeOption.cs
 │       ├─ Design/     PlateFillMode.cs · PlateFill.cs · IconDesign.cs
@@ -1616,6 +1616,10 @@ An app needs two different things, and the `.ico` cannot be both:
 
 The naming is the contract: `<base>.ico` and `<base>-<size>.png`, so the output drops straight into an
 `Assets/` folder.
+
+The studio and the gallery each carry an `Assets/app.ico` made this way (`CODE-REVIEW-013A`), wired as
+`<ApplicationIcon>` and `Window.Icon`: the studio `PaintBrush` on its default blue plate, the gallery
+`SquaresFour` on a `#2E8B57` one, both in the `Fill` weight with frames from 16 to 256 px.
 
 ### 18.2 The composition model (`Design/`)
 

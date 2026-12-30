@@ -12,6 +12,9 @@
          packable references it. -->
     <IsPackable>false</IsPackable>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- The Windows .exe's icon. The running window takes its own from the AvaloniaResource below,
+         which is the only one that does anything on Linux and macOS. -->
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
 
     <!-- Compiled bindings. Avalonia 12.0.4's AvaloniaBuildTasks.targets defaults
          AvaloniaUseCompiledBindingsByDefault to FALSE and passes it straight to the XAML compiler
@@ -51,8 +54,11 @@
     <ProjectReference Include="..\..\src\Enigma.Icons.Avalonia\Enigma.Icons.Avalonia.csproj" />
   </ItemGroup>
 
-  <!-- No <AvaloniaXaml>/<AvaloniaResource> item groups: .axaml files are auto-included by the
-       Avalonia build targets, and this sample deliberately ships no art assets (no application
-       icon — SPEC §1/§11 call for none and the repo tracks none). -->
+  <!-- app.ico was made with the App Icon Studio: SquaresFour, Fill, on a #2E8B57
+       plate. No <AvaloniaXaml> item group: .axaml files
+       are auto-included by the Avalonia build targets. -->
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
 
 </Project>

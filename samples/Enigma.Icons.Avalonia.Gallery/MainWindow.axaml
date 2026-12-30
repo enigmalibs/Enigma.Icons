@@ -10,6 +10,7 @@
         x:Class="Enigma.Icons.Avalonia.Gallery.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="Enigma.Icons — Phosphor Gallery"
+        Icon="/Assets/app.ico"
         Width="1220"
         Height="780">
 

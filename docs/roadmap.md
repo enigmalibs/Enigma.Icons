@@ -46,7 +46,7 @@ Row order is the intended build order — `/build` surfaces the topmost `TODO` f
 | CODE-REVIEW-4D67 | [Low] Normalize Phosphor icon names                                             | DONE   | docs/plan/CODE-REVIEW-4D67.md |
 | CODE-REVIEW-A26F | [Low] Share repeated XAML templates                                             | DONE   | docs/plan/CODE-REVIEW-A26F.md |
 | CODE-REVIEW-6696 | [Low] Caption only written files                                                | DONE   | docs/plan/CODE-REVIEW-6696.md |
-| CODE-REVIEW-013A | [Low] Add icons to the desktop apps                                             | TODO   | docs/plan/CODE-REVIEW-013A.md |
+| CODE-REVIEW-013A | [Low] Add icons to the desktop apps                                             | DONE   | docs/plan/CODE-REVIEW-013A.md |
 | CODE-REVIEW-C682 | [Low] Log exceptions in desktop apps                                            | TODO   | docs/plan/CODE-REVIEW-C682.md |
 | CODE-REVIEW-B719 | [Low] Fix defaultVariant ParamName                                              | TODO   | docs/plan/CODE-REVIEW-B719.md |
 | CODE-REVIEW-E4D9 | [Low] Evict only the failed cache entry                                         | TODO   | docs/plan/CODE-REVIEW-E4D9.md |
