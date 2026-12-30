@@ -38,7 +38,7 @@ Row order is the intended build order — `/build` surfaces the topmost `TODO` f
 | CODE-REVIEW-14ED | [Medium] Scale strokes with transforms                                          | DONE   | docs/plan/CODE-REVIEW-14ED.md |
 | CODE-REVIEW-6E4D | [Medium] Reject folders without icons                                           | DONE   | docs/plan/CODE-REVIEW-6E4D.md |
 | CODE-REVIEW-09C1 | [Medium] Split the studio ViewModel                                             | DONE   | docs/plan/CODE-REVIEW-09C1.md |
-| CODE-REVIEW-959A | [Medium] Probe folders off the UI thread                                        | TODO   | docs/plan/CODE-REVIEW-959A.md |
+| CODE-REVIEW-959A | [Medium] Probe folders off the UI thread                                        | DONE   | docs/plan/CODE-REVIEW-959A.md |
 | CODE-REVIEW-EADD | [Medium] Fix studio layout at 900 px                                            | TODO   | docs/plan/CODE-REVIEW-EADD.md |
 | CODE-REVIEW-246E | [Medium] Fix size-limit overflow                                                | TODO   | docs/plan/CODE-REVIEW-246E.md |
 | CODE-REVIEW-52A3 | [Medium] Test the asset generator                                               | TODO   | docs/plan/CODE-REVIEW-52A3.md |

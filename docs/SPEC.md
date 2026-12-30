@@ -1699,6 +1699,10 @@ hint naming whatever is blocking it. A status line spans the window.
   size lists, clears the search box, and renders **synchronously** rather than through the debounce;
   it deliberately **keeps the output folder**, which is a session destination rather than a design
   value.
+- **The disk is never asked about the output folder on the UI thread.** A change marks the folder as
+  unchecked ("Checking the folder…") and one `IFolderProbe` check runs 250 ms after the last keystroke,
+  or at once for a folder from the dialog. *Generate* and the hint read the stored answer. The folder is
+  checked again when the window is activated and after a failed export (`CODE-REVIEW-959A`).
 - Preview bitmaps are **not disposed** — an `Image` draws the `Bitmap` it holds on the render thread,
   so disposing the previous one is a race with a native surface, not a tidy-up. The 150 ms debounce
   bounds the churn.

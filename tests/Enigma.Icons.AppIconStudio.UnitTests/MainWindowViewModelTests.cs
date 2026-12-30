@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
@@ -70,11 +71,11 @@ public sealed class MainWindowViewModelTests
     }
 
     [AvaloniaFact]
-    public void PickingAnIconInTheCatalog_ReachesTheNextExport()
+    public async Task PickingAnIconInTheCatalog_ReachesTheNextExport()
     {
         using var temp = new TempDirectory();
         MainWindowViewModel vm = TestStudio.Create();
-        vm.Output.OutputDirectory = temp.Path;
+        await vm.Output.ChooseFolderAsync(temp.Path);
 
         vm.Catalog.SelectedIcon = vm.Catalog.FilteredIcons.First(e => e.Name == "rocket");
 
@@ -116,7 +117,9 @@ public sealed class MainWindowViewModelTests
         var rasterizer = new AvaloniaIconRasterizer();
         var exporter = new IconExporter(rasterizer);
         var catalog = new IconCatalogViewModel();
-        var output = new OutputViewModel(new FakeFolderPicker());
+        var picker = new FakeFolderPicker();
+        var probe = new FakeFolderProbe();
+        var output = new OutputViewModel(picker, probe, TimeProvider.System);
 
         // null! is the point of these: they force the nulls a nullable-aware caller cannot pass, so
         // the runtime guards are exercised rather than only the compiler's (SPEC §2.3).
@@ -124,6 +127,8 @@ public sealed class MainWindowViewModelTests
         Assert.Throws<ArgumentNullException>(() => new MainWindowViewModel(rasterizer, null!, catalog, output));
         Assert.Throws<ArgumentNullException>(() => new MainWindowViewModel(rasterizer, exporter, null!, output));
         Assert.Throws<ArgumentNullException>(() => new MainWindowViewModel(rasterizer, exporter, catalog, null!));
-        Assert.Throws<ArgumentNullException>(() => new OutputViewModel(null!));
+        Assert.Throws<ArgumentNullException>(() => new OutputViewModel(null!, probe, TimeProvider.System));
+        Assert.Throws<ArgumentNullException>(() => new OutputViewModel(picker, null!, TimeProvider.System));
+        Assert.Throws<ArgumentNullException>(() => new OutputViewModel(picker, probe, null!));
     }
 }

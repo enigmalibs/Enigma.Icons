@@ -96,22 +96,23 @@ public sealed class ExportUiTests
     }
 
     [AvaloniaFact]
-    public void Generate_IsBlockedWhenTheFolderDoesNotExist()
+    public async Task Generate_IsBlockedWhenTheFolderDoesNotExist()
     {
         MainWindowViewModel vm = TestStudio.Create();
 
-        vm.Output.OutputDirectory = Path.Combine(Path.GetTempPath(), "enigma-iconstudio-missing-" + Guid.NewGuid().ToString("N"));
+        await vm.Output.ChooseFolderAsync(
+            Path.Combine(Path.GetTempPath(), "enigma-iconstudio-missing-" + Guid.NewGuid().ToString("N")));
 
         Assert.False(vm.GenerateCommand.CanExecute(null));
         Assert.Equal("That folder does not exist.", vm.GenerateHint);
     }
 
     [AvaloniaFact]
-    public void Generate_IsBlockedByABaseNameThatIsNotAPlainFileName()
+    public async Task Generate_IsBlockedByABaseNameThatIsNotAPlainFileName()
     {
         using var temp = new TempDirectory();
         MainWindowViewModel vm = TestStudio.Create();
-        vm.Output.OutputDirectory = temp.Path;
+        await vm.Output.ChooseFolderAsync(temp.Path);
 
         Assert.True(vm.GenerateCommand.CanExecute(null));
 
@@ -122,11 +123,11 @@ public sealed class ExportUiTests
     }
 
     [AvaloniaFact]
-    public void Generate_IsBlockedWhenEverySizeIsUnticked()
+    public async Task Generate_IsBlockedWhenEverySizeIsUnticked()
     {
         using var temp = new TempDirectory();
         MainWindowViewModel vm = TestStudio.Create();
-        vm.Output.OutputDirectory = temp.Path;
+        await vm.Output.ChooseFolderAsync(temp.Path);
 
         foreach (SizeOption size in vm.Output.IcoSizes)
         {
@@ -145,12 +146,12 @@ public sealed class ExportUiTests
     }
 
     [AvaloniaFact]
-    public void Generate_ClearsTheHintOnceEverythingIsReady()
+    public async Task Generate_ClearsTheHintOnceEverythingIsReady()
     {
         using var temp = new TempDirectory();
         MainWindowViewModel vm = TestStudio.Create();
 
-        vm.Output.OutputDirectory = temp.Path;
+        await vm.Output.ChooseFolderAsync(temp.Path);
 
         Assert.True(vm.GenerateCommand.CanExecute(null));
         Assert.Equal(string.Empty, vm.GenerateHint);
@@ -161,7 +162,7 @@ public sealed class ExportUiTests
     {
         using var temp = new TempDirectory();
         MainWindowViewModel vm = TestStudio.Create();
-        vm.Output.OutputDirectory = temp.Path;
+        await vm.Output.ChooseFolderAsync(temp.Path);
         vm.Output.BaseName = "app";
 
         // Keep the run small: the defaults would render eleven frames, three of them 512 px or more.
@@ -189,7 +190,7 @@ public sealed class ExportUiTests
     {
         using var temp = new TempDirectory();
         MainWindowViewModel vm = TestStudio.Create();
-        vm.Output.OutputDirectory = temp.Path;
+        await vm.Output.ChooseFolderAsync(temp.Path);
 
         foreach (SizeOption size in vm.Output.IcoSizes)
         {
@@ -209,6 +210,10 @@ public sealed class ExportUiTests
 
         Assert.StartsWith("Export failed:", vm.StatusText, StringComparison.Ordinal);
         Assert.False(vm.IsExporting);
+
+        // The failure makes the ViewModel look again, so the hint names the actual problem.
+        await vm.Output.FolderCheck;
+        Assert.Equal("That folder does not exist.", vm.GenerateHint);
     }
 
     [AvaloniaFact]
@@ -230,7 +235,7 @@ public sealed class ExportUiTests
         using var temp = new TempDirectory();
         var picker = new FakeFolderPicker();
         MainWindowViewModel vm = TestStudio.Create(picker);
-        vm.Output.OutputDirectory = temp.Path;
+        await vm.Output.ChooseFolderAsync(temp.Path);
         picker.Result = null;
 
         await vm.Output.BrowseCommand.ExecuteAsync(null);

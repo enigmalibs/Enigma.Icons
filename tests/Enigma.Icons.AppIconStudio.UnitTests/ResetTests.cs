@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
@@ -153,11 +154,11 @@ public sealed class ResetTests
     }
 
     [AvaloniaFact]
-    public void Reset_KeepsTheOutputFolder()
+    public async Task Reset_KeepsTheOutputFolder()
     {
         using var temp = new TempDirectory();
         MainWindowViewModel vm = TestStudio.Create();
-        vm.Output.OutputDirectory = temp.Path;
+        await vm.Output.ChooseFolderAsync(temp.Path);
 
         vm.Reset();
 
@@ -165,11 +166,11 @@ public sealed class ResetTests
     }
 
     [AvaloniaFact]
-    public void Reset_ReEnablesGenerateWhenTheBlockerWasTheBaseNameOrTheSizes()
+    public async Task Reset_ReEnablesGenerateWhenTheBlockerWasTheBaseNameOrTheSizes()
     {
         using var temp = new TempDirectory();
         MainWindowViewModel vm = TestStudio.Create();
-        vm.Output.OutputDirectory = temp.Path;
+        await vm.Output.ChooseFolderAsync(temp.Path);
 
         vm.Output.BaseName = "sub/app";
 

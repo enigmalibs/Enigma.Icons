@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -34,15 +34,36 @@ public sealed class OutputViewModel : ObservableObject
 
     private static readonly int[] DefaultPngSizes = [256, 512, 1024];
 
+    /// <summary>How long after the last keystroke in the folder box the disk is asked about it.</summary>
+    private static readonly TimeSpan TypingDelay = TimeSpan.FromMilliseconds(250);
+
     private readonly IFolderPicker _folderPicker;
+    private readonly IFolderProbe _folderProbe;
+    private readonly TimeProvider _timeProvider;
+
+    /// <summary>What is known about <see cref="OutputDirectory"/>.</summary>
+    private FolderState _folderState = FolderState.Unknown;
+
+    /// <summary>
+    /// Cancels the check in progress, or null when none is. Owned and disposed by
+    /// <see cref="CheckFolderAsync"/>; only ever touched on the UI thread.
+    /// </summary>
+    private CancellationTokenSource? _folderCheckCancellation;
 
     /// <summary>Creates the output settings at their defaults, with no folder chosen.</summary>
     /// <param name="folderPicker">Asks the user where to write the files.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="folderPicker"/> is null.</exception>
-    public OutputViewModel(IFolderPicker folderPicker)
+    /// <param name="folderProbe">Tells whether the folder exists.</param>
+    /// <param name="timeProvider">Measures the pause after a keystroke.</param>
+    /// <exception cref="ArgumentNullException">Any argument is null.</exception>
+    public OutputViewModel(IFolderPicker folderPicker, IFolderProbe folderProbe, TimeProvider timeProvider)
     {
         ArgumentNullException.ThrowIfNull(folderPicker);
+        ArgumentNullException.ThrowIfNull(folderProbe);
+        ArgumentNullException.ThrowIfNull(timeProvider);
+
         _folderPicker = folderPicker;
+        _folderProbe = folderProbe;
+        _timeProvider = timeProvider;
 
         IcoSizes = BuildSizeOptions(OfferedIcoSizes, OfferedIcoSizes);
         PngSizes = BuildSizeOptions(OfferedPngSizes, DefaultPngSizes);
@@ -52,7 +73,24 @@ public sealed class OutputViewModel : ObservableObject
         RefreshBlocker();
     }
 
+    /// <summary>What the last folder check found out.</summary>
+    private enum FolderState
+    {
+        /// <summary>Not checked since the path last changed.</summary>
+        Unknown,
+
+        /// <summary>The folder exists.</summary>
+        Found,
+
+        /// <summary>The folder does not exist, or cannot be reached.</summary>
+        Missing,
+    }
+
     /// <summary>The directory the next export writes into. Must exist before an export can run.</summary>
+    /// <remarks>
+    /// A change does not touch the disk. It marks the folder as unchecked and schedules one check for
+    /// when the typing pauses, so an unreachable network share cannot freeze the window per keystroke.
+    /// </remarks>
     public string OutputDirectory
     {
         get;
@@ -60,10 +98,15 @@ public sealed class OutputViewModel : ObservableObject
         {
             if (SetProperty(ref field, value))
             {
+                _folderState = FolderState.Unknown;
+                StartFolderCheck(TypingDelay);
                 RefreshBlocker();
             }
         }
     } = string.Empty;
+
+    /// <summary>The folder check in progress, or a completed task. Awaited by the tests.</summary>
+    public Task FolderCheck { get; private set; } = Task.CompletedTask;
 
     /// <summary>The file-name stem: <c>app</c> writes <c>app.ico</c> and <c>app-256.png</c>.</summary>
     public string BaseName
@@ -125,17 +168,71 @@ public sealed class OutputViewModel : ObservableObject
         RestoreDefaultSizes(PngSizes);
     }
 
+    /// <summary>Asks again whether the folder exists, keeping the current answer until the new one arrives.</summary>
+    /// <remarks>
+    /// For the moments when the folder may have changed without its path changing: the user returns from
+    /// a file manager, or an export has just failed.
+    /// </remarks>
+    public void RecheckFolder() => StartFolderCheck(TimeSpan.Zero);
+
+    private void StartFolderCheck(TimeSpan delay)
+    {
+        // Whatever is still running is about an older question. Cancelling it also makes sure that a
+        // slow answer can never overwrite a newer one.
+        _folderCheckCancellation?.Cancel();
+        _folderCheckCancellation = null;
+
+        string directory = OutputDirectory.Trim();
+        FolderCheck = directory.Length == 0 ? Task.CompletedTask : CheckFolderAsync(directory, delay);
+    }
+
+    private async Task CheckFolderAsync(string directory, TimeSpan delay)
+    {
+        using var cancellation = new CancellationTokenSource();
+        _folderCheckCancellation = cancellation;
+
+        try
+        {
+            if (delay > TimeSpan.Zero)
+            {
+                await Task.Delay(delay, _timeProvider, cancellation.Token);
+            }
+
+            bool exists = await _folderProbe.ExistsAsync(directory, cancellation.Token);
+            cancellation.Token.ThrowIfCancellationRequested();
+
+            _folderState = exists ? FolderState.Found : FolderState.Missing;
+            RefreshBlocker();
+        }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+        {
+            // Superseded by a newer check, which reports instead.
+        }
+        finally
+        {
+            // Only our own: a newer check may already have put its source here.
+            if (ReferenceEquals(_folderCheckCancellation, cancellation))
+            {
+                _folderCheckCancellation = null;
+            }
+        }
+    }
+
     private void RefreshBlocker() => Blocker = DescribeBlocker();
 
     private string? DescribeBlocker()
     {
-        string directory = OutputDirectory.Trim();
-        if (directory.Length == 0)
+        if (string.IsNullOrWhiteSpace(OutputDirectory))
         {
             return "Choose an output folder.";
         }
 
-        if (!Directory.Exists(directory))
+        if (_folderState == FolderState.Unknown)
+        {
+            return "Checking the folder…";
+        }
+
+        if (_folderState == FolderState.Missing)
         {
             return "That folder does not exist.";
         }
@@ -163,6 +260,9 @@ public sealed class OutputViewModel : ObservableObject
         if (chosen is not null)
         {
             OutputDirectory = chosen;
+
+            // One deliberate choice, not a keystroke: no reason to wait before checking it.
+            RecheckFolder();
         }
     }
 

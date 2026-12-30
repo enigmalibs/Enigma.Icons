@@ -1,3 +1,4 @@
+using System;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
@@ -34,6 +35,8 @@ public partial class App : Application
         // Takes no dependencies and resolves the window per call; injecting the window instead would
         // close the MainWindow -> ViewModel -> picker -> MainWindow cycle.
         builder.Services.AddSingleton<IFolderPicker, AvaloniaFolderPicker>();
+        builder.Services.AddSingleton<IFolderProbe, FolderProbe>();
+        builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddSingleton<IconCatalogViewModel>();
         builder.Services.AddSingleton<OutputViewModel>();
         builder.Services.AddSingleton<MainWindowViewModel>();

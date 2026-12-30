@@ -505,6 +505,9 @@ public sealed class MainWindowViewModel : ObservableObject
                 CultureInfo.InvariantCulture,
                 "Export failed: {0}",
                 exception.Message);
+
+            // The likeliest reason is that the folder is gone. Asking again lets the hint say so.
+            Output.RecheckFolder();
         }
         finally
         {
