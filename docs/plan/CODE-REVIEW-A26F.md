@@ -1,4 +1,4 @@
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-a26f-shared-templates`
 **Run:** review/2026-12-30-solution-review-fixes

@@ -29,6 +29,16 @@
         </DrawingGroup>
       </DrawingBrush.Drawing>
     </DrawingBrush>
+
+    <!-- The two size lists, ICO frames and PNG sizes, look the same and differ only in their items. -->
+    <ItemsPanelTemplate x:Key="SizeListPanel">
+      <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="4" />
+    </ItemsPanelTemplate>
+
+    <DataTemplate x:Key="SizeOptionTemplate" x:DataType="vm:SizeOption">
+      <CheckBox IsChecked="{Binding IsSelected}"
+                Content="{Binding SizePx, StringFormat='{}{0}'}" />
+    </DataTemplate>
   </Window.Resources>
 
   <Window.Styles>
@@ -317,36 +327,18 @@
 
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
             <TextBlock Grid.Column="0" Classes="label" Text="ICO frames" />
-            <ItemsControl Grid.Column="1" ItemsSource="{Binding Output.IcoSizes}">
-              <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                  <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="4" />
-                </ItemsPanelTemplate>
-              </ItemsControl.ItemsPanel>
-              <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="vm:SizeOption">
-                  <CheckBox IsChecked="{Binding IsSelected}"
-                            Content="{Binding SizePx, StringFormat='{}{0}'}" />
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
+            <ItemsControl Grid.Column="1"
+                          ItemsSource="{Binding Output.IcoSizes}"
+                          ItemsPanel="{StaticResource SizeListPanel}"
+                          ItemTemplate="{StaticResource SizeOptionTemplate}" />
           </Grid>
 
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
             <TextBlock Grid.Column="0" Classes="label" Text="PNG sizes" />
-            <ItemsControl Grid.Column="1" ItemsSource="{Binding Output.PngSizes}">
-              <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                  <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="4" />
-                </ItemsPanelTemplate>
-              </ItemsControl.ItemsPanel>
-              <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="vm:SizeOption">
-                  <CheckBox IsChecked="{Binding IsSelected}"
-                            Content="{Binding SizePx, StringFormat='{}{0}'}" />
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
+            <ItemsControl Grid.Column="1"
+                          ItemsSource="{Binding Output.PngSizes}"
+                          ItemsPanel="{StaticResource SizeListPanel}"
+                          ItemTemplate="{StaticResource SizeOptionTemplate}" />
           </Grid>
 
           <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,4,0,0">
