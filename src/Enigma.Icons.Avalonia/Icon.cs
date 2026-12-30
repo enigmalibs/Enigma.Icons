@@ -297,11 +297,11 @@ public sealed class Icon : Control
 
     private static void DrawLayers(DrawingContext context, IconGlyph glyph, IBrush brush, Matrix transform)
     {
-        // One parse per glyph rather than one per render pass. Resolved before anything is pushed, so
+        // One parse of paths and stroke colours per glyph, not one per render pass. Resolved before anything is pushed, so
         // malformed path data cannot leave a half-drawn glyph behind — Render's catch takes it from
         // here. The cache is keyed on the glyph, which is immutable and handed out reference-equal by
         // every icon set, so there is nothing to invalidate; see IconGeometryCache.
-        Geometry[] geometries = IconGeometryCache.GetLayerGeometries(glyph);
+        CachedLayer[] cached = IconGeometryCache.GetLayers(glyph);
 
         using (context.PushTransform(transform))
         {
@@ -311,12 +311,12 @@ public sealed class Icon : Control
 
                 // The SAME helper ToDrawing uses, so the control and the extension methods cannot
                 // drift apart on what a layer paints.
-                if (!IconGlyphExtensions.TryGetLayerPaint(layer, brush, out IBrush? fill, out IPen? pen))
+                if (!IconGlyphExtensions.TryGetLayerPaint(layer, brush, cached[i].StrokeBrush, out IBrush? fill, out IPen? pen))
                 {
                     continue;
                 }
 
-                Geometry geometry = geometries[i];
+                Geometry geometry = cached[i].Geometry;
 
                 if (layer.Opacity < 1.0)
                 {

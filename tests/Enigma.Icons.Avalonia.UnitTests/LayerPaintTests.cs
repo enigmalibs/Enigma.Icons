@@ -18,7 +18,8 @@ public sealed class LayerPaintTests
     {
         var layer = new IconLayer(TestGlyphs.SquarePath, fill: "none");
 
-        bool painted = IconGlyphExtensions.TryGetLayerPaint(layer, Brushes.Black, out IBrush? fill, out IPen? pen);
+        bool painted = IconGlyphExtensions.TryGetLayerPaint(
+            layer, Brushes.Black, IconGlyphExtensions.ParseStrokeBrush(layer), out IBrush? fill, out IPen? pen);
 
         Assert.False(painted);
         Assert.Null(fill);
@@ -30,7 +31,8 @@ public sealed class LayerPaintTests
     {
         var layer = new IconLayer(TestGlyphs.SquarePath);
 
-        bool painted = IconGlyphExtensions.TryGetLayerPaint(layer, Brushes.Black, out IBrush? fill, out IPen? pen);
+        bool painted = IconGlyphExtensions.TryGetLayerPaint(
+            layer, Brushes.Black, IconGlyphExtensions.ParseStrokeBrush(layer), out IBrush? fill, out IPen? pen);
 
         Assert.True(painted);
         Assert.Same(Brushes.Black, fill);
@@ -42,7 +44,8 @@ public sealed class LayerPaintTests
     {
         var layer = new IconLayer(TestGlyphs.SquarePath, fill: "none", stroke: "#00FF00", strokeWidth: 2.0);
 
-        bool painted = IconGlyphExtensions.TryGetLayerPaint(layer, Brushes.Black, out IBrush? fill, out IPen? pen);
+        bool painted = IconGlyphExtensions.TryGetLayerPaint(
+            layer, Brushes.Black, IconGlyphExtensions.ParseStrokeBrush(layer), out IBrush? fill, out IPen? pen);
 
         Assert.True(painted);
         Assert.Null(fill);
@@ -56,7 +59,8 @@ public sealed class LayerPaintTests
     {
         var layer = new IconLayer(TestGlyphs.SquarePath, fill: "none", stroke: paint);
 
-        bool painted = IconGlyphExtensions.TryGetLayerPaint(layer, Brushes.Teal, out IBrush? fill, out IPen? pen);
+        bool painted = IconGlyphExtensions.TryGetLayerPaint(
+            layer, Brushes.Teal, IconGlyphExtensions.ParseStrokeBrush(layer), out IBrush? fill, out IPen? pen);
 
         Assert.True(painted);
         Assert.Null(fill);
@@ -87,7 +91,8 @@ public sealed class LayerPaintTests
     {
         var layer = new IconLayer(TestGlyphs.SquarePath, stroke: "#000000");
 
-        IconGlyphExtensions.TryGetLayerPaint(layer, Brushes.Black, out _, out IPen? pen);
+        IconGlyphExtensions.TryGetLayerPaint(
+            layer, Brushes.Black, IconGlyphExtensions.ParseStrokeBrush(layer), out _, out IPen? pen);
 
         var stroke = Assert.IsType<Pen>(pen);
         Assert.Equal(1.0, stroke.Thickness);                  // SVG's default stroke-width

@@ -1,6 +1,7 @@
 using System;
 using Avalonia;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 
 namespace Enigma.Icons.Avalonia;
 
@@ -92,7 +93,7 @@ public static class IconGlyphExtensions
             for (int i = 0; i < glyph.Layers.Count; i++)
             {
                 IconLayer layer = glyph.Layers[i];
-                if (!TryGetLayerPaint(layer, brush, out IBrush? fill, out IPen? pen))
+                if (!TryGetLayerPaint(layer, brush, ParseStrokeBrush(layer), out IBrush? fill, out IPen? pen))
                 {
                     continue;
                 }
@@ -149,10 +150,16 @@ public static class IconGlyphExtensions
     /// </summary>
     /// <param name="layer">The layer to inspect.</param>
     /// <param name="brush">The brush supplied by the caller or the control.</param>
+    /// <param name="ownStroke">The layer's own stroke brush from <see cref="ParseStrokeBrush"/>, or null to stroke with <paramref name="brush"/>.</param>
     /// <param name="fill">The fill brush, or null when the layer is stroke-only.</param>
     /// <param name="pen">The pen, or null when the layer is fill-only.</param>
     /// <returns><see langword="false"/> when the layer paints nothing and must be skipped entirely.</returns>
-    internal static bool TryGetLayerPaint(IconLayer layer, IBrush brush, out IBrush? fill, out IPen? pen)
+    internal static bool TryGetLayerPaint(
+        IconLayer layer,
+        IBrush brush,
+        IBrush? ownStroke,
+        out IBrush? fill,
+        out IPen? pen)
     {
         fill = null;
         pen = null;
@@ -175,7 +182,7 @@ public static class IconGlyphExtensions
         if (layer.IsStroked)
         {
             pen = new Pen(
-                ResolveStrokeBrush(layer, brush),
+                ownStroke ?? brush,
                 layer.StrokeWidth ?? 1.0,
                 null,
                 ToPenLineCap(layer.StrokeLineCap),
@@ -186,8 +193,9 @@ public static class IconGlyphExtensions
     }
 
     /// <summary>
-    /// Resolves a layer's stroke paint. A named paint is honoured; <c>currentColor</c>, anything
-    /// unparseable and a null <see cref="IconLayer.Stroke"/> all take the supplied brush.
+    /// The colour a layer names for its own stroke, or null when it names none that can be used and the
+    /// supplied brush applies: <c>currentColor</c>, a null <see cref="IconLayer.Stroke"/>, or anything
+    /// that is not a colour, such as <c>url(#gradient)</c>.
     /// </summary>
     /// <remarks>
     /// This is the deliberate asymmetry with fills, where the supplied brush always wins: a
@@ -195,30 +203,10 @@ public static class IconGlyphExtensions
     /// the consumer is expected to recolour. The fallback is silent by design — a bad paint string
     /// must never take down a render pass.
     /// </remarks>
-    private static IBrush ResolveStrokeBrush(IconLayer layer, IBrush brush)
-    {
-        // Defensive rather than dead: IconLayer.IsStroked already implies a non-null Stroke today,
-        // but the SPEC states the null case explicitly and this keeps the two in agreement.
-        // currentColor IS the supplied brush, so it must not reach Brush.Parse, which rejects it.
-        // Any casing: a hand-built layer stores what it was given, where the parser canonicalizes.
-        if (layer.Stroke is null || string.Equals(layer.Stroke, "currentColor", StringComparison.OrdinalIgnoreCase))
-        {
-            return brush;
-        }
-
-        try
-        {
-            return Brush.Parse(layer.Stroke);
-        }
-        catch (FormatException)
-        {
-            return brush;
-        }
-        catch (ArgumentException)
-        {
-            return brush;
-        }
-    }
+    /// <param name="layer">The layer to inspect.</param>
+    /// <returns>An immutable brush, or null.</returns>
+    internal static IImmutableSolidColorBrush? ParseStrokeBrush(IconLayer layer)
+        => Color.TryParse(layer.Stroke, out Color color) ? new ImmutableSolidColorBrush(color) : null;
 
     private static FillRule ToFillRule(IconFillRule fillRule)
         => fillRule == IconFillRule.EvenOdd ? FillRule.EvenOdd : FillRule.NonZero;

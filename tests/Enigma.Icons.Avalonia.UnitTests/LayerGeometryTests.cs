@@ -39,7 +39,7 @@ public sealed class LayerGeometryTests
     [InlineData(IconFillRule.EvenOdd, false)]
     public void IconControl_FillsWithTheLayersRule(IconFillRule rule, bool overlapIsFilled)
         => AssertFill(
-            Assert.Single(IconGeometryCache.GetLayerGeometries(TestGlyphs.Overlapping(rule))),
+            Assert.Single(IconGeometryCache.GetLayers(TestGlyphs.Overlapping(rule))).Geometry,
             overlapIsFilled);
 
     [AvaloniaFact]

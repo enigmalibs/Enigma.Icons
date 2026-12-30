@@ -1122,7 +1122,8 @@ Behaviour:
 - `Size` sets the measured size on both axes. An explicit `Width`/`Height` wins over `Size`.
 - `Render` resolves the glyph, then draws each layer scaled from `glyph.ViewBox` into the control's
   bounds per `Stretch`, honouring per-layer opacity — the same layer walk as `ToDrawing`, drawn
-  directly into the `DrawingContext` (no intermediate `DrawingImage` allocation per render).
+  directly into the `DrawingContext` (no intermediate `DrawingImage` allocation per render). Path data and
+  stroke colours are parsed once per glyph and cached (`CODE-REVIEW-473A`).
 - **Never throws from `Render` or from a property change.** A missing glyph paints nothing. This
   keeps the Avalonia XAML previewer and the designer alive.
 - `Kind`, `Weight`, `IconSet`, `IconName`, `Variant`, `Foreground`, `Size`, `Stretch` are all
